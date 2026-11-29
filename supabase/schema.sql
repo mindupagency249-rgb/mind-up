@@ -450,5 +450,36 @@ end $$;
 revoke execute on function public.import_crm(jsonb) from anon, public;
 grant execute on function public.import_crm(jsonb) to authenticated;
 
+-- ───────────────────────── diagnosis form → dashboard (the site's main form also writes here, beside the sheet)
+create or replace function public.intake_diagnosis(p jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare ph text := norm_phone(p->>'phone'); em text := nullif(lower(trim(p->>'email')),''); cid uuid; old jsonb;
+  det jsonb := coalesce(p->'details', '[]'::jsonb); sc int := nullif(regexp_replace(coalesce(p->>'score',''),'\D','','g'),'')::int;
+  seg text := case when p->>'segment' in ('starter','freelancer','small','medium','classA','other') then p->>'segment' end;
+begin
+  if coalesce(trim(p->>'name'),'') = '' or (ph is null and em is null) then return jsonb_build_object('ok',false,'error','name and phone/email required'); end if;
+  if jsonb_typeof(det) <> 'array' or length(det::text) > 20000 then det := '[]'::jsonb; end if;
+  select id, details into cid, old from contacts where deleted_at is null and ((ph is not null and phone = ph) or (em is not null and lower(email) = em)) limit 1;
+  if cid is null then
+    insert into contacts(name, company, phone, email, segment, source, stage, temperature, owner, notes, details)
+    values (left(trim(p->>'name'),120), left(p->>'business',120), ph, em, seg, 'diagnosis', 'diagnosis',
+            case when sc >= 61 then 'hot' else 'warm' end,
+            case when seg in ('medium','classA') then 'محمد مبارك' else 'أحمد حسن' end,
+            left(p->>'notes',1000), det)
+    returning id into cid;
+  else
+    if jsonb_typeof(old) = 'object' then select coalesce(jsonb_agg(jsonb_build_array(key, value)), '[]'::jsonb) into old from jsonb_each_text(old); end if;
+    update contacts set details = coalesce(old, '[]'::jsonb) || (select coalesce(jsonb_agg(jsonb_build_array('تشخيص · ' || (x->>0), x->>1)), '[]'::jsonb) from jsonb_array_elements(det) x),
+      stage = case when stage in ('lead','contacted','lost') then 'diagnosis' else stage end,
+      temperature = case when sc >= 61 then 'hot' else coalesce(temperature,'warm') end, updated_at = now()
+    where id = cid;
+  end if;
+  insert into activities(contact_id, entity, entity_id, action, summary, actor)
+  values (cid, 'contact', cid::text, 'note', left('🩺 طلب تشخيص جديد · Score ' || coalesce(sc::text,'?') || ' · ' || coalesce(p->>'constraint',''), 500), 'فورم التشخيص');
+  return jsonb_build_object('ok', true, 'contact_id', cid);
+end $$;
+revoke execute on function public.intake_diagnosis(jsonb) from public;
+grant execute on function public.intake_diagnosis(jsonb) to anon, authenticated;
+
 notify pgrst, 'reload schema';
 select 'Mind Up App schema ready ✓' as result;

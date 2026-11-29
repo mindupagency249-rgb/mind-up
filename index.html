@@ -330,8 +330,28 @@ window.MU_Q = {
     Object.keys(payload).forEach(function(k){if(Array.isArray(payload[k]))payload[k]=payload[k].join("، ");});
     card.innerHTML='<h2 class="q">ثواني بس، بنحلل إجاباتك...</h2>';
     var fail=function(){card.innerHTML='<h2 class="q">حصلت مشكلة في الإرسال</h2><p>جرّب تاني بعد شوية، أو راسلنا واتساب على <span class="num">0119744949</span> وقول "تشخيص".</p><button class="btn primary" id="retry">جرّب تاني</button>';document.getElementById("retry").onclick=submit;};
+    toDashboard(payload);
     fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)})
       .then(function(){thanks(payload,D)}).catch(fail);
+  }
+
+  // ===== founder 29 Nov: every diagnosis also lands in the Mind Up dashboard (the sheet above stays as is) =====
+  var SB_URL="https://owvqqozvqutlolcguxyd.supabase.co", SB_KEY="sb_publishable_toavUqXyGEMZ41KVp9byHQ_M0u36g1p";
+  function toDashboard(a){
+    try{
+      if(/[?&]test=1/.test(location.search)) return;
+      var day=new Date().toLocaleDateString("en-CA",{timeZone:"Africa/Khartoum"});
+      var det=[["التاريخ",day],["البزنس",a.business],["المصدر",a.source],["الشريحة",a.segment_ar],["المجال",a.sector],["الدور",a.role],["الدخل الشهري",a.stage],
+        ["الاختناق (Constraint)",a.constraint],["Score",a.score],["الأولوية",a.tier],["الإلحاح 1-10",a.urgency],["يبدأ متين",a.start],["الاستعداد للاستثمار",a.invest],
+        ["الخطوة المطلوبة",a.next],["وقت التواصل",a.time],["الوصف بكلماته",a.pain_text],["التشخيص",a.diag_head]]
+        .filter(function(x){return x[1]!==undefined&&x[1]!==null&&String(x[1])!==""}).map(function(x){return [x[0],String(x[1]).slice(0,600)]});
+      var body={name:a.name,phone:a.whatsapp,email:a.email,business:a.business,segment:a.segment,score:a.score,constraint:a.constraint,details:det,
+        notes:"طلب تشخيص من الموقع · "+(a.segment_ar||"")+" · Score "+a.score};
+      var post=function(fn,b){return fetch(SB_URL+"/rest/v1/rpc/"+fn,{method:"POST",keepalive:true,headers:{"Content-Type":"application/json",apikey:SB_KEY},body:JSON.stringify({p:b})})};
+      post("intake_diagnosis",body).then(function(r){
+        if(r.status===404) post("intake_lead",{name:a.name,phone:a.whatsapp,email:a.email,company:a.business,segment:a.segment,source:"diagnosis",notes:body.notes+" · "+(a.constraint||"")});
+      }).catch(function(){});
+    }catch(e){}
   }
 
   // ===== v2 (founder 27 Nov): instant, precise diagnosis on the page + 3 PAID options (no free booklet) =====
