@@ -231,6 +231,8 @@ create or replace function public.log_change() returns trigger
 language plpgsql security definer set search_path = public as $$
 declare cid uuid; s text; act text := lower(tg_op); actor text := coalesce(auth.jwt()->>'email','website');
 begin
+  -- bulk import from the Sheets CRM: no history spam, no mirror back to the sheet it came from
+  if coalesce(current_setting('mindup.importing', true), '') = 'on' then return new; end if;
   if tg_table_name = 'contacts' then cid := new.id;
     s := case when tg_op='INSERT' then 'عميل جديد: '||new.name
               when old.stage is distinct from new.stage then 'المرحلة: '||coalesce(old.stage,'-')||' ← '||new.stage
@@ -252,7 +254,7 @@ begin
   insert into public.activities(contact_id,entity,entity_id,action,summary,actor)
     values (cid, rtrim(tg_table_name,'s'), new.id::text, act, s, actor);
   if (tg_op='INSERT' or tg_table_name in ('orders','contacts'))
-     and not (tg_table_name='contacts' and new.source='import' and tg_op='INSERT') then
+     and not (tg_table_name='contacts' and to_jsonb(new)->>'source'='import' and tg_op='INSERT') then
     insert into public.sync_outbox(entity,entity_id,payload) values (rtrim(tg_table_name,'s'), new.id::text, to_jsonb(new));
   end if;
   return new;
