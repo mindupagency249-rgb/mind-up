@@ -11,7 +11,7 @@
   var ENDPOINT="https://script.google.com/macros/s/AKfycbypkmlijmb-NVYGN4fnwCGe4raME5Iu_gc4U8HcJE__iBk7ZvV_xZ0nd6Ke9_JVPDZ4/exec";
   var WA="249119744949";
   /* Mind Up OS dashboard (Supabase, public publishable key): every tool lead also lands in the app as a contact. */
-  var SB_URL="https://owvqqozvqutlolcguxyd.supabase.co", SB_KEY="sb_publishable_ET_EQNAT3nkZd-GZ7H3jZQ_6JZnuqRc";
+  var SB_URL="https://owvqqozvqutlolcguxyd.supabase.co", SB_KEY="sb_publishable_toavUqXyGEMZ41KVp9byHQ_M0u36g1p";
   var T=window.TOOL, A={}, i=-1, card=document.getElementById("card"), bar=document.getElementById("bar");
 
   /* ---------- fixed CRM blocks (same in every tool; edit here once) ---------- */

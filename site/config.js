@@ -13,7 +13,7 @@ window.MU = {
   /* Mind Up OS dashboard (Supabase project «mindup-prod»). Public by design: the browser needs them.
      Every order and lead from the site goes straight into the dashboard through intake_order / intake_lead. Never put a secret key here. */
   supabaseUrl: "https://owvqqozvqutlolcguxyd.supabase.co",
-  supabaseKey: "sb_publishable_ET_EQNAT3nkZd-GZ7H3jZQ_6JZnuqRc",
+  supabaseKey: "sb_publishable_toavUqXyGEMZ41KVp9byHQ_M0u36g1p",
 
   /* Monthly income bands used on the home page doors (USD). */
   segments: { starter: "لسه ببدأ", small: [0, 10000], medium: [10000, 50000], large: [50000, null] },
