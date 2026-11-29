@@ -10,6 +10,8 @@
 (function(){
   var ENDPOINT="https://script.google.com/macros/s/AKfycbypkmlijmb-NVYGN4fnwCGe4raME5Iu_gc4U8HcJE__iBk7ZvV_xZ0nd6Ke9_JVPDZ4/exec";
   var WA="249119744949";
+  /* Mind Up OS dashboard (Supabase, public publishable key): every tool lead also lands in the app as a contact. */
+  var SB_URL="https://owvqqozvqutlolcguxyd.supabase.co", SB_KEY="sb_publishable_ET_EQNAT3nkZd-GZ7H3jZQ_6JZnuqRc";
   var T=window.TOOL, A={}, i=-1, card=document.getElementById("card"), bar=document.getElementById("bar");
 
   /* ---------- fixed CRM blocks (same in every tool; edit here once) ---------- */
@@ -150,6 +152,9 @@
     };
     card.innerHTML='<h2 class="q">ثواني، بنحسب النتيجة...</h2>';
     var show=function(){card.innerHTML=T.result(A,R)+nextStep(L);window.scrollTo({top:0,behavior:"smooth"});};
+    if(!test){try{fetch(SB_URL+"/rest/v1/rpc/intake_lead",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY},
+      body:JSON.stringify({p:{name:A.name,phone:A.whatsapp,email:A.email||"",company:A.business,segment:L.seg,source:("tool:"+T.id+(SRC?":"+SRC:"")).slice(0,40),
+      notes:"أداة «"+T.name+"» · Lead Score "+L.score+"/100 ("+L.tier+") · القيد: "+(R.constraint||"-")+" · الخطوة: "+(NEXT_AR[A.next]||A.next||"-")+(A.pain_text?" · الألم: "+A.pain_text:"")}})}).catch(function(){})}catch(x){}}
     fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)}).then(show,show);
   }
   function nextStep(L){ // one next step, chosen by what they asked + who they are. No promises, no prices.

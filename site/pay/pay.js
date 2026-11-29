@@ -76,7 +76,8 @@
       file:file?file.data.split(',')[1]:'',fileName:file?file.name:'',mime:file?file.type:'',ts:new Date().toISOString()};
     try{localStorage.setItem('mu_last_order',JSON.stringify({id:order.request_id,item:id,email:email}))}catch(e){}
     var waText='سلام، طلب '+p.name+' ($'+usd+')\nالاسم: '+name+'\nالإيميل: '+email+'\nطريقة الدفع: '+order.method+'\nرقم الطلب: '+order.request_id+(needReceipt?'\nدي صورة الإيصال':'');
-    if(!M.ordersEndpoint){location.href='../thanks/?o='+order.request_id+'&wa='+encodeURIComponent(MUwa(waText,'S-PAY-'+id.toUpperCase()));return}
+    var dash=MUdash('intake_order',{request_id:order.request_id,item:id,product:p.name,usd:usd,sdg:order.sdg,region:region,method:order.method,name:name,phone:phone,email:email,page:location.href,fileName:order.fileName});
+    if(!M.ordersEndpoint){var go1=function(){location.href='../thanks/?o='+order.request_id+'&wa='+encodeURIComponent(MUwa(waText,'S-PAY-'+id.toUpperCase()))};$('send').disabled=true;Promise.race([dash,new Promise(function(r){setTimeout(r,4000)})]).then(go1,go1);return}
     var btn=$('send');btn.disabled=true;btn.innerHTML='<span class="spin"></span> بنرسل…';
     var tries=0;(function go(){tries++;fetch(M.ordersEndpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(order)})
       .then(function(r){return r.json()}).then(function(j){if(!j||!j.ok)throw new Error(j&&j.error||'fail');location.href='../thanks/?o='+order.request_id+'&sent=1'})

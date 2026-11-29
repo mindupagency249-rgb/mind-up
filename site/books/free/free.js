@@ -14,6 +14,7 @@
     var p={name:(test?'اختبار – ':'')+n,whatsapp:w,email:m,business:b,source:'🧮 أداة: 📘 كتيب مجاني – دليل أصحاب المشاريع'+(src?' · '+src:''),
       tool:'free-owners',tool_name:'كتيب مجاني: دليل أصحاب المشاريع',page:'site-free-book',submitted_at:new Date().toISOString()};
     var done=function(){f.classList.add('hide');$('fDone').classList.remove('hide');try{$('fLink').click()}catch(x){}};
+    MUdash('intake_lead',{name:n,phone:w,email:m,company:b,source:'free-booklet'+(src?':'+src:''),notes:'كتيب مجاني: دليل أصحاب المشاريع'+(b?' · النشاط: '+b:'')});
     try{fetch(EP,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(p)}).then(done,done)}catch(x){done()}
   });
 })();
