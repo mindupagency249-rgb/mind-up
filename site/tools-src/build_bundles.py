@@ -31,7 +31,7 @@ for k,v in B.items():
     total=sum(x[3] for x in LIB)+sum(w[1] for w in WS)
     def cover(n): return f'../../assets/img/pv/b{n}-1.webp'
     feat=''.join(f'''<article class="card feat rv"><img src="{cover(n)}" alt="غلاف {byn[n][1]}" width="640" height="909" loading="lazy"><div class="fx"><span class="tag green">الأهم في الحزمة · النسخة الجديدة {byn[n][2]}</span><h3>{byn[n][1]}</h3><p class="muted" style="margin:0">{byn[n][4]}</p><ul class="stack" style="gap:6px">{''.join(f'<li><div><b>{x}</b></div></li>' for x in byn[n][5])}</ul><button class="btn ghost" type="button" data-tour="{n}">لِف جوّه الكتيب <span class="ar">←</span></button></div></article>''' for n in ['01','02'])
-    lib=''.join(f'''<button type="button" class="bk rv" data-tour="{n}"><img src="{cover(n)}" alt="" width="640" height="909" loading="lazy"><span class="n">{n}</span><b>{byn[n][1]}</b><small>{byn[n][4]}</small><span class="p">${byn[n][3]:g}<i>بيضيف ليك شنو؟</i></span></button>''' for n in order)
+    lib=''.join(f'''<button type="button" class="bk rv" data-tour="{n}"><img src="{cover(n)}" alt="" width="640" height="909" loading="lazy"><span class="n">{n}</span>{'<span class="fr">مجاني</span>' if n=='13' else ''}<b>{byn[n][1]}</b><small>{byn[n][4]}</small><span class="p">${byn[n][3]:g}<i>بيضيف ليك شنو؟</i></span></button>''' for n in order)
     ws=''.join(f'''<div class="card rv" style="gap:8px"><div style="display:flex;justify-content:space-between;align-items:center"><span class="tag green">مجاناً مع الحزمة</span><i data-i="mic"></i></div><b style="font-size:18px">{w[0]}</b><small class="muted">{w[2]}</small><span class="muted" style="font-size:14px">قيمتها <s>${w[1]}</s></span></div>''' for w in WS)
     rows=''.join(f'<li><div><b>{byn[n][1]}</b></div><span class="v">${byn[n][3]:g}</span></li>' for n in order)+''.join(f'<li><div><b>{w[0]}</b><small>ورشة مسجّلة</small></div><span class="v">${w[1]}</span></li>' for w in WS)
     data=json.dumps([dict(n=n,t=byn[n][1],ver=byn[n][2],p=byn[n][3],a=byn[n][4],b=byn[n][5]) for n in order],ensure_ascii=False)
@@ -44,6 +44,7 @@ for k,v in B.items():
     <div class="guar rv" style="margin-top:16px"><i data-i="star"></i><div><b>تحديثات مجانية</b><p>أي كتيب جديد بنكتبو بيوصلك في نفس الإيميل من غير ما تدفع تاني.</p></div></div>
     <div id="peek" class="head c" style="margin-top:44px"><span class="label rv">لِفّة في المكتبة</span><h2 class="rv">كل كتيب، وبيضيف ليك شنـــو</h2></div>
     <div class="lib">{lib}</div>
+    <a class="freebar rv" href="../free/"><span class="tag green">هدية</span><b>«دليل أصحاب المشاريع» مجاني ليك هسي، 163 صفحة</b><span class="ar">حمّلو ←</span></a>
     <details class="calc rv"><summary>شوف حساب القيمة كتيب كتيب</summary><ul class="items" style="margin-top:12px">{rows}<li><div><b>القيمة لو اشتريت كل حاجة براها</b></div><span class="v"><s style="color:var(--red)">${total:g}</s></span></li><li class="total" data-priced><div><b>سعرك اليوم</b><small data-sdg="9"></small></div><span class="v">$9</span></li></ul><p class="muted center" style="font-size:14px;margin-top:10px">القيمة تقديرية لمحتوى الحزمة، ما سعر قديم.</p></details>
     <div class="grid g3" style="margin-top:26px">
       <div class="card rv" style="gap:8px"><i data-i="upload"></i><b>1. ادفع وارفع الإيصال</b><small class="muted">بنكك أو تطبيقات الدفع، أو بطاقة لو برا السودان.</small></div>

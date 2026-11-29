@@ -110,6 +110,17 @@
       T.querySelector('.pages').addEventListener('click',function(e){if(e.target.tagName=='IMG')window.open(e.target.src,'_blank')})}
       ti=Math.max(0,LIBD.map(function(x){return x.n}).indexOf(n));tShow();T.classList.add('on')}
     d.querySelectorAll('[data-tour]').forEach(function(el){el.addEventListener('click',function(){tOpen(el.getAttribute('data-tour'))})})}
+
+  /* testimonials: real client messages (assets/testimonials.js), rendered into [data-testi] by group */
+  var TS=d.querySelectorAll('[data-testi]');
+  if(TS.length){var sc=d.createElement('script');sc.src=root+'assets/testimonials.js';sc.onload=function(){var A=window.MU_T||[];
+    TS.forEach(function(sec){var keys=sec.getAttribute('data-testi').split(','),box=sec.querySelector('.testi');
+      var L=A.filter(function(t){return t.g.some(function(g){return keys.indexOf(g)>-1})});
+      if(!L.length){sec.classList.add('hide');return}
+      box.innerHTML=L.map(function(t){var e=function(x){return x.replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})};
+        return '<figure class="tq rv in"><span class="tg2">'+e(t.c)+'</span><blockquote>«'+e(t.q)+'»</blockquote><figcaption>'+e(t.w)+'</figcaption></figure>'}).join('');
+      if(L.length>3){[].slice.call(box.children,3).forEach(function(x){x.classList.add('hide')});var mb=d.createElement('button');mb.type='button';mb.className='btn ghost';mb.style.cssText='margin:6px auto 0;display:flex';mb.textContent='شوف آراء أكتر ('+(L.length-3)+')';mb.onclick=function(){box.querySelectorAll('.hide').forEach(function(x){x.classList.remove('hide')});mb.remove()};box.after(mb)}})};
+    d.body.appendChild(sc)}
   /* booklet peek: tabs per booklet + zoom */
   d.querySelectorAll('[data-peek-tabs]').forEach(function(t){var bs=t.querySelectorAll('button');bs.forEach(function(bt){bt.addEventListener('click',function(){bs.forEach(function(x){x.setAttribute('aria-selected','false')});bt.setAttribute('aria-selected','true');
     d.querySelectorAll('.peek').forEach(function(p){p.classList.toggle('on',p.id==bt.getAttribute('aria-controls'))});log('PEEK-'+bt.getAttribute('aria-controls'))})})});
