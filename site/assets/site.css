@@ -519,3 +519,27 @@ html,body{overflow-x:clip}
 /* Serif Display runs wider than Sans: slightly smaller hero titles so the accent line keeps its words together */
 h1{font-size:clamp(36px,5.6vw,68px)}
 .hero h1 .grad{display:inline-block;text-wrap:balance}
+
+/* Speed pass (29 Nov): the page was lagging and crashing phones. Causes: three fixed 90px-blur glows animating forever,
+   blur in every reveal, live background blur on nav/chips/buttons. Same look, painted once. */
+.amb i{filter:none;animation:none;opacity:1}
+.amb i:nth-child(1){background:radial-gradient(circle,rgba(52,67,184,.5) 0%,rgba(52,67,184,0) 68%)}
+.amb i:nth-child(2){background:radial-gradient(circle,rgba(18,137,90,.36) 0%,rgba(18,137,90,0) 68%);opacity:1}
+.amb i:nth-child(3){background:radial-gradient(circle,rgba(43,54,128,.32) 0%,rgba(43,54,128,0) 68%);opacity:1}
+[data-theme=light] .amb i,[data-theme=light] .amb i:nth-child(2){opacity:.3}
+.rv{filter:none;transition:opacity .7s var(--ease),transform .7s var(--ease);transition-delay:var(--d,0s)}
+.rv.in{filter:none}
+.hero-art .halo{filter:none;animation:none}
+.btn.ghost{backdrop-filter:none;-webkit-backdrop-filter:none}
+a,button,.btn,summary,label,input,select{touch-action:manipulation}
+section:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 800px}
+@media (hover:none),(max-width:900px){
+  .amb:after{display:none}
+  .nav .wrap,.chip,.gate,.tour{backdrop-filter:none;-webkit-backdrop-filter:none}
+  .nav .wrap{background:rgba(10,13,36,.94)}
+  [data-theme=light] .nav .wrap{background:rgba(255,255,255,.96)}
+  .chip{background:rgba(12,16,44,.95)}
+  [data-theme=light] .chip{background:#fff}
+  .gate,.tour{background:rgba(4,6,18,.86)}
+  .hero-art .orbit,.collage .f2,.collage .f3,.band:before{animation:none}
+}

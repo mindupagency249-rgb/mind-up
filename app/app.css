@@ -183,3 +183,12 @@ h1,h2{font-family:T8D,T8,serif;letter-spacing:0}
 h1{font-weight:900}h2{font-weight:700}
 .note,.tl p,.notes p,blockquote{font-family:T8X,T8,serif}
 .sw{font-feature-settings:"salt" 1}
+
+/* Speed pass (29 Nov): no live blur layers. Blur behind every card and a fixed 100px blur glow made phones lag and crash */
+.amb i{filter:none;opacity:1}
+.amb i:nth-child(1){background:radial-gradient(circle,rgba(52,67,184,.34) 0%,rgba(52,67,184,0) 68%)}
+.amb i:nth-child(2){background:radial-gradient(circle,rgba(18,137,90,.26) 0%,rgba(18,137,90,0) 68%);opacity:1}
+.card,.side,.modal{backdrop-filter:none;-webkit-backdrop-filter:none}
+.modal{background:rgba(3,5,15,.78)}
+a,button,.btn,input,select,label{touch-action:manipulation}
+[data-theme=light] .amb i,[data-theme=light] .amb i:nth-child(2){opacity:.5}
