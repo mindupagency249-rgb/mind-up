@@ -3,6 +3,11 @@
 @font-face{font-family:T8;src:url(../site/assets/fonts/thmanyah-sans-Medium.woff2) format("woff2");font-weight:500;font-display:swap}
 @font-face{font-family:T8;src:url(../site/assets/fonts/thmanyah-sans-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:T8;src:url(../site/assets/fonts/thmanyah-sans-Black.woff2) format("woff2");font-weight:900;font-display:swap}
+@font-face{font-family:T8D;src:url(../site/assets/fonts/thmanyah-display-Medium.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:T8D;src:url(../site/assets/fonts/thmanyah-display-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:T8D;src:url(../site/assets/fonts/thmanyah-display-Black.woff2) format("woff2");font-weight:900;font-display:swap}
+@font-face{font-family:T8X;src:url(../site/assets/fonts/thmanyah-text-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:T8X;src:url(../site/assets/fonts/thmanyah-text-Medium.woff2) format("woff2");font-weight:500;font-display:swap}
 :root{
   --bg:#060818;--bg2:#0B1030;--panel:rgba(255,255,255,.045);--panel2:rgba(255,255,255,.08);--line:rgba(255,255,255,.09);
   --ink:#EEF0FA;--muted:#A3A9CC;--dim:#6E7499;--blue:#4251B0;--blue-l:#7B89F0;--green:#23B774;--green-l:#5EEBA8;
@@ -172,3 +177,9 @@ select.in option{background:var(--bg2);color:var(--ink)}
 }
 .file{display:flex;align-items:center;gap:10px;cursor:pointer}
 .file input{display:none}
+
+/* Thmanyah type hierarchy (29 Nov): Serif Display = page and section titles, Serif Text = notes and long reading text, Sans = data, numbers, tables, buttons */
+h1,h2{font-family:T8D,T8,serif;letter-spacing:0}
+h1{font-weight:900}h2{font-weight:700}
+.note,.tl p,.notes p,blockquote{font-family:T8X,T8,serif}
+.sw{font-feature-settings:"salt" 1}

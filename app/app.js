@@ -198,7 +198,7 @@ function pDash(m){return Promise.all([DB.rpc('dashboard_stats'),DB.list('orders'
   var max=Math.max.apply(null,(s.by_day||[]).map(function(x){return +x.usd}).concat([1]));
   var need=po.length+fu.length+tk.length;
   m.innerHTML=head('صباح الخير 👋','الأرقام بتوقيت الخرطوم، وكل رقم من الدفعات المؤكدة بس.','<a class="btn pri" href="#/contacts?new=1">+ عميل جديد</a><a class="btn" href="#/payments?new=1">+ دفعة</a>')+
-  '<div class="card urgent reveal"><h2>محتاجك هسي '+(need?'<span class="badge">'+need+'</span>':'')+'</h2>'+
+  '<div class="card urgent reveal"><h2>محتاجك هســـي '+(need?'<span class="badge">'+need+'</span>':'')+'</h2>'+
    (need?'<div class="list">'+po.map(function(o){return '<div class="row"><span class="chip '+OCHIP[o.status]+'">'+L.ostatus[o.status]+'</span><div class="grow"><div class="t">'+esc(o.customer_name)+' · '+esc(o.product_name)+'</div><div class="sub">'+money(o.amount_usd)+' · '+esc(o.method||'')+' · '+ftime(o.created_at)+'</div></div><a class="btn sm" href="#/orders">راجع</a></div>'}).join('')+
      fu.map(function(c){return '<div class="row"><span class="chip b">متابعة</span><div class="grow"><div class="t">'+esc(c.name)+'</div><div class="sub">'+(c.next_follow_up<t?'متأخرة من '+fdate(c.next_follow_up):'النهارده')+' · '+esc(c.owner||'')+'</div></div>'+(c.phone?'<a class="btn sm wa" target="_blank" rel="noopener" href="'+wa(c.phone)+'">واتساب</a>':'')+'<a class="btn sm" href="#/contact/'+c.id+'">افتح</a></div>'}).join('')+
      tk.map(function(x){return '<div class="row"><span class="chip">مهمة</span><div class="grow"><div class="t">'+esc(x.title)+'</div><div class="sub">'+(x.due?fdate(x.due):'')+'</div></div><button class="btn sm" data-done="'+x.id+'">خلصت ✓</button></div>'}).join('')+'</div>'
@@ -383,7 +383,7 @@ function pSettings(m){var live=DB.mode=='live';return (live?Promise.all([DB.list
 var SB=null;
 try{var th=localStorage.getItem('mu_theme');if(th)d.documentElement.setAttribute('data-theme',th)}catch(e){}
 function loginScreen(msg){var can=!!(C.supabaseUrl&&C.supabaseKey&&window.supabase);
-  app.innerHTML='<div class="login"><div class="card reveal"><div class="brand"><div><b>MIND UP</b><small>GROWTH OS</small></div><img src="../site/assets/img/logo-white.png" alt=""></div><h1 style="text-align:center">نظام Mind Up</h1>'+
+  app.innerHTML='<div class="login"><div class="card reveal"><div class="brand"><div><b>MIND UP</b><small>GROWTH OS</small></div><img src="../site/assets/img/logo-white.png" alt=""></div><h1 style="text-align:center">نظـــام Mind Up</h1>'+
   (can?'<form id="lf" style="display:flex;flex-direction:column;gap:10px"><label class="fld">الإيميل<input class="in" name="email" type="email" required autocomplete="username"></label><label class="fld">كلمة السر<input class="in" name="pw" type="password" required minlength="8" autocomplete="current-password"></label><button class="btn pri">دخول</button><button type="button" class="btn" id="su">أول مرة؟ اعمل كلمة سر</button><a href="#" id="fp" class="dim" style="text-align:center;font-size:13px">نسيت كلمة السر</a></form>'
    :'<p class="muted" style="text-align:center">النظام جاهز، ولسه ما اتوصل بقاعدة البيانات. تقدر تتفرج عليهو هسي بالبيانات التجريبية.</p>')+
   '<p id="lm" class="dim" style="font-size:13px;text-align:center">'+(msg||'')+'</p><button class="btn" id="demo">'+(can?'تفرّج بالبيانات التجريبية':'افتح بالبيانات التجريبية')+'</button></div></div>';
