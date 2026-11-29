@@ -18,16 +18,22 @@
 
   /* methods */
   function avail(m){return !!(m.account||m.link)}
-  function renderMethods(){var box=$('methods');box.innerHTML='';method=null;
-    var list=M.payments[region].filter(function(m){return region=='abroad'||avail(m)});
-    list.forEach(function(m,i){var b=d.createElement('button');b.type='button';b.className='method';b.setAttribute('aria-pressed','false');
-      b.innerHTML='<span class="mi" style="background:'+m.color+'">'+m.name.replace(/[^؀-ۿA-Za-z]/g,'').slice(0,2)+'</span><span>'+m.name+(m.sub?'<small>'+m.sub+'</small>':'')+'</span>';
-      b.addEventListener('click',function(){box.querySelectorAll('.method').forEach(function(x){x.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true');method=m;renderHow()});
-      box.appendChild(b);if(i==0){b.setAttribute('aria-pressed','true');method=m}});
-    if(region=='sudan'){var o=d.createElement('a');o.className='method';o.target='_blank';o.rel='noopener';o.href=MUwa('سلام، عايز أدفع لـ '+items[id].name+' بتطبيق تاني: [اسم التطبيق]','S-PAY-OTHER');
-      o.innerHTML='<span class="mi" style="background:#2B3680">+</span><span>تطبيق تاني<small>قول لينا في الواتساب</small></span>';box.appendChild(o)}
+  function tile(m){var r=M_root+'assets/img/pay/';
+    if(m.logo)return '<span class="mi logo-tile">'+'<img src="'+r+m.logo+'" alt="">'+(m.logo2?'':'')+'</span>';
+    return '<span class="mi" style="background:'+m.color+'">'+m.name.replace(/[^\u0600-\u06FFA-Za-z]/g,'').slice(0,2)+'</span>'}
+  var M_root=d.body.getAttribute('data-root')||'../';
+  function renderMethods(){var box=$('methods');box.innerHTML='';method=null;var first=null;
+    M.payments[region].forEach(function(m){var on=avail(m),b=d.createElement('button');b.type='button';b.className='method'+(on?'':' off');b.setAttribute('aria-pressed','false');
+      if(!on){b.setAttribute('aria-disabled','true');b.title='قريباً'}
+      b.innerHTML=tile(m)+'<span>'+m.name+(m.sub?'<small>'+m.sub+'</small>':'')+'</span>'+(m.logo2?'<span class="mi logo-tile" style="margin-inline-start:-6px"><img src="'+M_root+'assets/img/pay/'+m.logo2+'" alt=""></span>':'')+(on?'':'<span class="soon">قريباً</span>');
+      if(on){b.addEventListener('click',function(){box.querySelectorAll('.method').forEach(function(x){x.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true');method=m;renderHow()});if(!first)first=[b,m]}
+      box.appendChild(b)});
+    if(first){first[0].setAttribute('aria-pressed','true');method=first[1]}
+    var o=d.createElement('a');o.className='method';o.target='_blank';o.rel='noopener';
+    o.href=region=='sudan'?MUwa('سلام، عايز أدفع لـ '+items[id].name+' بتطبيق تاني: [اسم التطبيق]','S-PAY-OTHER'):MUwa('سلام، أنا برا السودان وعايز أدفع لـ '+items[id].name+' ($'+price(items[id])+'). أنا في: [البلد] وبدفع بـ: [الطريقة]','S-PAY-ABROAD');
+    o.innerHTML='<span class="mi" style="background:#2B3680">+</span><span>'+(region=='sudan'?'تطبيق تاني':'طريقة تانية')+'<small>قول لينا في الواتساب</small></span>';box.appendChild(o);
     renderHow()}
-  function renderHow(){var h=$('how'),p=items[id],usd=price(p);if(!method){h.innerHTML='';return}
+  function renderHow(){var h=$('how'),p=items[id],usd=price(p);if(!method){h.innerHTML='<p>طرق الدفع دي بتتفعّل قريب. هسي أرسل لينا في الواتساب، وبنرسل ليك رابط دفع آمن من بلدك.</p><a class="btn blue" target="_blank" rel="noopener" href="'+MUwa('سلام، أنا برا السودان وعايز أدفع لـ '+p.name+' ($'+usd+'). أنا في: [البلد]','S-PAY-ABROAD')+'">أرسل لينا في الواتساب</a><small class="muted">أو املأ بياناتك تحت وأرسل الطلب، وبنتواصل معاك.</small>';$('receiptBox').classList.add('hide');$('send').firstChild.textContent='أرسل الطلب ';return}
     var needReceipt=true;
     if(method.account){h.innerHTML='<p>حوّل <b>'+(region=='sudan'?fmt(usd*M.sdgPerUsd)+' جنيه':'$'+usd)+'</b> على '+method.name+'</p><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span class="acct">'+method.account+'</span><button type="button" class="copy" id="cp">انسخ الرقم</button></div>'+(method.holder?'<small class="muted">باسم '+method.holder+'</small>':'')+'<small class="muted">صوّر الإيصال وارفعو تحت.</small>';
       var cp=$('cp');cp.addEventListener('click',function(){try{navigator.clipboard.writeText(method.account);cp.textContent='اتنسخ ✓'}catch(e){}})}

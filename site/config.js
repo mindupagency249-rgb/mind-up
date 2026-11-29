@@ -14,19 +14,22 @@ window.MU = {
   /* Payment methods. A method shows on the checkout page only when it has an account (or link).
      Founder decision pending (29 Nov): numbers for the other Sudanese apps and a card/foreign option. */
   payments: {
+    /* active = has an account number or link. Methods without one show as «قريباً» (founder 29 Nov: list them with their icons, not active yet).
+       logo: path under assets/img/pay/ (empty = colored tile until the real app icon is added). */
     sudan: [
-      { id: "bankak", name: "بنكك", sub: "بنك الخرطوم", account: "4068151", holder: "محمد مبارك", color: "#C8102E" },
-      { id: "fawry", name: "فوري", sub: "بنك فيصل الإسلامي", account: "", holder: "", color: "#0B7A3E" },
-      { id: "ocash", name: "أوكاش", sub: "بنك أم درمان الوطني", account: "", holder: "", color: "#E87722" },
-      { id: "mycashi", name: "ماي كاشي", sub: "", account: "", holder: "", color: "#5B2C83" }
+      { id: "bankak", name: "بنكك", sub: "بنك الخرطوم", account: "4068151", holder: "محمد مبارك", color: "#C8102E", logo: "" },
+      { id: "fawry", name: "فوري", sub: "بنك فيصل الإسلامي", account: "", holder: "", color: "#0B7A3E", logo: "" },
+      { id: "ocash", name: "أوكاش", sub: "بنك أم درمان الوطني", account: "", holder: "", color: "#E87722", logo: "" },
+      { id: "mycashi", name: "ماي كاشي", sub: "MyCashi", account: "", holder: "", color: "#5B2C83", logo: "" }
     ],
     abroad: [
-      { id: "card", name: "بطاقة Visa / Mastercard", sub: "دفع آمن برابط", link: "", color: "#1A1F71" },
-      { id: "paypal", name: "PayPal", sub: "", link: "", color: "#003087" },
-      { id: "wise", name: "تحويل بنكي دولي", sub: "Wise أو تحويل مباشر", link: "", color: "#163300" },
-      { id: "egypt", name: "إنستاباي / فودافون كاش", sub: "للمقيمين في مصر", account: "", color: "#E60000" }
+      { id: "card", name: "Visa / Mastercard", sub: "بطاقة بنكية برابط دفع آمن", link: "", color: "#1A1F71", logo: "visa.svg", logo2: "mastercard.svg" },
+      { id: "paypal", name: "PayPal", sub: "", link: "", color: "#003087", logo: "paypal.svg" },
+      { id: "wise", name: "Wise", sub: "تحويل دولي", link: "", color: "#9FE870", logo: "wise.svg" },
+      { id: "egypt", name: "إنستاباي / فودافون كاش", sub: "للمقيمين في مصر", account: "", color: "#E60000", logo: "" }
     ]
   },
+
 
   /* Founder decision pending (29 Nov): public prices for education products. false = every price becomes a WhatsApp button. */
   showAcademyPrices: true,

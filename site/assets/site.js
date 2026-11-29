@@ -27,29 +27,87 @@
   /* header */
   var links=[['academy/','الأكاديمي'],['small/','المشاريع الصغيرة'],['companies/','الشركات'],['#founder','منو نحن']];
   var nav=d.createElement('header');nav.className='nav';
-  nav.innerHTML='<div class="wrap"><a class="logo" href="'+root+'"><img src="'+root+'assets/img/logo-white.png" alt="" width="32" height="32"><span><b>MIND UP</b><small>GROWTH SYSTEMS</small></span></a><ul>'+
+  nav.innerHTML='<div class="wrap">'+'<a class="logo" href="'+root+'" aria-label="Mind Up"><img class="lock lg-d" src="'+root+'assets/img/lockup-light-text.png" alt="Mind Up" width="446" height="110"><img class="lock lg-l" src="'+root+'assets/img/lockup-dark-text.png" alt="Mind Up" width="446" height="110"></a>'+'<ul>'+
     links.map(function(l){var h=l[0].charAt(0)=='#'?root+l[0]:root+l[0];return '<li><a href="'+h+'"'+(page&&l[0].indexOf(page)==0?' class="on"':'')+'>'+l[1]+'</a></li>'}).join('')+
-    '</ul><a class="btn primary sm" data-diag="site-'+page+'-nav" href="#">شخّص بيزنسك</a></div>';
+    '</ul><div class="end"><button class="theme-t" type="button" aria-label="الوضع الليلي أو النهاري"></button><a class="btn primary sm" data-diag="site-'+page+'-nav" href="#">شخّص بيزنسك</a></div></div>';
   b.insertBefore(nav,amb.nextSibling);
   var lastY=0;addEventListener('scroll',function(){var y=scrollY;nav.classList.toggle('down',y>lastY&&y>300);lastY=y},{passive:true});
 
   /* footer */
   var f=d.createElement('footer');
-  f.innerHTML='<div class="wrap"><div style="display:grid;gap:12px"><a class="logo" href="'+root+'"><img src="'+root+'assets/img/logo-white.png" alt="" width="32" height="32"><span><b>MIND UP</b><small>GROWTH SYSTEMS</small></span></a>'+
+  f.innerHTML='<div class="wrap"><div style="display:grid;gap:12px">'+'<a class="logo" href="'+root+'" aria-label="Mind Up"><img class="lock lg-d" src="'+root+'assets/img/lockup-light-text.png" alt="Mind Up" width="446" height="110"><img class="lock lg-l" src="'+root+'assets/img/lockup-dark-text.png" alt="Mind Up" width="446" height="110"></a>'+
     '<p>نمو بنظام، ما بالحظ. بنبدأ بالتشخيص، ما بالإعلان.</p><p class="fine">الخرطوم · بنشتغل عن بُعد مع السودان ومصر والخليج</p></div>'+
     '<ul><li><b>المسارات</b></li><li><a href="'+root+'academy/">الأكاديمي</a></li><li><a href="'+root+'small/">المشاريع الصغيرة</a></li><li><a href="'+root+'companies/">الشركات المتوسطة</a></li><li><a href="'+root+'companies/#large">الشركات الكبيرة</a></li></ul>'+
     '<ul><li><b>المكتبة</b></li><li><a href="'+root+'books/start/">حزمة البداية</a></li><li><a href="'+root+'books/growth/">حزمة جذب العملاء</a></li><li><a data-diag="site-'+page+'-footer" href="#">التشخيص المجاني</a></li></ul>'+
-    '<ul><li><b>تواصل</b></li><li><a data-wa="سلام، عندي سؤال" data-code="S-'+page.toUpperCase()+'-FOOT" href="#">واتساب</a></li><li><a href="mailto:'+M.email+'">'+M.email+'</a></li></ul>'+
+    '<ul><li><b>تواصل</b></li><li><a data-wa="سلام، عندي سؤال" data-code="S-'+page.toUpperCase()+'-FOOT" data-gate href="#">واتساب</a></li><li><a href="mailto:'+M.email+'">'+M.email+'</a></li></ul>'+
     '<p class="fine">© '+now.getFullYear()+' Mind Up Growth Systems</p></div>';
   b.appendChild(f);
 
   /* floating contact */
   var fl=d.createElement('div');fl.className='float';
-  fl.innerHTML='<a class="wa" aria-label="واتساب" data-wa="سلام Mind Up" data-code="S-'+page.toUpperCase()+'-FLOAT" href="#">'+I.wa+'</a><a class="call" aria-label="اتصال" href="tel:+'+M.whatsapp+'">'+I.call+'</a>';
+  fl.innerHTML='<a class="wa" aria-label="واتساب" data-wa="سلام Mind Up" data-code="S-'+page.toUpperCase()+'-FLOAT" data-gate href="#">'+I.wa+'</a><a class="call" aria-label="اتصال" data-gate="call" data-code="S-'+page.toUpperCase()+'-CALL" href="#">'+I.call+'</a>';
   b.appendChild(fl);
 
   /* links */
-  d.querySelectorAll('[data-wa]').forEach(function(a){var c=a.getAttribute('data-code')||'';a.href=wa(a.getAttribute('data-wa'),c);a.target='_blank';a.rel='noopener';a.addEventListener('click',function(){log(c)})});
+  d.querySelectorAll('[data-wa]:not([data-gate])').forEach(function(a){var c=a.getAttribute('data-code')||'';a.href=wa(a.getAttribute('data-wa'),c);a.target='_blank';a.rel='noopener';a.addEventListener('click',function(){log(c)})});
+  /* theme: night by default, day on request (remembered) */
+  var tt=d.querySelector('.theme-t'),moon='<svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',sun='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  function paintT(){var l=d.documentElement.getAttribute('data-theme')=='light';if(tt){tt.innerHTML=l?moon:sun;tt.title=l?'الوضع الليلي':'الوضع النهاري'}var m=d.querySelector('meta[name=theme-color]');if(m)m.content=l?'#F4F6FC':'#060818'}
+  paintT();
+  if(tt)tt.addEventListener('click',function(){var h=d.documentElement,l=h.getAttribute('data-theme')!='light';h.classList.add('tt');if(l)h.setAttribute('data-theme','light');else h.removeAttribute('data-theme');try{localStorage.setItem('mu_theme',l?'light':'dark')}catch(e){}paintT();setTimeout(function(){h.classList.remove('tt')},600);log('THEME-'+(l?'day':'night'))});
+
+  /* founder gate: direct contact with Mohammed is for medium and large companies only */
+  var G=null,gSrc='',gCall=false;
+  function gateBuild(){G=d.createElement('div');G.className='gate';G.setAttribute('role','dialog');G.setAttribute('aria-modal','true');
+    G.innerHTML='<div class="box"><button class="x" type="button" aria-label="إغلاق">×</button>'+
+    '<span class="label">قبل ما نوصّلك</span><h3>عرّفنا بشركتك في 20 ثانية</h3><p class="muted" style="margin:0;font-size:15px">التواصل المباشر مع أ. محمد مبارك مخصص للشركات المتوسطة والكبيرة، عشان يدي كل شركة وقتها كامل.</p>'+
+    '<form novalidate><div class="field"><label for="g-n">اسمك</label><input id="g-n" required autocomplete="name"></div>'+
+    '<div class="field"><label for="g-c">اسم الشركة</label><input id="g-c" autocomplete="organization"></div>'+
+    '<div class="field"><label for="g-s">نوع النشاط</label><select id="g-s"><option value="">اختار</option><option>مصنع أو سلع استهلاكية FMCG</option><option>توزيع وتجارة</option><option>طاقة وطاقة شمسية</option><option>مالية ومدفوعات</option><option>اتصالات وتقنية</option><option>تعليم</option><option>صحة</option><option>عقارات ومقاولات</option><option>خدمات شركات B2B</option><option>جهة حكومية أو منظمة</option><option>غير ده</option></select></div>'+
+    '<div class="field"><label>حجم الشركة (الإيراد الشهري تقريباً)</label><div class="sizes">'+
+    '<label><input type="radio" name="g-z" value="medium"><span><b>شركة متوسطة</b><small><bdi>10,000$</bdi> إلى <bdi>50,000$</bdi> في الشهر</small></span></label>'+
+    '<label><input type="radio" name="g-z" value="large"><span><b>شركة كبيرة</b><small>فوق <bdi>50,000$</bdi> في الشهر</small></span></label>'+
+    '<label><input type="radio" name="g-z" value="small"><span><b>مشروع صغير</b><small>أقل من <bdi>10,000$</bdi> في الشهر</small></span></label>'+
+    '<label><input type="radio" name="g-z" value="start"><span><b>لسه ببدأ أو فريلانسر</b></span></label>'+
+    '<label><input type="radio" name="g-z" value="order"><span><b>عندي سؤال عن طلب أو دفع من الموقع</b></span></label></div></div>'+
+    '<div class="field"><label for="g-r">منصبك</label><select id="g-r"><option value="">اختار</option><option>المالك أو الشريك</option><option>المدير العام أو التنفيذي</option><option>مدير التسويق أو المبيعات</option><option>غير ده</option></select></div>'+
+    '<div class="gmsg"></div><button class="btn primary wide" type="submit">كمّل <span class="ar">←</span></button></form><div class="out hide"></div></div>';
+    b.appendChild(G);
+    var close=function(){G.classList.remove('on')};
+    G.querySelector('.x').addEventListener('click',close);G.addEventListener('click',function(e){if(e.target==G)close()});d.addEventListener('keydown',function(e){if(e.key=='Escape')close()});
+    G.querySelector('form').addEventListener('submit',function(e){e.preventDefault();
+      var v=function(id){return (G.querySelector('#'+id).value||'').trim()},z=(G.querySelector('input[name=g-z]:checked')||{}).value,msg=G.querySelector('.gmsg');
+      msg.innerHTML='';
+      if(!z){msg.innerHTML='<div class="notice err">اختار حجم الشركة.</div>';return}
+      var out=G.querySelector('.out'),form=G.querySelector('form');
+      if(z=='order'){out.innerHTML='<p>تمام. فريقنا بيرد عليك في الواتساب بخصوص طلبك.</p><a class="btn primary wide" target="_blank" rel="noopener" href="'+wa('سلام، عندي سؤال عن طلب أو دفع من الموقع. الاسم: '+(v('g-n')||'-'),gSrc+'-ORDER')+'">افتح الواتساب <span class="ar">←</span></a>'}
+      else if(z=='small'||z=='start'){log(gSrc+'-REJECT-'+z);
+        out.innerHTML='<h3 style="margin:0">التواصل المباشر مع محمد للشركات المتوسطة والكبيرة.</h3><p class="muted" style="margin:0">لكن عندنا مسار معمول لحجمك بالظبط، وبيوصّلك أسرع:</p>'+
+        (z=='small'?'<a class="btn primary wide" href="'+root+'small/">شوف باقات المشاريع الصغيرة <span class="ar">←</span></a>':'<a class="btn primary wide" href="'+root+'academy/">ابدأ من الأكاديمي <span class="ar">←</span></a>')+
+        '<a class="btn ghost wide" href="'+diag(gSrc.toLowerCase()+'-gate')+'">شخّص بيزنسك في 3 دقايق</a>'}
+      else{if(!v('g-n')||!v('g-c')){msg.innerHTML='<div class="notice err">اكتب اسمك واسم الشركة.</div>';return}
+        log(gSrc+'-OK-'+z);
+        var t='مرحباً أستاذ محمد، أود التواصل بخصوص شركتنا.\nالاسم: '+v('g-n')+'\nالشركة: '+v('g-c')+'\nالنشاط: '+(v('g-s')||'-')+'\nالحجم: '+(z=='large'?'شركة كبيرة (فوق 50,000$ شهرياً)':'شركة متوسطة (10,000$–50,000$ شهرياً)')+'\nالمنصب: '+(v('g-r')||'-');
+        out.innerHTML='<h3 style="margin:0">تمام، شركتك من الشركات البنشتغل معاها.</h3><p class="muted" style="margin:0">الرسالة جاهزة ببياناتك، اضغط إرسال في الواتساب.</p><a class="btn primary wide pulse" target="_blank" rel="noopener" href="'+wa(t,gSrc+'-'+z.toUpperCase())+'">أرسل لمحمد في الواتساب <span class="ar">←</span></a>'+(gCall?'<a class="btn ghost wide" href="tel:+'+M.whatsapp+'">أو اتصل مباشرة</a>':'')}
+      form.classList.add('hide');out.classList.remove('hide')});
+  }
+  function gateOpen(src,call){if(!G)gateBuild();gSrc=src||'S-GATE';gCall=!!call;G.querySelector('form').classList.remove('hide');G.querySelector('.out').classList.add('hide');G.querySelector('.gmsg').innerHTML='';G.classList.add('on');log(gSrc+'-GATE');setTimeout(function(){var i=G.querySelector('#g-n');if(i)i.focus()},300)}
+  window.MUgate=gateOpen;
+  d.querySelectorAll('[data-gate]').forEach(function(a){a.href='#';a.removeAttribute('target');a.addEventListener('click',function(e){e.preventDefault();gateOpen(a.getAttribute('data-code'),a.getAttribute('data-gate')=='call')})});
+
+  /* booklet peek: tabs per booklet + zoom */
+  d.querySelectorAll('[data-peek-tabs]').forEach(function(t){var bs=t.querySelectorAll('button');bs.forEach(function(bt){bt.addEventListener('click',function(){bs.forEach(function(x){x.setAttribute('aria-selected','false')});bt.setAttribute('aria-selected','true');
+    d.querySelectorAll('.peek').forEach(function(p){p.classList.toggle('on',p.id==bt.getAttribute('aria-controls'))});log('PEEK-'+bt.getAttribute('aria-controls'))})})});
+  var LB=null,lbList=[],lbI=0;
+  function lbShow(){var im=lbList[lbI];LB.querySelector('img').src=im.getAttribute('data-full')||im.src;LB.querySelector('small').textContent=(im.alt||'')+' · '+(lbI+1)+'/'+lbList.length}
+  d.querySelectorAll('.peek figure img').forEach(function(im){im.parentNode.addEventListener('click',function(){
+    if(!LB){LB=d.createElement('div');LB.className='lbx';LB.innerHTML='<img alt=""><button class="x" aria-label="إغلاق">×</button><button class="pv" aria-label="السابقة">›</button><button class="nx" aria-label="التالية">‹</button><small></small>';b.appendChild(LB);
+      LB.addEventListener('click',function(e){if(e.target==LB||e.target.classList.contains('x'))LB.classList.remove('on')});
+      LB.querySelector('.pv').addEventListener('click',function(){lbI=(lbI-1+lbList.length)%lbList.length;lbShow()});
+      LB.querySelector('.nx').addEventListener('click',function(){lbI=(lbI+1)%lbList.length;lbShow()});
+      d.addEventListener('keydown',function(e){if(!LB.classList.contains('on'))return;if(e.key=='Escape')LB.classList.remove('on');if(e.key=='ArrowLeft'){lbI=(lbI+1)%lbList.length;lbShow()}if(e.key=='ArrowRight'){lbI=(lbI-1+lbList.length)%lbList.length;lbShow()}})}
+    lbList=[].slice.call(d.querySelectorAll('.peek figure img'));lbI=lbList.indexOf(im);lbShow();LB.classList.add('on')})});
+
   d.querySelectorAll('[data-diag]').forEach(function(a){var s=a.getAttribute('data-diag');a.href=diag(s);a.addEventListener('click',function(){log(s)})});
   d.querySelectorAll('[data-buy]').forEach(function(a){var id=a.getAttribute('data-buy');a.href=root+'pay/?item='+id;a.addEventListener('click',function(){log('BUY-'+id)})});
 
