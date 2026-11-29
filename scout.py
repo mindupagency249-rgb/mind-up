@@ -56,10 +56,10 @@ async def grab(ctx, url, outdir):
             try: await page.wait_for_load_state("load", timeout=15000)
             except Exception: pass
         rep["botcheck_left"] = bool(re.search(r'يتم التحقق من طلبك|Checking the site connection|Just a moment|Checking your browser|Verifying you are human', await page.evaluate("document.body ? document.body.innerText.slice(0,400) : ''")))
-        await page.screenshot(path=f"{outdir}/before_desktop.png")
+        await page.screenshot(path=f"{outdir}/before_desktop.jpg", type="jpeg", quality=82)
         h = await page.evaluate("document.documentElement.scrollHeight")
-        await page.set_viewport_size({"width": 1440, "height": min(max(h, 900), 4000)})
-        await page.screenshot(path=f"{outdir}/before_full.png")
+        await page.set_viewport_size({"width": 1440, "height": min(max(h, 900), 3000)})
+        await page.screenshot(path=f"{outdir}/before_full.jpg", type="jpeg", quality=70)
         await page.set_viewport_size({"width": 1440, "height": 900})
         home = await page.evaluate(EXTRACT)
         rep["pages"]["home"] = home
@@ -82,7 +82,7 @@ async def grab(ctx, url, outdir):
         mp = await m.new_page()
         try:
             await mp.goto(url, wait_until="load", timeout=45000); await mp.wait_for_timeout(9000)
-            await mp.screenshot(path=f"{outdir}/before_mobile.png")
+            await mp.screenshot(path=f"{outdir}/before_mobile.jpg", type="jpeg", quality=80)
         except Exception as e:
             rep["mobile_error"] = str(e)[:200]
         await m.close()
@@ -107,6 +107,16 @@ async def grab(ctx, url, outdir):
                     if len(b) < 2500: continue
                     ext = (os.path.splitext(urlparse(i["src"]).path)[1] or ".jpg")[:5]
                     fn = hashlib.md5(i["src"].encode()).hexdigest()[:10] + ext
+                    try:
+                        from PIL import Image; import io
+                        im = Image.open(io.BytesIO(b)); im.thumbnail((1600, 1600))
+                        keep_png = im.mode in ("RGBA", "LA", "P") and (i.get("alt") == "logo" or "logo" in i["src"].lower() or ext.lower() == ".png")
+                        buf = io.BytesIO()
+                        if keep_png: im.save(buf, "PNG", optimize=True); fn = fn.rsplit(".", 1)[0] + ".png"
+                        else: im.convert("RGB").save(buf, "JPEG", quality=82); fn = fn.rsplit(".", 1)[0] + ".jpg"
+                        b = buf.getvalue()
+                    except Exception:
+                        if len(b) > 1500000: continue
                     open(f"{outdir}/img/{fn}", "wb").write(b)
                     saved.append({"file": fn, **i, "bytes": len(b)})
             except Exception:
