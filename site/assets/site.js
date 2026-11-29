@@ -1,29 +1,44 @@
-/* Mind Up website runtime: header/footer, WhatsApp + diagnosis links with source codes, prices and dates from config.js. */
+/* Mind Up website runtime v2: shell (nav, footer, contact), links with source codes, prices/dates from config.js, icons, motion. */
 (function(){
   var M=window.MU||{}, d=document, b=d.body, root=b.getAttribute('data-root')||'./';
-  var page=b.getAttribute('data-page')||'home';
-  var now=new Date();
+  var page=b.getAttribute('data-page')||'home', now=new Date();
   var fmt=function(n){return Number(n).toLocaleString('en-US')};
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function wa(msg,code){return 'https://wa.me/'+M.whatsapp+'?text='+encodeURIComponent(msg+(code?'\n['+code+']':''))}
   function diag(src){return M.diagnosisUrl+'?src='+encodeURIComponent(src)}
   function log(code){try{var k='mu_clicks',a=JSON.parse(localStorage.getItem(k)||'[]');a.push({c:code,p:page,t:Date.now()});localStorage.setItem(k,JSON.stringify(a.slice(-200)))}catch(e){}}
+  window.MUwa=wa;
+
+  /* icon set (stroke icons, drawn in on reveal) */
+  var P={seed:'M12 21v-9M12 12c0-4 3-6 7-6 0 4-3 6-7 6zM12 15c0-3-2-5-6-5 0 3 2 5 6 5z',shop:'M3 9l1.5-5h15L21 9M4 9v11h16V9M9 20v-6h6v6M3 9h18',building:'M4 21V5l8-3v19M12 8h8v13M7 8h2M7 12h2M7 16h2M15 12h2M15 16h2M2 21h20',tower:'M6 21V3h12v18M10 7h4M10 11h4M10 15h4M2 21h20M9 21v-3h6v3',compass:'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18zM15.5 8.5l-2 5-5 2 2-5z',target:'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18zM12 7a5 5 0 1 0 0 10 5 5 0 1 0 0-10zM12 11a1 1 0 1 0 0 2 1 1 0 1 0 0-2z',chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',users:'M9 11a4 4 0 1 0 0-8 4 4 0 1 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5',shield:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5',bolt:'M13 2L4 14h7l-1 8 9-12h-7z',book:'M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-4a3 3 0 0 0-3 3M20 4v14h-6',mic:'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3',ai:'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z',funnel:'M3 4h18l-7 8v6l-4 2v-8z',money:'M3 7h18v10H3zM12 9a3 3 0 1 0 0 6 3 3 0 1 0 0-6zM6 10v4M18 10v4',factory:'M2 21V11l6 4v-4l6 4V7l8 4v10zM2 21h20',sun:'M12 7a5 5 0 1 0 0 10 5 5 0 1 0 0-10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4',truck:'M1 6h13v10H1zM14 9h5l3 3v4h-8M5 19a2 2 0 1 0 0-4 2 2 0 1 0 0 4zM18 19a2 2 0 1 0 0-4 2 2 0 1 0 0 4z',gov:'M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18M3 18h18',edu:'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5M22 9v6',health:'M12 21s-8-5-8-11a5 5 0 0 1 8-4 5 5 0 0 1 8 4c0 6-8 11-8 11zM9 11h6M12 8v6',phone:'M6 2h12v20H6zM10 18h4',cart:'M3 4h2l2.5 11h11L21 7H6M9 20a1 1 0 1 0 0-2 1 1 0 1 0 0 2zM18 20a1 1 0 1 0 0-2 1 1 0 1 0 0 2z',home:'M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6',beauty:'M9 3h6v4H9zM8 7h8v14H8zM10 12h4',food:'M6 3v18M6 9c3 0 4-2 4-6M2 3c0 4 1 6 4 6M18 3c-2 0-4 3-4 7s2 5 4 5v6',plane:'M2 16l20-8-6 12-3-5zM13 15l-4 4',mine:'M14 4c3 0 6 2 7 4-3-1-6-1-9 1M12 9L3 20M10 7C8 4 6 3 4 3c2 3 4 5 5 7',hand:'M2 12l4-4 4 2 4-2 4 4 4-1M6 8l6 6M10 18l-2-2M14 16l-2-2M18 12l-6 6-4-4',chat:'M21 12a8 8 0 0 1-12 7l-5 1 1-4a8 8 0 1 1 16-4z',cal:'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4',upload:'M12 16V4M7 9l5-5 5 5M4 20h16',mail:'M3 5h18v14H3zM3 6l9 7 9-7',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 1 0 0-6z',lock:'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.5 2.9 1-6.1-4.4-4.3 6.1-.9z',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18zM12 7v5l3 3',map:'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14',oil:'M12 3s-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11z',tractor:'M4 15V8h7l2 5h5v4M7 20a3 3 0 1 0 0-6 3 3 0 1 0 0 6zM18 20a2 2 0 1 0 0-4 2 2 0 1 0 0 4zM6 8V5h4'};
+  function svg(n){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(P[n]||P.star).split(/(?=M)/).map(function(s){return '<path d="'+s+'"/>'}).join('')+'</svg>'}
+  window.MUsvg=svg;
+
+  /* ambient background + shared gradient for icon strokes */
+  var amb=d.createElement('div');amb.className='amb';amb.innerHTML='<i></i><i></i><i></i>';b.insertBefore(amb,b.firstChild);
+  var defs=d.createElement('div');defs.style.cssText='position:absolute;width:0;height:0;overflow:hidden';
+  defs.innerHTML='<svg width="0" height="0"><defs><linearGradient id="gi" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9AA6FF"/><stop offset="1" stop-color="#5EEBA8"/></linearGradient></defs></svg>';b.appendChild(defs);
+  d.querySelectorAll('[data-i]').forEach(function(e){e.classList.add('ic');e.innerHTML=svg(e.getAttribute('data-i'))});
 
   var I={wa:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-1.4-.7-2.4-1.3-3.3-2.9-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.5 3.9 1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>',
          call:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>'};
 
   /* header */
+  var links=[['academy/','الأكاديمي'],['small/','المشاريع الصغيرة'],['companies/','الشركات'],['#founder','منو نحن']];
   var nav=d.createElement('header');nav.className='nav';
-  nav.innerHTML='<div class="wrap"><a class="logo" href="'+root+'"><img src="'+root+'assets/img/logo.png" alt="" width="34" height="34"><span><b>MIND UP</b><small>GROWTH SYSTEMS</small></span></a>'+
-    '<ul><li><a href="'+root+'academy/">الأكاديمي</a></li><li><a href="'+root+'small/">المشاريع الصغيرة</a></li><li><a href="'+root+'companies/">الشركات</a></li></ul>'+
-    '<a class="btn primary sm" data-diag="site-'+page+'-nav" href="#">شخّص بيزنسك</a></div>';
-  b.insertBefore(nav,b.firstChild);
+  nav.innerHTML='<div class="wrap"><a class="logo" href="'+root+'"><img src="'+root+'assets/img/logo-white.png" alt="" width="32" height="32"><span><b>MIND UP</b><small>GROWTH SYSTEMS</small></span></a><ul>'+
+    links.map(function(l){var h=l[0].charAt(0)=='#'?root+l[0]:root+l[0];return '<li><a href="'+h+'"'+(page&&l[0].indexOf(page)==0?' class="on"':'')+'>'+l[1]+'</a></li>'}).join('')+
+    '</ul><a class="btn primary sm" data-diag="site-'+page+'-nav" href="#">شخّص بيزنسك</a></div>';
+  b.insertBefore(nav,amb.nextSibling);
+  var lastY=0;addEventListener('scroll',function(){var y=scrollY;nav.classList.toggle('down',y>lastY&&y>300);lastY=y},{passive:true});
 
   /* footer */
   var f=d.createElement('footer');
-  f.innerHTML='<div class="wrap"><div><a class="logo" href="'+root+'" style="color:#fff"><img src="'+root+'assets/img/logo-white.png" alt="" width="34" height="34"><span><b>MIND UP</b><small style="color:#9a9eb8">GROWTH SYSTEMS</small></span></a>'+
-    '<p>نمو بنظام. بنبدأ بالتشخيص، ما بالإعلان.</p><p class="fine">الخرطوم · بنشتغل عن بُعد مع السودان ومصر والخليج</p></div>'+
-    '<ul><li><b>المسارات</b></li><li><a href="'+root+'academy/">الأكاديمي</a></li><li><a href="'+root+'small/">المشاريع الصغيرة</a></li><li><a href="'+root+'companies/">الشركات</a></li><li><a data-diag="site-'+page+'-footer" href="#">التشخيص المجاني</a></li></ul>'+
+  f.innerHTML='<div class="wrap"><div style="display:grid;gap:12px"><a class="logo" href="'+root+'"><img src="'+root+'assets/img/logo-white.png" alt="" width="32" height="32"><span><b>MIND UP</b><small>GROWTH SYSTEMS</small></span></a>'+
+    '<p>نمو بنظام، ما بالحظ. بنبدأ بالتشخيص، ما بالإعلان.</p><p class="fine">الخرطوم · بنشتغل عن بُعد مع السودان ومصر والخليج</p></div>'+
+    '<ul><li><b>المسارات</b></li><li><a href="'+root+'academy/">الأكاديمي</a></li><li><a href="'+root+'small/">المشاريع الصغيرة</a></li><li><a href="'+root+'companies/">الشركات المتوسطة</a></li><li><a href="'+root+'companies/#large">الشركات الكبيرة</a></li></ul>'+
+    '<ul><li><b>المكتبة</b></li><li><a href="'+root+'books/start/">حزمة البداية</a></li><li><a href="'+root+'books/growth/">حزمة جذب العملاء</a></li><li><a data-diag="site-'+page+'-footer" href="#">التشخيص المجاني</a></li></ul>'+
     '<ul><li><b>تواصل</b></li><li><a data-wa="سلام، عندي سؤال" data-code="S-'+page.toUpperCase()+'-FOOT" href="#">واتساب</a></li><li><a href="mailto:'+M.email+'">'+M.email+'</a></li></ul>'+
     '<p class="fine">© '+now.getFullYear()+' Mind Up Growth Systems</p></div>';
   b.appendChild(f);
@@ -36,12 +51,10 @@
   /* links */
   d.querySelectorAll('[data-wa]').forEach(function(a){var c=a.getAttribute('data-code')||'';a.href=wa(a.getAttribute('data-wa'),c);a.target='_blank';a.rel='noopener';a.addEventListener('click',function(){log(c)})});
   d.querySelectorAll('[data-diag]').forEach(function(a){var s=a.getAttribute('data-diag');a.href=diag(s);a.addEventListener('click',function(){log(s)})});
+  d.querySelectorAll('[data-buy]').forEach(function(a){var id=a.getAttribute('data-buy');a.href=root+'pay/?item='+id;a.addEventListener('click',function(){log('BUY-'+id)})});
 
   /* money */
   d.querySelectorAll('[data-sdg]').forEach(function(e){e.textContent=fmt(e.getAttribute('data-sdg')*M.sdgPerUsd)+' جنيه'});
-  d.querySelectorAll('[data-acct]').forEach(function(e){e.textContent=M.bankak.account});
-  d.querySelectorAll('[data-acct-name]').forEach(function(e){e.textContent=M.bankak.name});
-  d.querySelectorAll('.copy').forEach(function(btn){btn.addEventListener('click',function(){try{navigator.clipboard.writeText(M.bankak.account);btn.textContent='اتنسخ ✓'}catch(e){}})});
   if(!M.showAcademyPrices){d.querySelectorAll('[data-priced]').forEach(function(e){e.classList.add('hide')});d.querySelectorAll('[data-noprice]').forEach(function(e){e.classList.remove('hide')})}
   if(!M.bundleGuarantee){d.querySelectorAll('[data-if="guarantee"]').forEach(function(e){e.classList.add('hide')})}
   if(!(M.proof&&M.proof.length)){d.querySelectorAll('[data-if="proof"]').forEach(function(e){e.classList.add('hide')})}
@@ -52,20 +65,35 @@
     d.querySelectorAll('[data-course-price]').forEach(function(e){e.innerHTML=early?'<b>$'+C.early+'</b><s>$'+C.price+'</s><small>السعر المبكر لحدي 3 ديسمبر</small>':'<b>$'+C.price+'</b>'});
     d.querySelectorAll('[data-course-open]').forEach(function(e){if(now>new Date(C.date))e.classList.add('hide')});
   }
-  /* workshops: past dates are hidden */
+  /* workshop calendar: past dates are hidden */
   var W=d.getElementById('workshops');
   if(W&&M.academy){var days=['الأحد','الاتنين','التلاتا','الأربعا','الخميس','الجمعة','السبت'],n=0;
     M.academy.workshops.forEach(function(w){var t=new Date(w.date);if(t<now)return;n++;
-      var p=w.price?('<b>$'+w.price+'</b><small>بتتخصم من الكورس</small>'):'<b>مجانية</b>';
-      var li=d.createElement('li');li.innerHTML='<span><b>'+w.name+'</b><br><small class="muted">'+days[t.getDay()]+' '+t.toLocaleDateString('ar-EG',{day:'numeric',month:'long',timeZone:'Africa/Khartoum'})+'، 8 مساءً بتوقيت السودان</small></span><span class="price" '+(w.price?'data-priced':'')+'>'+p+'</span>';
+      var p=w.price?('<b>$'+w.price+'</b><small>بتتخصم من الكورس</small>'):'<b class="grad">مجانية</b>';
+      var li=d.createElement('li');li.innerHTML='<span><b>'+w.name+'</b><br><small class="muted">'+days[t.getDay()]+' '+t.toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long',timeZone:'Africa/Khartoum'})+'، 8 مساءً بتوقيت السودان</small></span><span class="price" '+(w.price?'data-priced':'')+'>'+p+'</span>';
       W.appendChild(li)});
     if(!n){W.innerHTML='<li>الورش الجاية بتتعلن قريب. أرسل لينا في الواتساب عشان نبلّغك.</li>'}
     if(!M.showAcademyPrices){W.querySelectorAll('[data-priced]').forEach(function(e){e.classList.add('hide')})}
   }
 
-  /* reveal on scroll */
-  if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
-    d.querySelectorAll('.rv').forEach(function(e){io.observe(e)})}else{d.querySelectorAll('.rv').forEach(function(e){e.classList.add('in')})}
+  /* tabs (sectors) */
+  d.querySelectorAll('[data-tabs]').forEach(function(t){var bs=t.querySelectorAll('button');bs.forEach(function(bt){bt.addEventListener('click',function(){bs.forEach(function(x){x.setAttribute('aria-selected','false')});bt.setAttribute('aria-selected','true');
+    d.querySelectorAll('[data-panel-of="'+t.getAttribute('data-tabs')+'"]').forEach(function(p){p.classList.toggle('on',p.id==bt.getAttribute('aria-controls'));p.querySelectorAll('.rv,.ic').forEach(function(e){e.classList.add('in')})})})})});
+  /* faq filter */
+  d.querySelectorAll('[data-faq-cats] button').forEach(function(bt,i,all){bt.addEventListener('click',function(){all.forEach(function(x){x.classList.remove('on')});bt.classList.add('on');var c=bt.getAttribute('data-c');
+    d.querySelectorAll('.faq details').forEach(function(x){x.classList.toggle('hide',c!='all'&&x.getAttribute('data-c')!=c)})})});
+
+  /* headline words rise one by one */
+  d.querySelectorAll('.split-words').forEach(function(h){var i=0;(function walk(n){[].slice.call(n.childNodes).forEach(function(c){if(c.nodeType==3){var fr=d.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(function(w){if(!w)return;if(/^\s+$/.test(w)){fr.appendChild(d.createTextNode(w));return}var s=d.createElement('span');s.className='w';s.style.transitionDelay=(i++*0.07)+'s';s.textContent=w;fr.appendChild(s)});c.parentNode.replaceChild(fr,c)}else if(c.nodeType==1&&c.tagName!='BR'){walk(c)}})})(h)});
+
+  /* reveal on scroll, staggered inside grids */
+  d.querySelectorAll('.grid,.steps,.stack,.faq,.items').forEach(function(g){[].slice.call(g.children).forEach(function(c,i){if(c.classList.contains('rv'))c.style.setProperty('--d',(i%6)*0.08+'s')})});
+  var targets=d.querySelectorAll('.rv,.split-words,.ic,.steps-line');
+  if('IntersectionObserver' in window&&!reduce){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+    targets.forEach(function(e){io.observe(e)})}else{targets.forEach(function(e){e.classList.add('in')})}
+
+  /* cards: light follows the pointer */
+  if(!reduce&&matchMedia('(hover:hover)').matches){d.querySelectorAll('.card').forEach(function(c){c.addEventListener('pointermove',function(ev){var r=c.getBoundingClientRect();c.style.setProperty('--mx',(ev.clientX-r.left)+'px');c.style.setProperty('--my',(ev.clientY-r.top)+'px')})})}
 
   /* Meta Pixel only when the founder sends an ID */
   if(M.metaPixelId){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,d,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init',M.metaPixelId);fbq('track','PageView')}

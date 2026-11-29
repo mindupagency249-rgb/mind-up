@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الدفع | Mind Up</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#060818">
+<link rel="icon" href="../assets/img/logo.png">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-root="../" data-page="pay">
+
+<section class="hero slim" style="padding-bottom:20px">
+  <div class="wrap">
+    <div class="hero-copy">
+      <span class="label">الدفع · 3 خطوات</span>
+      <h1 style="font-size:clamp(32px,5vw,56px)">ادفع، ارفع الإيصال،<br><span class="grad">واستلم في إيميلك.</span></h1>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:10px">
+  <div class="wrap pay-wrap">
+    <form id="pay" class="card" novalidate style="gap:22px">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;gap:10px;align-items:center"><span class="tag green">1</span><h3>اختار طريقة الدفع</h3></div>
+        <div class="tabs" data-region role="tablist" style="margin:0">
+          <button type="button" role="tab" aria-selected="true" data-r="sudan">جوه السودان</button>
+          <button type="button" role="tab" aria-selected="false" data-r="abroad">برا السودان</button>
+        </div>
+        <div class="methods" id="methods"></div>
+        <div class="how" id="how"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;gap:10px;align-items:center"><span class="tag green">2</span><h3>بياناتك</h3></div>
+        <div class="grid g2" style="gap:14px">
+          <div class="field"><label for="name">الاسم</label><input id="name" name="name" autocomplete="name" required placeholder="اسمك الكامل"></div>
+          <div class="field"><label for="phone">رقم الواتساب</label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="مثلاً 0912345678" dir="ltr" style="text-align:right"></div>
+        </div>
+        <div class="field"><label for="email">الإيميل</label><input id="email" name="email" type="email" inputmode="email" autocomplete="email" required placeholder="name@gmail.com" dir="ltr" style="text-align:right"><small>الكتيبات أو رابط الورشة أو الكورس بتوصلك على الإيميل ده.</small></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px" id="receiptBox">
+        <div style="display:flex;gap:10px;align-items:center"><span class="tag green">3</span><h3>ارفع صورة الإيصال</h3></div>
+        <label class="drop" id="drop"><i data-i="upload"></i><b id="dropText">اضغط هنا وارفع صورة الإيصال</b><small class="muted">صورة أو سكرين شوت، أو PDF</small><input id="file" type="file" accept="image/*,application/pdf" hidden><img id="preview" class="hide" alt="معاينة الإيصال"></label>
+      </div>
+      <div id="msg"></div>
+      <button class="btn primary pulse wide" id="send" type="submit">أرسل الإيصال <span class="ar">←</span></button>
+      <p class="muted center" style="font-size:14px">بعد ما نتأكد من التحويل، بيوصلك تأكيد ومحتوى طلبك في الإيميل. لو واجهتك مشكلة: <a id="waHelp" href="#" target="_blank" rel="noopener">كلّمنا في الواتساب</a>.</p>
+    </form>
+
+    <aside class="card summary" id="summary">
+      <span class="label">طلبك</span>
+      <h3 id="pname">…</h3>
+      <span class="tag" id="pkind"></span>
+      <div class="price"><b id="pusd"></b><s id="pval"></s></div>
+      <p class="muted" id="psdg"></p>
+      <ul class="stack" style="gap:6px">
+        <li><div><b>دفع آمن</b><span>بتحوّل لحساب Mind Up مباشرة</span></div></li>
+        <li><div><b>استلام في الإيميل</b><span>بعد تأكيد التحويل</span></div></li>
+        <li><div><b>دعم في الواتساب</b><span>لو احتجت أي مساعدة</span></div></li>
+      </ul>
+      <label class="field" style="margin-top:6px"><span style="font-size:14px;font-weight:700">غيّر الطلب</span><select id="pick"></select></label>
+    </aside>
+  </div>
+</section>
+
+<script src="../config.js"></script>
+<script src="../assets/site.js"></script>
+<script src="pay.js"></script>
+</body>
+</html>

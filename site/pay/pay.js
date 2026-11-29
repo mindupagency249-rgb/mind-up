@@ -1,0 +1,75 @@
+/* Checkout: product from ?item=, payment method from config.js, receipt upload to the Orders endpoint (Apps Script), WhatsApp fallback. */
+(function(){
+  var M=window.MU, d=document, $=function(id){return d.getElementById(id)};
+  var fmt=function(n){return Number(n).toLocaleString('en-US')};
+  var q=new URLSearchParams(location.search), items=M.products, id=q.get('item');
+  if(!items[id])id='bundle-start';
+  var region='sudan', method=null, file=null;
+
+  /* product */
+  function price(p){if(p.early&&new Date()<new Date(p.earlyUntil))return p.early;return p.price}
+  var pick=$('pick');
+  Object.keys(items).forEach(function(k){var o=d.createElement('option');o.value=k;o.textContent=items[k].name+' · $'+price(items[k]);if(k==id)o.selected=true;pick.appendChild(o)});
+  pick.addEventListener('change',function(){id=pick.value;history.replaceState(null,'','?item='+id);show()});
+  function show(){var p=items[id],usd=price(p);
+    $('pname').textContent=p.name;$('pkind').textContent=p.kind;$('pusd').textContent='$'+usd;
+    $('pval').textContent=p.value?'$'+p.value:(p.early&&usd<p.price?'$'+p.price:'');
+    $('psdg').textContent='بالجنيه السوداني: '+fmt(usd*M.sdgPerUsd)+' جنيه';renderHow()}
+
+  /* methods */
+  function avail(m){return !!(m.account||m.link)}
+  function renderMethods(){var box=$('methods');box.innerHTML='';method=null;
+    var list=M.payments[region].filter(function(m){return region=='abroad'||avail(m)});
+    list.forEach(function(m,i){var b=d.createElement('button');b.type='button';b.className='method';b.setAttribute('aria-pressed','false');
+      b.innerHTML='<span class="mi" style="background:'+m.color+'">'+m.name.replace(/[^؀-ۿA-Za-z]/g,'').slice(0,2)+'</span><span>'+m.name+(m.sub?'<small>'+m.sub+'</small>':'')+'</span>';
+      b.addEventListener('click',function(){box.querySelectorAll('.method').forEach(function(x){x.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true');method=m;renderHow()});
+      box.appendChild(b);if(i==0){b.setAttribute('aria-pressed','true');method=m}});
+    if(region=='sudan'){var o=d.createElement('a');o.className='method';o.target='_blank';o.rel='noopener';o.href=MUwa('سلام، عايز أدفع لـ '+items[id].name+' بتطبيق تاني: [اسم التطبيق]','S-PAY-OTHER');
+      o.innerHTML='<span class="mi" style="background:#2B3680">+</span><span>تطبيق تاني<small>قول لينا في الواتساب</small></span>';box.appendChild(o)}
+    renderHow()}
+  function renderHow(){var h=$('how'),p=items[id],usd=price(p);if(!method){h.innerHTML='';return}
+    var needReceipt=true;
+    if(method.account){h.innerHTML='<p>حوّل <b>'+(region=='sudan'?fmt(usd*M.sdgPerUsd)+' جنيه':'$'+usd)+'</b> على '+method.name+'</p><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span class="acct">'+method.account+'</span><button type="button" class="copy" id="cp">انسخ الرقم</button></div>'+(method.holder?'<small class="muted">باسم '+method.holder+'</small>':'')+'<small class="muted">صوّر الإيصال وارفعو تحت.</small>';
+      var cp=$('cp');cp.addEventListener('click',function(){try{navigator.clipboard.writeText(method.account);cp.textContent='اتنسخ ✓'}catch(e){}})}
+    else if(method.link){h.innerHTML='<p>ادفع <b>$'+usd+'</b> عن طريق '+method.name+'.</p><a class="btn blue" href="'+method.link+'" target="_blank" rel="noopener">افتح صفحة الدفع</a><small class="muted">بعد الدفع، خد سكرين شوت للتأكيد وارفعو تحت.</small>'}
+    else{needReceipt=false;h.innerHTML='<p>الطريقة دي بنرسل ليك رابطها أو بياناتها في الواتساب، عشان تدفع بأمان من بلدك.</p><a class="btn blue" target="_blank" rel="noopener" href="'+MUwa('سلام، أنا برا السودان وعايز أدفع لـ '+p.name+' ($'+usd+') عن طريق '+method.name+'. أنا في: [البلد]','S-PAY-ABROAD')+'">أرسل لينا في الواتساب</a><small class="muted">أو املأ بياناتك تحت وأرسل الطلب، وبنتواصل معاك.</small>'}
+    $('receiptBox').classList.toggle('hide',!needReceipt);
+    $('send').firstChild.textContent=needReceipt?'أرسل الإيصال ':'أرسل الطلب '}
+  d.querySelectorAll('[data-region] button').forEach(function(b){b.addEventListener('click',function(){d.querySelectorAll('[data-region] button').forEach(function(x){x.setAttribute('aria-selected','false')});b.setAttribute('aria-selected','true');region=b.getAttribute('data-r');renderMethods()})});
+
+  /* receipt: images are shrunk in the browser before upload */
+  var drop=$('drop'),inp=$('file');
+  ['dragover','dragenter'].forEach(function(e){drop.addEventListener(e,function(ev){ev.preventDefault();drop.classList.add('over')})});
+  ['dragleave','drop'].forEach(function(e){drop.addEventListener(e,function(ev){ev.preventDefault();drop.classList.remove('over')})});
+  drop.addEventListener('drop',function(ev){if(ev.dataTransfer.files[0])take(ev.dataTransfer.files[0])});
+  inp.addEventListener('change',function(){if(inp.files[0])take(inp.files[0])});
+  function take(f){if(f.size>12e6){note('err','الملف كبير شديد. أرسل صورة أصغر من 12 ميقا.');return}
+    var r=new FileReader();r.onload=function(){var data=r.result;
+      if(/^image\//.test(f.type)){var im=new Image();im.onload=function(){var s=Math.min(1,1600/Math.max(im.width,im.height)),c=d.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+        file={name:(f.name||'receipt').replace(/\.\w+$/,'')+'.jpg',type:'image/jpeg',data:c.toDataURL('image/jpeg',.82)};$('preview').src=file.data;$('preview').classList.remove('hide');$('dropText').textContent='اتختار ✓ اضغط لو عايز تغيّرو'};im.src=data}
+      else{file={name:f.name,type:f.type||'application/pdf',data:data};$('preview').classList.add('hide');$('dropText').textContent='اتختار ✓ '+f.name}};
+    r.readAsDataURL(f)}
+
+  function note(k,t){$('msg').innerHTML=t?'<div class="notice '+k+'">'+t+'</div>':''}
+  function rid(){return 'MU-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase()}
+  $('waHelp').href=MUwa('سلام، عندي مشكلة في صفحة الدفع','S-PAY-HELP');
+
+  $('pay').addEventListener('submit',function(ev){ev.preventDefault();note('','');
+    var name=$('name').value.trim(),phone=$('phone').value.trim(),email=$('email').value.trim(),needReceipt=!$('receiptBox').classList.contains('hide');
+    if(!name||!phone){note('err','اكتب اسمك ورقم الواتساب.');return}
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){note('err','اكتب إيميل صحيح، عشان طلبك بيوصلك فيهو.');return}
+    if(needReceipt&&!file){note('err','ارفع صورة الإيصال أول.');return}
+    var p=items[id],usd=price(p),order={request_id:rid(),item:id,product:p.name,usd:usd,sdg:usd*M.sdgPerUsd,region:region,method:method?method.name:'',name:name,phone:phone,email:email,page:location.href,
+      file:file?file.data.split(',')[1]:'',fileName:file?file.name:'',mime:file?file.type:'',ts:new Date().toISOString()};
+    try{localStorage.setItem('mu_last_order',JSON.stringify({id:order.request_id,item:id,email:email}))}catch(e){}
+    var waText='سلام، طلب '+p.name+' ($'+usd+')\nالاسم: '+name+'\nالإيميل: '+email+'\nطريقة الدفع: '+order.method+'\nرقم الطلب: '+order.request_id+(needReceipt?'\nدي صورة الإيصال':'');
+    if(!M.ordersEndpoint){location.href='../thanks/?o='+order.request_id+'&wa='+encodeURIComponent(MUwa(waText,'S-PAY-'+id.toUpperCase()));return}
+    var btn=$('send');btn.disabled=true;btn.innerHTML='<span class="spin"></span> بنرسل…';
+    var tries=0;(function go(){tries++;fetch(M.ordersEndpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(order)})
+      .then(function(r){return r.json()}).then(function(j){if(!j||!j.ok)throw new Error(j&&j.error||'fail');location.href='../thanks/?o='+order.request_id+'&sent=1'})
+      .catch(function(){if(tries<3){setTimeout(go,1500*tries);return}
+        btn.disabled=false;btn.innerHTML='أرسل تاني <span class="ar">←</span>';
+        note('err','ما قدرنا نرسل الطلب من هنا. ما تقلق، أرسلو في الواتساب: <a target="_blank" rel="noopener" href="'+MUwa(waText,'S-PAY-FALLBACK')+'">افتح الواتساب برسالة جاهزة</a> وأرفق صورة الإيصال.')})})()});
+
+  renderMethods();show();
+})();

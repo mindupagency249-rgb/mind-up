@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>شكراً | Mind Up</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#4251B0">
+<meta name="theme-color" content="#060818">
 <link rel="icon" href="../assets/img/logo.png">
 <link rel="stylesheet" href="../assets/site.css">
 </head>
@@ -14,19 +14,19 @@
 <section class="hero slim">
   <div class="wrap">
     <div class="hero-copy">
-      <span class="label">وصلنا طلبك</span>
-      <h1>شكراً ليك…<br><em>الخطوة الجاية في الواتساب.</em></h1>
-      <p class="lead">لو لسه ما أرسلت الرسالة في الواتساب، اضغط الزر تحت. زول من فريق Mind Up بيرد عليك في نفس اليوم في أوقات الشغل.</p>
-      <div class="btns"><a class="btn primary" data-wa="سلام، عملت طلب من الموقع وعايز أكمّل" data-code="S-THANKS" href="#">كمّل في واتساب</a></div>
+      <span class="label" id="oid">وصلنا طلبك</span>
+      <h1 class="split-words" id="ttl">شكراً ليك…<br><span class="grad">طلبك في الطريق.</span></h1>
+      <p class="lead rv" id="sub">بنراجع التحويل، وأول ما نتأكد منو بيوصلك محتوى طلبك في الإيميل، ونسخة في الواتساب.</p>
+      <div class="btns rv" id="act"><a class="btn ghost" data-wa="سلام، عملت طلب من الموقع وعندي سؤال" data-code="S-THANKS" href="#">عندي سؤال</a></div>
     </div>
   </div>
 </section>
 
-<section>
+<section style="padding-top:0">
   <div class="wrap grid g3">
-    <div class="card rv"><span class="num">1</span><h3>أرسل الرسالة</h3><p class="muted">الرسالة جاهزة، بس اضغط إرسال. لو دفعت، أرفق صورة الإيصال.</p></div>
-    <div class="card rv"><span class="num">2</span><h3>بنراجع</h3><p class="muted">بنتأكد من طلبك أو تحويلك، وبنرد عليك في نفس المحادثة.</p></div>
-    <div class="card rv"><span class="num">3</span><h3>بتستلم</h3><p class="muted">الملفات أو رابط الورشة أو موعد المكالمة، حسب طلبك.</p></div>
+    <div class="card rv"><i data-i="upload"></i><h3>1. وصلنا الإيصال</h3><p class="muted">طلبك اتسجّل برقم خاص بيك.</p></div>
+    <div class="card rv"><i data-i="shield"></i><h3>2. بنراجع التحويل</h3><p class="muted">بنتأكد من التحويل في أقرب وقت خلال ساعات الشغل.</p></div>
+    <div class="card rv"><i data-i="mail"></i><h3>3. بتستلم في الإيميل</h3><p class="muted">الكتيبات أو رابط الورشة أو الكورس. شيّك كمان على فولدر Spam.</p></div>
   </div>
 </section>
 
@@ -34,7 +34,7 @@
   <div class="wrap">
     <div class="band rv">
       <h2 style="margin:0">لسه ما شخّصت بيزنسك؟</h2>
-      <p class="muted" style="margin:0">3 دقايق، ونتيجة فورية بتقول ليك وين الاختناق.</p>
+      <p class="muted">3 دقايق، ونتيجة فورية بتقول ليك وين الاختناق.</p>
       <a class="btn primary" data-diag="site-thanks" href="#">ابدأ التشخيص</a>
     </div>
   </div>
@@ -42,5 +42,14 @@
 
 <script src="../config.js"></script>
 <script src="../assets/site.js"></script>
+<script>
+(function(){var q=new URLSearchParams(location.search),o=q.get('o'),wa=q.get('wa');
+  if(o)document.getElementById('oid').textContent='رقم طلبك: '+o;
+  if(wa&&/^https:\/\/wa\.me\//.test(wa)){
+    document.getElementById('sub').textContent='آخر خطوة: اضغط الزر، والرسالة جاهزة في الواتساب. أرفق صورة الإيصال وأرسل، وبعد التأكيد بيوصلك طلبك في الإيميل.';
+    var a=document.createElement('a');a.className='btn primary pulse';a.href=wa;a.target='_blank';a.rel='noopener';a.innerHTML='أرسل الإيصال في الواتساب <span class="ar">←</span>';
+    document.getElementById('act').prepend(a)}
+})();
+</script>
 </body>
 </html>
