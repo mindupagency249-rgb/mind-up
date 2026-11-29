@@ -1,8 +1,8 @@
 /* Mind Up App — connection settings. These two values are PUBLIC by design (the browser needs them).
    Never put the database password or the secret/service key here. */
 window.MUAPP = {
-  supabaseUrl: "",          // e.g. https://xxxx.supabase.co  (project «mindup-prod»)
-  supabaseKey: "",          // publishable key (sb_publishable_…) or legacy anon key
+  supabaseUrl: "https://owvqqozvqutlolcguxyd.supabase.co",          // e.g. https://xxxx.supabase.co  (project «mindup-prod»)
+  supabaseKey: "sb_publishable_ET_EQNAT3nkZd-GZ7H3jZQ_6JZnuqRc",          // publishable key (sb_publishable_…) or legacy anon key
   /* Apps Script web app that mirrors new clients/orders/payments to the Google Sheets CRM and Drive.
      Empty = changes wait in the sync queue (nothing is lost). */
   mirrorEndpoint: "",
