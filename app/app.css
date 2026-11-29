@@ -192,3 +192,11 @@ h1{font-weight:900}h2{font-weight:700}
 .modal{background:rgba(3,5,15,.78)}
 a,button,.btn,input,select,label{touch-action:manipulation}
 [data-theme=light] .amb i,[data-theme=light] .amb i:nth-child(2){opacity:.5}
+
+/* contacts: category tabs + pager */
+.ctabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.ctab{font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:inherit;cursor:pointer;touch-action:manipulation}
+.ctab b{font-weight:600;opacity:.75;margin-inline-start:4px}
+.ctab.on{border-color:var(--blue-l);color:var(--blue-l)}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 10px 2px;font-size:12px}
+.pgb{display:flex;align-items:center;gap:8px}
