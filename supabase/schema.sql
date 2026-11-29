@@ -401,5 +401,54 @@ grant execute on function public.intake_lead(jsonb) to anon, authenticated;
 create or replace function public.app_ping() returns text language sql stable as $$ select 'mindup-ok'::text $$;
 grant execute on function public.app_ping() to anon, authenticated;
 
+-- ───────────────────────── CRM import from the Drive sheets
+alter table public.contacts add column if not exists details jsonb not null default '{}'::jsonb;
+
+create or replace function public.import_crm(p jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare n_c int := 0; n_a int := 0; n_d int := 0;
+begin
+  if coalesce(public.my_role(), '') not in ('owner', 'manager') then
+    raise exception 'only an owner or manager can import';
+  end if;
+  -- bulk import: no history line per row, nothing queued back to the sheet it came from
+  perform set_config('mindup.importing', 'on', true);
+
+  insert into public.contacts (code, name, company, phone, email, segment, sector, source, stage, temperature, owner,
+                               next_follow_up, do_not_contact, notes, details)
+  select x->>'code', x->>'name', x->>'company', x->>'phone', x->>'email', x->>'segment', x->>'sector', 'import',
+         coalesce(x->>'stage', 'lead'), x->>'temperature', x->>'owner', (x->>'next_follow_up')::date,
+         coalesce((x->>'do_not_contact')::boolean, false), x->>'notes', coalesce(x->'details', '{}'::jsonb)
+  from jsonb_array_elements(coalesce(p->'contacts', '[]'::jsonb)) x
+  on conflict (code) do update set
+    name = excluded.name, company = coalesce(excluded.company, contacts.company),
+    phone = coalesce(contacts.phone, excluded.phone), email = coalesce(contacts.email, excluded.email),
+    segment = excluded.segment, sector = coalesce(excluded.sector, contacts.sector), stage = excluded.stage,
+    temperature = coalesce(excluded.temperature, contacts.temperature), owner = excluded.owner,
+    next_follow_up = excluded.next_follow_up, do_not_contact = contacts.do_not_contact or excluded.do_not_contact,
+    notes = excluded.notes, details = excluded.details, updated_at = now();
+  get diagnostics n_c = row_count;
+
+  insert into public.activities (contact_id, entity, entity_id, action, summary, actor, created_at)
+  select c.id, 'contact', x->>'key', x->>'action', x->>'summary', 'استيراد من الشيت',
+         coalesce((x->>'date')::date::timestamptz, now())
+  from jsonb_array_elements(coalesce(p->'activities', '[]'::jsonb)) x
+  join public.contacts c on c.code = x->>'code'
+  where not exists (select 1 from public.activities a where a.entity_id = x->>'key');
+  get diagnostics n_a = row_count;
+
+  insert into public.deals (contact_id, title, value_usd, stage, expected_close, owner)
+  select c.id, x->>'title', (x->>'value_usd')::numeric, x->>'stage', (x->>'expected_close')::date, x->>'owner'
+  from jsonb_array_elements(coalesce(p->'deals', '[]'::jsonb)) x
+  left join public.contacts c on c.code = x->>'code'
+  where not exists (select 1 from public.deals d where d.title = x->>'title');
+  get diagnostics n_d = row_count;
+
+  return jsonb_build_object('contacts', n_c, 'activities', n_a, 'deals', n_d,
+                            'contacts_total', (select count(*) from public.contacts));
+end $$;
+revoke execute on function public.import_crm(jsonb) from anon, public;
+grant execute on function public.import_crm(jsonb) to authenticated;
+
 notify pgrst, 'reload schema';
 select 'Mind Up App schema ready ✓' as result;
