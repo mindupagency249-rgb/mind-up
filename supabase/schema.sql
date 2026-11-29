@@ -382,6 +382,11 @@ drop policy if exists owners_write on public.app_members;
 create policy members_read on public.app_members for select to authenticated using (public.is_member());
 create policy owners_write on public.app_members for all to authenticated using (public.my_role() = 'owner') with check (public.my_role() = 'owner');
 -- activity log is append-only for members
+-- new Supabase projects don't expose tables to the API by default: grant signed-in users table access (RLS still limits rows to members)
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+alter default privileges in schema public grant select, insert, update, delete on tables to authenticated;
 revoke update, delete on public.activities from authenticated;
 
 revoke execute on function public.confirm_order(uuid,numeric,text,numeric,text) from anon, public;
@@ -394,4 +399,5 @@ grant execute on function public.intake_lead(jsonb) to anon, authenticated;
 create or replace function public.app_ping() returns text language sql stable as $$ select 'mindup-ok'::text $$;
 grant execute on function public.app_ping() to anon, authenticated;
 
+notify pgrst, 'reload schema';
 select 'Mind Up App schema ready ✓' as result;
