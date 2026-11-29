@@ -389,8 +389,11 @@ function loginScreen(msg){var can=!!(C.supabaseUrl&&C.supabaseKey&&window.supaba
   '<p id="lm" class="dim" style="font-size:13px;text-align:center">'+(msg||'')+'</p><button class="btn" id="demo">'+(can?'تفرّج بالبيانات التجريبية':'افتح بالبيانات التجريبية')+'</button></div></div>';
   $('#demo').onclick=function(){try{sessionStorage.setItem('mu_demo','1')}catch(e){}DB=demoDB();shell()};
   if(!can)return;var f=$('#lf'),lm=$('#lm');
-  f.onsubmit=function(ev){ev.preventDefault();var b=$('button',f);busy(b,true);SB.auth.signInWithPassword({email:f.email.value.trim(),password:f.pw.value}).then(function(r){busy(b,false);if(r.error){lm.textContent=r.error.message=='Invalid login credentials'?'الإيميل أو كلمة السر غلط.':r.error.message;return}start(r.data.session)})};
-  $('#su').onclick=function(){if(!f.reportValidity())return;SB.auth.signUp({email:f.email.value.trim(),password:f.pw.value,options:{emailRedirectTo:location.href.split('#')[0]}}).then(function(r){lm.textContent=r.error?r.error.message:'بعتنا ليك إيميل تأكيد. افتحو واضغط الرابط، وبعدها ادخل هنا.'})};
+  f.onsubmit=function(ev){ev.preventDefault();var b=$('button',f);busy(b,true);SB.auth.signInWithPassword({email:f.email.value.trim(),password:f.pw.value}).then(function(r){busy(b,false);if(r.error){lm.textContent=r.error.message=='Invalid login credentials'?'الإيميل أو كلمة السر غلط، أو لسه ما عندك حساب.':/confirm/i.test(r.error.message)?'الحساب لسه ما اتأكد من الإيميل.':r.error.message;return}start(r.data.session)})};
+  $('#su').onclick=function(){if(!f.reportValidity())return;var b=this;busy(b,true);SB.auth.signUp({email:f.email.value.trim(),password:f.pw.value,options:{emailRedirectTo:location.href.split('?')[0].split('#')[0]}}).then(function(r){busy(b,false);
+    if(r.error){lm.textContent=/registered|exists/i.test(r.error.message)?'الإيميل ده عندو حساب. اضغط «دخول».':'ما نجح: '+r.error.message;return}
+    if(r.data&&r.data.session){start(r.data.session);return}
+    lm.textContent='الحساب اتعمل. لو جاك إيميل تأكيد افتحو واضغط الرابط، وبعدها اضغط «دخول».'})};
   $('#fp').onclick=function(e){e.preventDefault();if(!f.email.value)return lm.textContent='اكتب الإيميل أول.';SB.auth.resetPasswordForEmail(f.email.value.trim(),{redirectTo:location.href.split('#')[0]}).then(function(r){lm.textContent=r.error?r.error.message:'بعتنا ليك رابط تغيير كلمة السر.'})}}
 function start(session){USER=session.user;DB=liveDB(SB);DB.rpc('dashboard_stats').then(function(s){if(s==null){SB.auth.signOut();loginScreen('الحساب ده ما عندو صلاحية دخول للنظام.');return}shell();kick()},function(e){loginScreen('مشكلة في الاتصال: '+esc(e.message||e))})}
 function boot(){var demo=false;try{demo=sessionStorage.getItem('mu_demo')=='1'}catch(e){}
