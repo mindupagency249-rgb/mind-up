@@ -125,7 +125,7 @@
       var L=A.filter(function(t){return t.g.some(function(g){return keys.indexOf(g)>-1})});
       if(!L.length){sec.classList.add('hide');return}
       box.innerHTML=L.map(function(t){var e=function(x){return x.replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})};
-        return '<figure class="tq rv in"><span class="tg2">'+e(t.c)+'</span><blockquote>«'+e(t.q)+'»</blockquote><figcaption>'+e(t.w)+'</figcaption></figure>'}).join('');
+        return '<figure class="tq rv in"><span class="tg2">'+e(t.c)+'</span>'+(t.i?'<img class="shot" src="'+root+'assets/img/testi/'+t.i+'" alt="«'+e(t.q).replace(/"/g,'&quot;')+'»" loading="lazy">':'<blockquote>«'+e(t.q)+'»</blockquote>')+'<figcaption>'+e(t.w)+'</figcaption></figure>'}).join('');
       if(L.length>3){[].slice.call(box.children,3).forEach(function(x){x.classList.add('hide')});var mb=d.createElement('button');mb.type='button';mb.className='btn ghost';mb.style.cssText='margin:6px auto 0;display:flex';mb.textContent='شوف آراء أكتر ('+(L.length-3)+')';mb.onclick=function(){box.querySelectorAll('.hide').forEach(function(x){x.classList.remove('hide')});mb.remove()};box.after(mb)}})};
     d.body.appendChild(sc)}
   /* booklet peek: tabs per booklet + zoom */

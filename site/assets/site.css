@@ -462,3 +462,7 @@ html.tt *{transition:background-color .5s,color .5s,border-color .5s!important}
 .card.exit{margin-top:18px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:clamp(22px,3vw,34px);border-style:dashed}
 .card.exit>div:first-child{display:flex;flex-direction:column;gap:8px;max-width:560px}.card.exit h3{margin:0}.card.exit p{margin:0}
 @media(max-width:560px){.choose{grid-template-columns:1fr}.card.exit .btns{width:100%}.card.exit .btn{flex:1}}
+
+/* testimonials as real screenshots (29 Nov) */
+.tq img.shot{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);background:#fff}
+.testi{columns:3 280px}
