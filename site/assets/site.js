@@ -29,7 +29,7 @@
   var nav=d.createElement('header');nav.className='nav';
   nav.innerHTML='<div class="wrap">'+'<a class="logo" href="'+root+'" aria-label="Mind Up"><img class="lock lg-d" src="'+root+'assets/img/lockup-light-text.png" alt="Mind Up" width="446" height="110"><img class="lock lg-l" src="'+root+'assets/img/lockup-dark-text.png" alt="Mind Up" width="446" height="110"></a>'+'<ul>'+
     links.map(function(l){var h=l[0].charAt(0)=='#'?root+l[0]:root+l[0];return '<li><a href="'+h+'"'+(page&&l[0].indexOf(page)==0?' class="on"':'')+'>'+l[1]+'</a></li>'}).join('')+
-    '</ul><div class="end"><button class="theme-t" type="button" aria-label="الوضع الليلي أو النهاري"></button><a class="btn primary sm" data-diag="site-'+page+'-nav" href="#">شخّص بيزنسك</a></div></div>';
+    '</ul><div class="end"><button class="theme-t" type="button" aria-label="الوضع الليلي أو النهاري"></button>'+(page=='companies'?'<a class="btn primary sm" data-gc="site-companies-nav" href="#">شخّص شركتك</a>':'<a class="btn primary sm" data-diag="site-'+page+'-nav" href="#">شخّص بيزنسك</a>')+'</div></div>';
   b.insertBefore(nav,amb.nextSibling);
   var lastY=0;addEventListener('scroll',function(){var y=scrollY;nav.classList.toggle('down',y>lastY&&y>300);lastY=y},{passive:true});
 
@@ -88,7 +88,7 @@
       else{if(!v('g-n')||!v('g-c')){msg.innerHTML='<div class="notice err">اكتب اسمك واسم الشركة.</div>';return}
         log(gSrc+'-OK-'+z);
         var t='مرحباً أستاذ محمد، أود التواصل بخصوص شركتنا.\nالاسم: '+v('g-n')+'\nالشركة: '+v('g-c')+'\nالنشاط: '+(v('g-s')||'-')+'\nالحجم: '+(z=='large'?'شركة كبيرة (فوق 50,000$ شهرياً)':'شركة متوسطة (10,000$–50,000$ شهرياً)')+'\nالمنصب: '+(v('g-r')||'-');
-        out.innerHTML='<h3 style="margin:0">تمام، شركتك من الشركات البنشتغل معاها.</h3><p class="muted" style="margin:0">الرسالة جاهزة ببياناتك، اضغط إرسال في الواتساب.</p><a class="btn primary wide pulse" target="_blank" rel="noopener" href="'+wa(t,gSrc+'-'+z.toUpperCase())+'">أرسل لمحمد في الواتساب <span class="ar">←</span></a>'+(gCall?'<a class="btn ghost wide" href="tel:+'+M.whatsapp+'">أو اتصل مباشرة</a>':'')}
+        out.innerHTML='<h3 style="margin:0">تمام، شركتك من الشركات البنشتغل معاها.</h3><p class="muted" style="margin:0">الرسالة جاهزة ببياناتك، اضغط إرسال في الواتساب.</p><a class="btn primary wide pulse" target="_blank" rel="noopener" href="'+wa(t,gSrc+'-'+z.toUpperCase())+'">أرسل لمحمد في الواتساب <span class="ar">←</span></a>'+(gCall?'<a class="btn ghost wide" href="tel:+'+M.whatsapp+'">أو اتصل مباشرة</a>':'')+'<a class="btn ghost wide" href="'+M.constraintUrl+'?src='+encodeURIComponent(gSrc.toLowerCase()+'-gate')+'">قبلها: اكشف قيد النمو في شركتك (5 دقايق)</a>'}
       form.classList.add('hide');out.classList.remove('hide')});
   }
   function gateOpen(src,call){if(!G)gateBuild();gSrc=src||'S-GATE';gCall=!!call;G.querySelector('form').classList.remove('hide');G.querySelector('.out').classList.add('hide');G.querySelector('.gmsg').innerHTML='';G.classList.add('on');log(gSrc+'-GATE');setTimeout(function(){var i=G.querySelector('#g-n');if(i)i.focus()},300)}
@@ -109,6 +109,9 @@
     lbList=[].slice.call(d.querySelectorAll('.peek figure img'));lbI=lbList.indexOf(im);lbShow();LB.classList.add('on')})});
 
   d.querySelectorAll('[data-diag]').forEach(function(a){var s=a.getAttribute('data-diag');a.href=diag(s);a.addEventListener('click',function(){log(s)})});
+  /* medium + Class A: Growth Constraint Diagnostic and the growth tools */
+  d.querySelectorAll('[data-gc]').forEach(function(a){var s=a.getAttribute('data-gc');a.href=M.constraintUrl+'?src='+encodeURIComponent(s);a.addEventListener('click',function(){log(s)})});
+  d.querySelectorAll('[data-tool]').forEach(function(a){var t=a.getAttribute('data-tool'),s='site-'+page+'-tool-'+t;a.href=M.toolsBase+t+'/?src='+encodeURIComponent(s);a.addEventListener('click',function(){log(s)})});
   d.querySelectorAll('[data-buy]').forEach(function(a){var id=a.getAttribute('data-buy');a.href=root+'pay/?item='+id;a.addEventListener('click',function(){log('BUY-'+id)})});
 
   /* money */

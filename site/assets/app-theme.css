@@ -1,0 +1,43 @@
+/* Mind Up app theme (29 Nov 2026): makes the diagnosis form (/) and the growth tools (/tools/*) look like the main site.
+   Only overrides colors, background and the header; the forms' logic and markup stay as they were. Night by default, day via the same toggle (localStorage mu_theme). */
+@font-face{font-family:"Thmanyah Sans";src:url(fonts/thmanyah-sans-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Thmanyah Sans";src:url(fonts/thmanyah-sans-Medium.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Thmanyah Sans";src:url(fonts/thmanyah-sans-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Thmanyah Sans";src:url(fonts/thmanyah-sans-Black.woff2) format("woff2");font-weight:900;font-display:swap}
+:root,:root[data-theme="dark"],:root:not([data-theme="light"]){
+  --bg:#060818;--card:rgba(255,255,255,.05);--ink:#EEF0FA;--muted:#A3A9CC;--line:rgba(255,255,255,.1);
+  --chip:rgba(255,255,255,.06);--chip-on:#4B59C2;--chip-on-fg:#fff;--soft:rgba(255,255,255,.04);
+  --red-bg:rgba(255,107,94,.12);--red-fg:#FFB3A8;--green-bg:rgba(35,183,116,.14);--green-fg:#8EE6B8;--err:#FF7A6B;
+  --blue:#7B89F0;--green:#23B774;color-scheme:dark;--font:"Thmanyah Sans","Segoe UI",Tahoma,Arial,sans-serif}
+:root[data-theme="light"]{
+  --bg:#F4F6FC;--card:#fff;--ink:#12163A;--muted:#4A5279;--line:rgba(22,27,58,.1);
+  --chip:rgba(22,27,58,.04);--chip-on:#3A47A3;--chip-on-fg:#fff;--soft:rgba(22,27,58,.03);
+  --red-bg:#FCE9E6;--red-fg:#B23A2B;--green-bg:#E3F6EC;--green-fg:#14794B;--err:#C0392B;--blue:#3A47A3;color-scheme:light}
+body{background:var(--bg)!important;font-family:var(--font)!important;padding-top:84px!important}
+.mu-amb{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:radial-gradient(120% 80% at 50% -10%,#0E1440 0%,var(--bg) 60%)}
+:root[data-theme="light"] .mu-amb{background:radial-gradient(120% 80% at 50% -10%,#E4E8FF 0%,var(--bg) 60%)}
+.mu-amb i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;animation:mudrift 22s ease-in-out infinite alternate}
+.mu-amb i:nth-child(1){width:46vmax;height:46vmax;background:#3443B8;top:-14vmax;right:-10vmax}
+.mu-amb i:nth-child(2){width:38vmax;height:38vmax;background:#12895A;bottom:-16vmax;left:-12vmax;opacity:.35;animation-duration:28s}
+:root[data-theme="light"] .mu-amb i{opacity:.15}
+@keyframes mudrift{to{transform:translate(4vmax,3vmax) scale(1.08)}}
+@media(prefers-reduced-motion:reduce){.mu-amb i{animation:none}}
+.mu-top{position:fixed;top:12px;left:12px;right:12px;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:1180px;margin:auto;padding:8px 10px 8px 14px;border-radius:999px;background:rgba(10,13,36,.55);border:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+:root[data-theme="light"] .mu-top{background:rgba(255,255,255,.75)}
+.mu-top a.l img{height:32px;width:auto;display:block}
+.mu-top a.l img.lg-l{display:none}:root[data-theme="light"] .mu-top a.l img.lg-d{display:none}:root[data-theme="light"] .mu-top a.l img.lg-l{display:block}
+.mu-top .r{display:flex;gap:8px;align-items:center}
+.mu-top .r a{font-size:14px;color:var(--ink);text-decoration:none;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--chip)}
+.mu-top button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.mu-top button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+/* cards become glass, hero matches the site band */
+.card,.box,.kpi,.dx-tiles div,.intro{background:var(--card)!important;border-color:var(--line)!important;backdrop-filter:blur(10px)}
+:root:not([data-theme="light"]) .card{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.025))!important;box-shadow:0 30px 60px -30px #000}
+:root[data-theme="light"] .card{box-shadow:0 18px 40px -28px rgba(22,27,58,.35)}
+.hero{background:linear-gradient(130deg,#1A2366 0%,#0E1438 55%,#0B3B2B 100%)!important;border:1px solid rgba(255,255,255,.08);box-shadow:0 30px 60px -30px #000}
+:root[data-theme="light"] .hero{background:linear-gradient(130deg,#3A47A3 0%,#2b3480 55%,#1d6e4c 100%)!important}
+.hero .brand{display:none!important}
+.opt{transition:transform .25s,border-color .25s,background .25s!important}
+.opt[aria-pressed="true"],.opt.on{background:linear-gradient(120deg,#4B59C2,#23A06A)!important;border-color:transparent!important;color:#fff!important}
+.btn.primary{background:linear-gradient(120deg,#2CC97F,#1FA367)!important;box-shadow:0 10px 30px -8px rgba(35,183,116,.6)}
+input,textarea,select{background:var(--chip)!important;color:var(--ink)!important;border-color:var(--line)!important}

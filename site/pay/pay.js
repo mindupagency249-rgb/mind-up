@@ -19,7 +19,7 @@
   /* methods */
   function avail(m){return !!(m.account||m.link)}
   function tile(m){var r=M_root+'assets/img/pay/';
-    if(m.logo)return '<span class="mi logo-tile">'+'<img src="'+r+m.logo+'" alt="">'+(m.logo2?'':'')+'</span>';
+    if(m.logo)return '<span class="mi logo-tile'+(/^(bankak|ocash|sahil|mycashi)$/.test(m.id)?' full':'')+'">'+'<img src="'+r+m.logo+'" alt="">'+(m.logo2?'':'')+'</span>';
     return '<span class="mi" style="background:'+m.color+'">'+m.name.replace(/[^\u0600-\u06FFA-Za-z]/g,'').slice(0,2)+'</span>'}
   var M_root=d.body.getAttribute('data-root')||'../';
   function renderMethods(){var box=$('methods');box.innerHTML='';method=null;var first=null;

@@ -377,5 +377,7 @@ html.tt *{transition:background-color .5s,color .5s,border-color .5s!important}
 /* ===== v3: payment method logos ===== */
 .method .mi.logo-tile{background:#fff!important;padding:6px;overflow:hidden}
 .method .mi img{width:100%;height:100%;object-fit:contain}
+.method .mi.logo-tile.full{padding:0;background:transparent!important}
+.method .mi.logo-tile.full img{object-fit:cover;border-radius:inherit}
 .method[disabled],.method.off{opacity:.55;cursor:not-allowed;filter:saturate(.6)}
 .method .soon{margin-inline-start:auto;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--glass2);color:var(--muted);white-space:nowrap}

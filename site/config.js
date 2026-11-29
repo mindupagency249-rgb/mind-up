@@ -3,7 +3,9 @@ window.MU = {
   whatsapp: "249119744949",
   email: "mindupagency249@gmail.com",
   sdgPerUsd: 12000,
-  diagnosisUrl: "https://mindupagency249-rgb.github.io/mind-up/",
+  diagnosisUrl: "https://mindupagency249-rgb.github.io/mind-up/",          /* free diagnosis: starters + small businesses */
+  constraintUrl: "https://mindupagency249-rgb.github.io/mind-up/tools/growth-constraint/", /* Growth Constraint Diagnostic: medium + Class A only */
+  toolsBase: "https://mindupagency249-rgb.github.io/mind-up/tools/",
 
   /* Orders endpoint (Apps Script «Mind Up – Orders», deployed by the founder). Empty = checkout falls back to WhatsApp. */
   ordersEndpoint: "",
@@ -17,14 +19,15 @@ window.MU = {
     /* active = has an account number or link. Methods without one show as «قريباً» (founder 29 Nov: list them with their icons, not active yet).
        logo: path under assets/img/pay/ (empty = colored tile until the real app icon is added). */
     sudan: [
-      { id: "bankak", name: "بنكك", sub: "بنك الخرطوم", account: "4068151", holder: "محمد مبارك", color: "#C8102E", logo: "" },
+      { id: "bankak", name: "بنكك", sub: "بنك الخرطوم", account: "4068151", holder: "محمد مبارك", color: "#C8102E", logo: "bankak.png" },
       { id: "fawry", name: "فوري", sub: "بنك فيصل الإسلامي", account: "", holder: "", color: "#0B7A3E", logo: "" },
-      { id: "ocash", name: "أوكاش", sub: "بنك أم درمان الوطني", account: "", holder: "", color: "#E87722", logo: "" },
-      { id: "mycashi", name: "ماي كاشي", sub: "MyCashi", account: "", holder: "", color: "#5B2C83", logo: "" }
+      { id: "ocash", name: "أوكاش", sub: "بنك أم درمان الوطني", account: "", holder: "", color: "#1F6B4F", logo: "ocash.png" },
+      { id: "sahil", name: "ساهل", sub: "Sahil", account: "", holder: "", color: "#2A8BD0", logo: "sahil.png" },
+      { id: "mycashi", name: "ماي كاشي", sub: "MyCashi", account: "", holder: "", color: "#5B2C83", logo: "mycashi.png" }
     ],
     abroad: [
-      { id: "card", name: "Visa / Mastercard", sub: "بطاقة بنكية برابط دفع آمن", link: "", color: "#1A1F71", logo: "visa.svg", logo2: "mastercard.svg" },
-      { id: "paypal", name: "PayPal", sub: "", link: "", color: "#003087", logo: "paypal.svg" },
+      { id: "card", name: "Visa / Mastercard", sub: "بطاقة بنكية برابط دفع آمن", link: "", color: "#1A1F71", logo: "visa.svg", logo2: "mastercard.png" },
+      { id: "paypal", name: "PayPal", sub: "", link: "", color: "#003087", logo: "paypal.png" },
       { id: "wise", name: "Wise", sub: "تحويل دولي", link: "", color: "#9FE870", logo: "wise.svg" },
       { id: "egypt", name: "إنستاباي / فودافون كاش", sub: "للمقيمين في مصر", account: "", color: "#E60000", logo: "" }
     ]
