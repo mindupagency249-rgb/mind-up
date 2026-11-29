@@ -451,3 +451,5 @@ html.tt *{transition:background-color .5s,color .5s,border-color .5s!important}
 .pt{aspect-ratio:auto;height:150px;min-width:0;overflow:hidden}.pt img{width:auto;height:auto;max-width:100%;max-height:118px}.pt.dk img{max-height:138px}
 @media(max-width:560px){.partners{grid-template-columns:repeat(3,minmax(0,1fr))}.pt{height:96px}.pt img{max-height:72px}.pt.dk img{max-height:88px}}
 .pt.dk{background:#172643}
+.partners{grid-template-columns:repeat(3,minmax(0,220px))}.pt[style] img{max-height:124px}
+@media(max-width:560px){.partners{grid-template-columns:repeat(3,minmax(0,1fr))}.pt[style] img{max-height:76px}}
