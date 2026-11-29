@@ -396,7 +396,7 @@ function start(session){USER=session.user;DB=liveDB(SB);DB.rpc('dashboard_stats'
 function boot(){var demo=false;try{demo=sessionStorage.getItem('mu_demo')=='1'}catch(e){}
   if(C.supabaseUrl&&C.supabaseKey&&window.supabase){SB=window.supabase.createClient(C.supabaseUrl,C.supabaseKey,{auth:{persistSession:true,detectSessionInUrl:true}});
     SB.auth.onAuthStateChange(function(ev){if(ev=='PASSWORD_RECOVERY'){var p=prompt('اكتب كلمة السر الجديدة (8 حروف أو أكتر)');if(p&&p.length>=8)SB.auth.updateUser({password:p}).then(function(r){toast(r.error?r.error.message:'كلمة السر اتغيرت ✓',!!r.error)})}});
-    if(demo){DB=demoDB();shell();return}
+    try{sessionStorage.removeItem('mu_demo')}catch(e){}
     SB.auth.getSession().then(function(r){r.data.session?start(r.data.session):loginScreen()})}
   else if(demo){DB=demoDB();shell()}else loginScreen()}
 window.MUApp={_db:function(){return DB}};
