@@ -45,17 +45,21 @@ function opts(map,sel,blank){return (blank?'<option value="">'+blank+'</option>'
 
 /* ───────── data layer: live (Supabase) or demo (in-memory sample) */
 var DB=null, USER=null;
+/* short read cache: page switches feel instant; any write clears it */
+var RC={};function rcClear(){RC={}}
 function liveDB(sb){return{mode:'live',
-  list:function(t,o){o=o||{};var q=sb.from(t).select(o.select||'*');if(SOFT[t])q=q.is('deleted_at',null);
+  list:function(t,o){o=o||{};var ck=t+'|'+JSON.stringify(o),hit=RC[ck];if(hit&&Date.now()-hit.t<45000)return Promise.resolve(hit.v.slice());
+    return this._list(t,o).then(function(v){RC[ck]={t:Date.now(),v:v};return v.slice()})},
+  _list:function(t,o){var q=sb.from(t).select(o.select||'*');if(SOFT[t])q=q.is('deleted_at',null);
     (o.eq||[]).forEach(function(e){q=q.eq(e[0],e[1])});if(o.in)q=q.in(o.in[0],o.in[1]);
     if(o.order)q=q.order(o.order[0],{ascending:!!o.order[1]});var lim=o.limit||1000,out=[];
     function page(from){return q.range(from,Math.min(from+999,lim-1)).then(function(r){if(r.error)throw r.error;out=out.concat(r.data);
       return r.data.length==1000&&out.length<lim?page(from+1000):out})}
     return page(0)},
   get:function(t,id){return sb.from(t).select('*').eq('id',id).maybeSingle().then(function(r){if(r.error)throw r.error;return r.data})},
-  insert:function(t,row){return sb.from(t).insert(row).select().single().then(function(r){if(r.error)throw r.error;kick();return r.data})},
-  update:function(t,id,patch){return sb.from(t).update(patch).eq('id',id).select().single().then(function(r){if(r.error)throw r.error;kick();return r.data})},
-  rpc:function(n,a){return sb.rpc(n,a).then(function(r){if(r.error)throw r.error;kick();return r.data})}}}
+  insert:function(t,row){rcClear();return sb.from(t).insert(row).select().single().then(function(r){if(r.error)throw r.error;kick();return r.data})},
+  update:function(t,id,patch){rcClear();return sb.from(t).update(patch).eq('id',id).select().single().then(function(r){if(r.error)throw r.error;kick();return r.data})},
+  rpc:function(n,a){if(!/^(dashboard|app_ping)/.test(n))rcClear();return sb.rpc(n,a).then(function(r){if(r.error)throw r.error;kick();return r.data})}}}
 
 function demoDB(){
   var K='mu_app_demo_v1',S;
@@ -162,7 +166,7 @@ function importCRM(btn,out){busy(btn,true);out.textContent='بنقرأ الشي�
         stage:/مهتم|اجتماع|meeting/i.test(st)?'diagnosis':/تواصل/.test(st)?'contacted':/رفض|no/i.test(st)?'lost':'lead',do_not_contact:!!((ph&&sup[ph])||(em&&sup[em])),notes:(r[ib('الخطوة الجاية')]||'').slice(0,1000)||null})})}
     var seen={};rows=rows.filter(function(r){if(seen[r.code])return false;seen[r.code]=1;return true});
     out.textContent='لقينا '+rows.length+' صف. بنحفظ…';var done=0;
-    function batch(i){if(i>=rows.length)return Promise.resolve();return SB.from('contacts').upsert(rows.slice(i,i+200),{onConflict:'code',ignoreDuplicates:true}).then(function(r){if(r.error)throw r.error;done=Math.min(rows.length,i+200);out.textContent='اتحفظ '+done+' من '+rows.length+'…';return batch(i+200)})}
+    function batch(i){rcClear();if(i>=rows.length)return Promise.resolve();return SB.from('contacts').upsert(rows.slice(i,i+200),{onConflict:'code',ignoreDuplicates:true}).then(function(r){if(r.error)throw r.error;done=Math.min(rows.length,i+200);out.textContent='اتحفظ '+done+' من '+rows.length+'…';return batch(i+200)})}
     return batch(0).then(function(){out.textContent='✓ الاستيراد خلص: '+rows.length+' (الموجودين من قبل ما اتكرروا). الممنوعين من التواصل اتعلّموا.';busy(btn,false)})})
   .catch(function(e){busy(btn,false);out.textContent='ما نجح: '+(e.message||e)})}
 
