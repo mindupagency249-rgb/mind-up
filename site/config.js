@@ -41,8 +41,8 @@ window.MU = {
 
   /* Products sold through the checkout page (?item=id). */
   products: {
-    "bundle-start":  { name: "حزمة البداية", price: 9, value: 27, kind: "حزمة كتيبات" },
-    "bundle-growth": { name: "حزمة جذب العملاء وزيادة المبيعات", price: 9, value: 36, kind: "حزمة كتيبات" },
+    "bundle-start":  { name: "حزمة البداية", price: 9, value: 105, kind: "15 كتيب + ورشتين مسجّلتين" },
+    "bundle-growth": { name: "حزمة جذب العملاء وزيادة المبيعات", price: 9, value: 105, kind: "15 كتيب + ورشتين مسجّلتين" },
     "ws-sales":      { name: "ورشة أساسيات التسويق والمبيعات", price: 10, kind: "ورشة" },
     "ws-ai":         { name: "ورشة التسويق بالذكاء الاصطناعي", price: 10, kind: "ورشة" },
     "course":        { name: "كورس ماكينة جذب العملاء", price: 27, early: 12, earlyUntil: "2026-12-03T23:59:00+02:00", kind: "كورس" }

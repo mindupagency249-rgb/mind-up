@@ -56,6 +56,8 @@
       else{file={name:f.name,type:f.type||'application/pdf',data:data};$('preview').classList.add('hide');$('dropText').textContent='اتختار ✓ '+f.name}};
     r.readAsDataURL(f)}
 
+  /* common typos in email domains */
+  function typo(e){var p=e.split('@'),dm=p[1]||'',M2={'gmail.com':['gmai.com','gmial.com','gmail.co','gmail.con','gamil.com','gmal.com','gmaill.com','gmail.cm','gmail.om','gnail.com','gmail.comm','g.mail.com'],'yahoo.com':['yaho.com','yahoo.co','yahoo.con','yhoo.com'],'hotmail.com':['hotmai.com','hotmail.co','hotmail.con','hotmial.com','homail.com'],'outlook.com':['outlook.co','outlok.com','outlook.con'],'icloud.com':['iclod.com','icloud.co','icloud.con']};for(var k in M2)if(M2[k].indexOf(dm)>-1)return p[0]+'@'+k;return ''}
   function note(k,t){$('msg').innerHTML=t?'<div class="notice '+k+'">'+t+'</div>':''}
   function rid(){return 'MU-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase()}
   $('waHelp').href=MUwa('سلام، عندي مشكلة في صفحة الدفع','S-PAY-HELP');
@@ -63,7 +65,12 @@
   $('pay').addEventListener('submit',function(ev){ev.preventDefault();note('','');
     var name=$('name').value.trim(),phone=$('phone').value.trim(),email=$('email').value.trim(),needReceipt=!$('receiptBox').classList.contains('hide');
     if(!name||!phone){note('err','اكتب اسمك ورقم الواتساب.');return}
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){note('err','اكتب إيميل صحيح، عشان طلبك بيوصلك فيهو.');return}
+    email=email.toLowerCase();var email2=($('email2').value||'').trim().toLowerCase();
+    if(!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(email)){note('err','الإيميل ده ما صحيح. اكتبو زي name@gmail.com، عشان طلبك بيوصلك فيهو.');$('email').focus();return}
+    var fix=typo(email);if(fix&&!$('email').getAttribute('data-ok')){note('err','قصدك <b dir="ltr">'+fix+'</b>؟ <a href="#" id="useFix">أيوه، صحّحو</a> · <a href="#" id="keepIt">لا، إيميلي صاح</a>');
+      $('useFix').onclick=function(e){e.preventDefault();$('email').value=fix;$('email2').value='';note('ok','اتصحّح. اكتبو تاني في «أكّد الإيميل».');$('email2').focus()};
+      $('keepIt').onclick=function(e){e.preventDefault();$('email').setAttribute('data-ok','1');note('','')};return}
+    if(email!==email2){note('err','الإيميلين ما زي بعض. اكتب نفس الإيميل في «أكّد الإيميل».');$('email2').focus();return}
     if(needReceipt&&!file){note('err','ارفع صورة الإيصال أول.');return}
     var p=items[id],usd=price(p),order={request_id:rid(),item:id,product:p.name,usd:usd,sdg:usd*M.sdgPerUsd,region:region,method:method?method.name:'',name:name,phone:phone,email:email,page:location.href,
       file:file?file.data.split(',')[1]:'',fileName:file?file.name:'',mime:file?file.type:'',ts:new Date().toISOString()};

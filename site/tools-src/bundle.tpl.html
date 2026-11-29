@@ -21,7 +21,8 @@
       <h1 class="split-words">{{H1}}</h1>
       <p class="lead rv" style="--d:.5s">{{LEAD}}</p>
       <div class="price rv" data-priced style="--d:.6s"><b>$9</b><s>${{VALUE}}</s><small data-sdg="9"></small></div>
-      <div class="btns rv" style="--d:.7s"><a class="btn primary pulse" data-buy="{{ID}}" href="#">اشتري الحزمة <span class="ar">←</span></a><a class="btn ghost" href="#peek">شوف من جوّه الحزمة</a></div>
+      <p class="rv" style="--d:.65s;margin:0;font-size:15px"><b class="grad">{{NLIB}} كتيب + ورشتين مسجّلتين</b> · وكل كتيب جديد بيوصلك تحديث مجاني</p>
+      <div class="btns rv" style="--d:.7s"><a class="btn primary pulse" data-buy="{{ID}}" href="#">اشتري الحزمة <span class="ar">←</span></a><a class="btn ghost" href="#peek">لِف جوّه الكتيبات</a></div>
     </div>
     <div class="book rv" style="--d:.3s"><img src="../../assets/img/{{IMG}}.webp" alt="غلاف {{NAME}}" width="560" height="793" fetchpriority="high"></div>
   </div>
@@ -34,26 +35,7 @@
   </div>
 </section>
 
-{{PREVIEWS}}
-
-<section id="inside">
-  <div class="wrap" style="max-width:860px">
-    <div class="head c"><span class="label rv">جوة الحزمة</span><h2 class="rv">{{COUNT}} كتيبات، بسعر واحـــد</h2></div>
-    <ul class="items">
-      {{ITEMS}}
-      <li class="rv"><div><b>القيمة التقديرية</b><small>لو اشتريت كل كتيب براهو</small></div><span class="v"><s style="color:var(--red)">${{VALUE}}</s></span></li>
-      <li class="total rv" data-priced><div><b>سعرك اليوم</b><small data-sdg="9"></small></div><span class="v">$9</span></li>
-    </ul>
-    <p class="muted center" style="font-size:14px;margin-top:12px">القيمة تقديرية لمحتوى الحزمة، ما سعر قديم.</p>
-    <div class="guar rv" data-if="guarantee" style="margin-top:16px"><i data-i="shield"></i><div><b>ضمان بسيط</b><p>لو قريت الحزمة وطبقت تمرين واحد وما حسيت إنها تستاهل، رسل لينا وبنرجع ليك قروشك.</p></div></div>
-    <div class="grid g3" style="margin-top:26px">
-      <div class="card rv" style="gap:8px"><i data-i="upload"></i><b>1. ادفع وارفع الإيصال</b><small class="muted">بنكك أو تطبيقات الدفع، أو بطاقة لو برا السودان.</small></div>
-      <div class="card rv" style="gap:8px"><i data-i="mail"></i><b>2. اكتب إيميلك</b><small class="muted">الكتيبات بتوصلك في الإيميل بعد تأكيد التحويل.</small></div>
-      <div class="card rv" style="gap:8px"><i data-i="book"></i><b>3. ابدأ الليلة</b><small class="muted">كل جزء فيهو تمرين «اعملها الليلة».</small></div>
-    </div>
-    <div class="btns center rv" style="justify-content:center;margin-top:26px"><a class="btn primary pulse" data-buy="{{ID}}" href="#">اشتري الحزمة الآن <span class="ar">←</span></a></div>
-  </div>
-</section>
+{{LIBRARY}}
 
 <section>
   <div class="wrap">

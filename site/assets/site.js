@@ -95,6 +95,21 @@
   window.MUgate=gateOpen;
   d.querySelectorAll('[data-gate]').forEach(function(a){a.href='#';a.removeAttribute('target');a.addEventListener('click',function(e){e.preventDefault();gateOpen(a.getAttribute('data-code'),a.getAttribute('data-gate')=='call')})});
 
+  /* booklet tour: click a booklet → what it adds + real pages, next/previous booklet */
+  var LD=d.getElementById('lib-data');
+  if(LD){var LIBD=JSON.parse(LD.textContent),T=null,ti=0,buyId=(d.querySelector('[data-buy]')||{getAttribute:function(){return ''}}).getAttribute('data-buy');
+    function tShow(){var x=LIBD[ti],pv=root+'assets/img/pv/b'+x.n+'-';
+      T.querySelector('.hd').innerHTML='<img src="'+pv+'1.webp" alt="غلاف '+x.t+'"><div><div class="tg"><span class="tag'+(x.ver?' green':'')+'">'+x.n+(x.ver?' · النسخة الجديدة '+x.ver:'')+'</span><span class="tag">قيمتو $'+x.p+'</span></div><h3>'+x.t+'</h3><p class="muted" style="margin:0 0 8px">'+x.a+'</p><ul class="tb">'+x.b.map(function(y){return '<li>'+y+'</li>'}).join('')+'</ul></div>';
+      T.querySelector('.pages').innerHTML=[2,3,4].map(function(k){return '<img src="'+pv+k+'.webp" alt="صفحة من '+x.t+'" loading="lazy">'}).join('');
+      T.querySelector('.cnt').textContent=(ti+1)+' من '+LIBD.length;log('TOUR-'+x.n)}
+    function tOpen(n){if(!T){T=d.createElement('div');T.className='tour';T.setAttribute('role','dialog');T.setAttribute('aria-modal','true');
+      T.innerHTML='<div class="box"><button class="x" type="button" aria-label="إغلاق">×</button><div class="hd"></div><div><span class="label">صفحات حقيقية من جوّه</span><div class="pages" style="margin-top:10px"></div></div><div class="ft"><div class="nav2"><button type="button" class="pv" aria-label="الكتيب السابق">›</button><button type="button" class="nx" aria-label="الكتيب التالي">‹</button><span class="muted cnt" style="align-self:center;font-size:14px"></span></div><a class="btn primary" href="'+root+'pay/?item='+buyId+'">كل الـ'+LIBD.length+' كتيب + ورشتين بـ $9 <span class="ar">←</span></a></div></div>';
+      b.appendChild(T);var c=function(){T.classList.remove('on')};T.querySelector('.x').addEventListener('click',c);T.addEventListener('click',function(e){if(e.target==T)c()});
+      T.querySelector('.pv').addEventListener('click',function(){ti=(ti-1+LIBD.length)%LIBD.length;tShow()});T.querySelector('.nx').addEventListener('click',function(){ti=(ti+1)%LIBD.length;tShow()});
+      d.addEventListener('keydown',function(e){if(!T.classList.contains('on'))return;if(e.key=='Escape')c();if(e.key=='ArrowLeft'){ti=(ti+1)%LIBD.length;tShow()}if(e.key=='ArrowRight'){ti=(ti-1+LIBD.length)%LIBD.length;tShow()}});
+      T.querySelector('.pages').addEventListener('click',function(e){if(e.target.tagName=='IMG')window.open(e.target.src,'_blank')})}
+      ti=Math.max(0,LIBD.map(function(x){return x.n}).indexOf(n));tShow();T.classList.add('on')}
+    d.querySelectorAll('[data-tour]').forEach(function(el){el.addEventListener('click',function(){tOpen(el.getAttribute('data-tour'))})})}
   /* booklet peek: tabs per booklet + zoom */
   d.querySelectorAll('[data-peek-tabs]').forEach(function(t){var bs=t.querySelectorAll('button');bs.forEach(function(bt){bt.addEventListener('click',function(){bs.forEach(function(x){x.setAttribute('aria-selected','false')});bt.setAttribute('aria-selected','true');
     d.querySelectorAll('.peek').forEach(function(p){p.classList.toggle('on',p.id==bt.getAttribute('aria-controls'))});log('PEEK-'+bt.getAttribute('aria-controls'))})})});

@@ -39,7 +39,8 @@
           <div class="field"><label for="name">الاسم</label><input id="name" name="name" autocomplete="name" required placeholder="اسمك الكامل"></div>
           <div class="field"><label for="phone">رقم الواتساب</label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="مثلاً 0912345678" dir="ltr" style="text-align:right"></div>
         </div>
-        <div class="field"><label for="email">الإيميل</label><input id="email" name="email" type="email" inputmode="email" autocomplete="email" required placeholder="name@gmail.com" dir="ltr" style="text-align:right"><small>الكتيبات أو رابط الورشة أو الكورس بتوصلك على الإيميل ده.</small></div>
+        <div class="field"><label for="email">الإيميل <b style="color:var(--green-l)">(طلبك بيوصلك فيهو)</b></label><input id="email" name="email" type="email" inputmode="email" autocomplete="email" required placeholder="name@gmail.com" dir="ltr" style="text-align:right"><small id="emailHint">الكتيبات وروابط الورش والكورس بتوصلك تلقائياً على الإيميل ده بعد تأكيد التحويل، فاكتبو صاح.</small></div>
+        <div class="field"><label for="email2">أكّد الإيميل</label><input id="email2" name="email2" type="email" inputmode="email" autocomplete="off" required placeholder="اكتبو تاني" dir="ltr" style="text-align:right" onpaste="return false"></div>
       </div>
       <div style="display:flex;flex-direction:column;gap:12px" id="receiptBox">
         <div style="display:flex;gap:10px;align-items:center"><span class="tag green">3</span><h3>ارفع صورة الإيصال</h3></div>
@@ -47,7 +48,8 @@
       </div>
       <div id="msg"></div>
       <button class="btn primary pulse wide" id="send" type="submit">أرسل الإيصال <span class="ar">←</span></button>
-      <p class="muted center" style="font-size:14px">بعد ما نتأكد من التحويل، بيوصلك تأكيد ومحتوى طلبك في الإيميل. لو واجهتك مشكلة: <a id="waHelp" href="#" target="_blank" rel="noopener">كلّمنا في الواتساب</a>.</p>
+      <div class="guar" style="margin-top:4px"><i data-i="mail"></i><div><b>التسليم تلقائي على إيميلك</b><p>أول ما نرفع الإيصال، بيوصلك إيميل «استلمنا طلبك». وبعد ما نتأكد من التحويل، الكتيبات (PDF) وروابط الورش أو الكورس بتوصلك في نفس الإيميل. شيّك كمان على فولدر Spam.</p></div></div>
+      <p class="muted center" style="font-size:14px"> لو واجهتك مشكلة: <a id="waHelp" href="#" target="_blank" rel="noopener">كلّمنا في الواتساب</a>.</p>
     </form>
 
     <aside class="card summary" id="summary">
