@@ -49,6 +49,13 @@ async def grab(ctx, url, outdir):
         r = await page.goto(url, wait_until="load", timeout=45000)
         rep["status"] = r.status if r else None
         await page.wait_for_timeout(3500)
+        for _ in range(4):  # hosting bot-check pages resolve themselves after a few seconds
+            body = await page.evaluate("document.body ? document.body.innerText.slice(0,400) : ''")
+            if not re.search(r'يتم التحقق من طلبك|Checking the site connection|Just a moment|Checking your browser|Verifying you are human', body): break
+            await page.wait_for_timeout(7000)
+            try: await page.wait_for_load_state("load", timeout=15000)
+            except Exception: pass
+        rep["botcheck_left"] = bool(re.search(r'يتم التحقق من طلبك|Checking the site connection|Just a moment|Checking your browser|Verifying you are human', await page.evaluate("document.body ? document.body.innerText.slice(0,400) : ''")))
         await page.screenshot(path=f"{outdir}/before_desktop.png")
         h = await page.evaluate("document.documentElement.scrollHeight")
         await page.set_viewport_size({"width": 1440, "height": min(max(h, 900), 4000)})
@@ -74,7 +81,7 @@ async def grab(ctx, url, outdir):
         m = await ctx.browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, user_agent="Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148")
         mp = await m.new_page()
         try:
-            await mp.goto(url, wait_until="load", timeout=45000); await mp.wait_for_timeout(2500)
+            await mp.goto(url, wait_until="load", timeout=45000); await mp.wait_for_timeout(9000)
             await mp.screenshot(path=f"{outdir}/before_mobile.png")
         except Exception as e:
             rep["mobile_error"] = str(e)[:200]
