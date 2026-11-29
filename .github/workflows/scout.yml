@@ -5,7 +5,7 @@ on:
     paths: ["jobs/**"]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   scout:
     runs-on: ubuntu-latest
@@ -16,8 +16,16 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install playwright==1.48.0 && python -m playwright install --with-deps chromium
       - run: python scout.py jobs/urls.txt out
-      - uses: actions/upload-artifact@v4
-        with:
-          name: scout-${{ github.run_id }}
-          path: out
-          retention-days: 7
+      - name: Encrypt results and store on scout-data branch
+        run: |
+          set -e
+          tar czf /tmp/out.tgz out
+          openssl rand -hex 32 > /tmp/k
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in /tmp/out.tgz -out /tmp/${{ github.run_id }}.bin -pass file:/tmp/k
+          openssl pkeyutl -encrypt -pubin -inkey scout_pub.pem -in /tmp/k -out /tmp/${{ github.run_id }}.key
+          git config user.name "site-scout"; git config user.email "actions@users.noreply.github.com"
+          git fetch origin scout-data:scout-data 2>/dev/null && git checkout scout-data || git checkout --orphan scout-data
+          git rm -rq --cached . 2>/dev/null || true
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name runs -exec rm -rf {} +
+          mkdir -p runs && cp /tmp/${{ github.run_id }}.bin /tmp/${{ github.run_id }}.key runs/
+          git add runs && git commit -qm "scout run ${{ github.run_id }}" && git push origin scout-data
