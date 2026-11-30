@@ -255,15 +255,34 @@ function cOffer(c,s){if(s.o)return{t:'يكمّل طلبو: '+(s.o.product_name||
 var CT={
  order:{n:'يكمّل طلبو',t:'السلام عليكم ورحمة الله وبركاته، أستاذ/ة {الاسم} 🌷\nمعاك إيثار من فريق خدمة العملاء في Mind Up.\n\n{الفهم}\n\nشفنا طلبك لسه ما اكتمل. لو في أي حاجة وقّفتك في التحويل أو عندك سؤال، رد عليّ هنا وبنحلّها معاك في دقيقة.\n{الرابط}\n\nربنا يوفقك ❤️'},
  nego:{n:'سؤال قبل القرار',t:'السلام عليكم ورحمة الله وبركاته، أستاذ/ة {الاسم} 🌷\nمعاك إيثار من فريق خدمة العملاء في Mind Up.\n\n{الفهم}\n\nسؤال واحد بس عشان نتأكد إنو الخيار مناسب ليك: شنو الحاجة الوحيدة لو اتحلّت بتخليك تبدأ الأسبوع ده؟ رد بكلمة وبنتصرّف.\n\nحبابك عشرة 🌷'},
- call:{n:'متوسط/Class A: جلسة مع المؤسس',t:'السلام عليكم ورحمة الله وبركاته، أستاذ/ة {الاسم} 🌷\nمعاك إيثار من فريق خدمة العملاء في Mind Up.\n\n{الفهم}\n\nعشان كده حابين نعمل معاكم جلسة قصيرة (15 دقيقة) مع {المسؤول}، يفهم فيها وضعكم أكتر ويوريكم الخطوة الأولى اللي بتفرق معاكم، بدون أي التزام.\n\nتقدروا تحجزوا الوقت البيناسبكم من هنا:\n{الرابط}\n\nأو ردوا عليّ بالوقت المناسب وأنا برتّبو. ربنا يبارك فيكم 🌷'},
- small:{n:'صغير / بدون تشخيص: جلسة',t:'السلام عليكم ورحمة الله وبركاته، أستاذ/ة {الاسم} 🌷\nمعاك إيثار من فريق خدمة العملاء في Mind Up.\n\n{الفهم}\n\nعشان كده حابين نعمل معاك جلسة مع {المسؤول}، معمولة لمشروعك بالظبط، بتطلع منها بخطوات واضحة تبدأ بيها طوالي:\n{الرابط}\n\nلو عندك أي سؤال أنا معاك هنا. ربنا يوفقك ❤️'},
+ call:{n:'متوسط/Class A: جلسة مع المؤسس',t:'السلام عليكم ورحمة الله وبركاته، أستاذ/ة {الاسم} 🌷\nمعاك إيثار من فريق خدمة العملاء في Mind Up.\n\n{الفهم}\n\nعشان كده حابين نعمل معاكم جلسة قصيرة (15 دقيقة) مع {المسؤول}، يفهم فيها وضعكم أكتر ويوريكم الخطوة الأولى اللي بتفرق معاكم، بدون أي التزام.\n\n{المواعيد}\nولو حابين تشوفوا تفاصيل أكتر عنّا:\n{الرابط}\n\nربنا يبارك فيكم 🌷'},
+ small:{n:'صغير / بدون تشخيص: جلسة',t:'السلام عليكم ورحمة الله وبركاته، أستاذ/ة {الاسم} 🌷\nمعاك إيثار من فريق خدمة العملاء في Mind Up.\n\n{الفهم}\n\nعشان كده حابين نعمل معاك جلسة مع {المسؤول}، معمولة لمشروعك بالظبط، بتطلع منها بخطوات واضحة تبدأ بيها طوالي:\n{الرابط}\n\n{المواعيد}\nلو عندك أي سؤال أنا معاك هنا. ربنا يوفقك ❤️'},
  bundle:{n:'فريلانسر: الكتيبات / الحزمة',t:'السلام عليكم ورحمة الله وبركاته، أستاذ/ة {الاسم} 🌷\nمعاك إيثار من فريق خدمة العملاء في Mind Up.\n\n{الفهم}\n\nوعشان تبدأ صاح، جمعنا ليك الكتيبات اللي بتعالج النقطة دي خطوة بخطوة، فيها تمارين تطبّقها الليلة:\n{الرابط}\n\nلو احتجت أي حاجة أنا معاك. ربنا يوفقك ❤️'},
  free:{n:'الكتيب المجاني',t:'السلام عليكم ورحمة الله وبركاته، أستاذ/ة {الاسم} 🌷\nمعاك إيثار من فريق خدمة العملاء في Mind Up.\n\n{الفهم}\n\nورسلنا ليك الدليل المجاني ده، فيهو أهم الخطوات للنقطة دي بالذات:\n{الرابط}\n\nحبابك عشرة 🌷'},
  nurture:{n:'دافي: سؤال خفيف (رحلة المتابعة)',t:'السلام عليكم ورحمة الله وبركاته، أستاذ/ة {الاسم} 🌷\nمعاك إيثار من فريق خدمة العملاء في Mind Up.\n\n{الفهم}\n\nحبيت أطمّن عليك وعلى شغلك. لو قدرت تقول لي في سطر: الموضوع ده لسه هو الواقف قدامك ولا اتغير؟ عشان نرسل ليك الحاجة اللي بتفيدك فيها بالظبط.\n\nربنا يوفقك ❤️'}};
 /* the intro that shows we understood them, from their own data (diagnosis constraint, business, problem they told us) */
 var CKEY=[['leads',/جلب|ليد|عملاء جدد|leads/i],['conversion',/تحويل|مبيع|بيع|إغلاق|اغلاق|conversion/i],['retention',/رجوع|احتفاظ|تكرار|retention/i],['offer',/تسعير|سعر|عرض|offer/i],['start',/بداية|أول عملاء|اول عملاء|إثبات|start/i],['delivery',/تشغيل|أنظمة|انظمة|تسليم|delivery|ops/i],['profit',/ربح|أرباح|هامش|profit/i],['data',/بيانات|قياس|أرقام|data/i],['brand',/براند|ثقة|brand/i]];
-function cOwner(c,s){var big=c.segment=='medium'||c.segment=='classA',hot=s.p>=50||c.temperature=='hot';
-  return (big||(c.segment=='small'&&hot&&isDx(c)))?'أستاذ محمد مبارك، مؤسس Mind Up':'أستاذ أحمد حسن، مدير المبيعات عندنا'}
+function cOwner(c,s){
+  return cFounder(c,s)?'أستاذ محمد مبارك، مؤسس Mind Up':'أستاذ أحمد حسن، مدير المبيعات عندنا'}
+var SLOTS=['08:30','09:30','10:30','14:30','16:30'],CBUSY=[];
+function cBusyLoad(){var since=new Date(Date.now()-60*864e5).toISOString(),B=[];
+  var A=((window.MU||{}).academy||{});[].concat(A.workshops||[],A.courses||[]).forEach(function(w){[w.date].concat(w.sessions||[]).forEach(function(d){if(d)B.push([new Date(d).getTime()-3*36e5,new Date(d).getTime()+4*36e5])})});
+  return Promise.all([DB.list('workshops',{order:['starts_at',true]}).catch(function(){return []}),
+    DB.list('activities',{eq:[['action','meeting']],gte:['created_at',since],select:'summary,contact_id,created_at',limit:2000}).catch(function(){return []})]).then(function(r){
+    r[0].forEach(function(w){if(w.status=='cancelled')return;var t=new Date(w.starts_at).getTime();B.push([t-3*36e5,t+4*36e5])});
+    r[1].forEach(function(a){var m=/\[slot:([^\]]+)\]/.exec(a.summary||'');if(m){var t=new Date(m[1]).getTime();B.push([t-30*6e4,t+60*6e4])}});
+    CBUSY=B;return B})}
+function cSlotFree(t){for(var i=0;i<CBUSY.length;i++)if(t>=CBUSY[i][0]&&t<CBUSY[i][1])return false;return true}
+function cSlots(n,perDay){var out=[],now=Date.now(),d0=new Date(today()+'T00:00:00+02:00').getTime();
+  for(var day=0;day<10&&out.length<n;day++){var base=d0+day*864e5,dow=new Date(base+12*36e5).getUTCDay(),k=0;if(dow==5)continue;
+    (perDay?['09:30','14:30','10:30','16:30','08:30']:SLOTS).forEach(function(h){var t=base+(+h.slice(0,2))*36e5+(+h.slice(3))*6e4;if(out.length<n&&(!perDay||k<perDay)&&t>now+3*36e5&&cSlotFree(t)){out.push(t);k++}})}
+  return out.sort(function(a,b){return a-b})}
+function cSlotLabel(t){var x=new Date(t),day=x.toLocaleDateString('ar-EG-u-nu-latn',{timeZone:TZ,weekday:'long',day:'numeric',month:'long'}),
+  hm=x.toLocaleTimeString('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit'}),H=+hm.slice(0,2),h12=(H>12?H-12:H)+':'+hm.slice(3);
+  return day+'، الساعة '+h12+(H<12?' الصباح':H<16?' الضهر':' العصر')}
+function cSlotsText(c,s){if(!cFounder(c,s))return '';var L=cSlots(4,2);if(!L.length)return '';
+  return 'المواعيد المتاحة مع أستاذ محمد (بتوقيت السودان):\n'+L.map(function(t){return '• '+cSlotLabel(t)}).join('\n')+'\nشوف الموعد المناسب ليك وأكّد عليهو هنا عشان نثبّتو ليك.\n'}
+function cFounder(c,s){return (c.segment=='medium'||c.segment=='classA')||(c.segment=='small'&&(s.p>=50||c.temperature=='hot')&&isDx(c))}
 function cKey(con){con=con||'';for(var i=0;i<CKEY.length;i++)if(CKEY[i][1].test(con))return CKEY[i][0];return ''}
 var CWHY={leads:['يعني المنتج كويس، بس الناس الصاح ما بتوصل ليك بانتظام.','يعني المشكلة ما في الخدمة، المشكلة إنو العملاء الصاح ما بيوصلوا ليكم بانتظام.'],
  conversion:['يعني الناس بتسأل وبتهتم، بس جزء كبير منهم بيمشي بدون ما يشتري.','يعني الاهتمام موجود، بس جزء كبير من المهتمين بيضيع قبل ما يبقى عميل.'],
@@ -279,7 +298,7 @@ function cIntro(c,s){var big=c.segment=='medium'||c.segment=='classA',biz=dg(c,'
   if(con)return (big?'راجعنا التشخيص بتاع '+(biz||'شركتكم')+'، وواضح لينا إنو الحاجة الواقفة قدامكم هسه هي «'+con+'».':'راجعنا التشخيص بتاعك'+(biz?' عن '+biz:'')+'، وواضح لينا إنو الحاجة الواقفة قدامك هسه هي «'+con+'».')+(why?'\n'+why:'');
   var pr=cProblem(c);if(pr)return (big?'فهمنا من تواصلكم معانا إنو التحدي عندكم في: ':'فهمنا من كلامك معانا إنو التحدي عندك في: ')+pr+'.';
   return big?'حبينا نتواصل معاكم بخصوص '+(biz||'شركتكم')+' ونشوف كيف نقدر نساعدكم تكبروا.':'حبيت أتواصل معاك بنفسي بخصوص مشروعك'+(biz?' ('+biz+')':'')+'.'}
-function ctGet(k){try{var v=localStorage.getItem('mu_ct_'+k);if(v&&v.indexOf('{الفهم}')>-1&&(v.indexOf('{المسؤول}')>-1||!/{المسؤول}/.test(CT[k].t)))return v}catch(e){}return CT[k].t}
+function ctGet(k){try{var v=localStorage.getItem('mu_ct_'+k);if(v&&v.indexOf('{الفهم}')>-1&&(v.indexOf('{المسؤول}')>-1||!/{المسؤول}/.test(CT[k].t))&&(v.indexOf('{المواعيد}')>-1||!/{المواعيد}/.test(CT[k].t)))return v}catch(e){}return CT[k].t}
 function cGrowth(con){return /عملاء|ليد|تحويل|مبيع|بيع|رجوع|احتفاظ|ربح|أرباح|بيانات|أرقام/.test(con||'')}
 function cSite(){return (C.siteUrl||'https://mindupagency249-rgb.github.io/mind-up/site/').replace(/\/?$/,'/')}
 function cLink(k,c,s){var L=jLinks(),src='?src=closer-'+(c.segment||'x');
@@ -296,10 +315,11 @@ function cPick(c,s,of){if(of.k=='order')return 'order';if(c.stage=='negotiation'
   if(!isDx(c))return 'small';
   return s.p>=30?'bundle':'free'}
 function cName(c){return (c.segment=='medium'||c.segment=='classA')?(c.name||c.company||''):(c.name||'').split(' ')[0]}
-function cFill(k,c,s){return ctGet(k).split('{الفهم}').join(cIntro(c,s)).split('{المسؤول}').join(cOwner(c,s)).split('{الاسم}').join(cName(c)).split('{الاختناق}').join(s.con?' بخصوص «'+s.con+'»':'').split('{الرابط}').join(cLink(k,c,s)).replace(/\n{3,}/g,'\n\n')}
+function cFill(k,c,s){return ctGet(k).split('{المواعيد}').join(cSlotsText(c,s)).split('{الفهم}').join(cIntro(c,s)).split('{المسؤول}').join(cOwner(c,s)).split('{الاسم}').join(cName(c)).split('{الاختناق}').join(s.con?' بخصوص «'+s.con+'»':'').split('{الرابط}').join(cLink(k,c,s)).replace(/\n{3,}/g,'\n\n')}
 function cMsg(c,s,of){return cFill(cPick(c,s,of),c,s)}
 
-function pCloser(m){var since=new Date(Date.now()-60*864e5).toISOString(),since30=new Date(Date.now()-30*864e5).toISOString();
+function pCloser(m){return cBusyLoad().catch(function(){}).then(function(){return pCloser2(m)})}
+function pCloser2(m){var since=new Date(Date.now()-60*864e5).toISOString(),since30=new Date(Date.now()-30*864e5).toISOString();
   return Promise.all([DB.list('contacts',{order:['created_at',false],limit:10000}),DB.list('deals',{limit:2000}),DB.list('orders',{order:['created_at',false],limit:3000}),
     DB.list('activities',{select:'contact_id,action,created_at',gte:['created_at',since],order:['created_at',false],limit:20000}).catch(function(){return []}),
     (DB.mode=='demo'?Promise.resolve(demoEvents()):DB.list('site_events',{gte:['ts',since30],order:['ts',true],limit:40000}).catch(function(){return []}))]).then(function(r){
@@ -329,6 +349,7 @@ function cOpen(x,redraw){var c=x.c,s=x.s,of=x.of,ck=cPick(c,s,of),msg=cFill(ck,c
     '<div class="ctabs" id="cks" style="margin-top:8px">'+Object.keys(CT).map(function(k){return '<button class="ctab'+(k==ck?' on':'')+'" data-k="'+k+'">'+CT[k].n+'</button>'}).join('')+'</div>'+
     '<label class="fld" style="margin-top:8px">السكربت من إيثار (عدّلو قبل ما ترسل)<textarea class="in" id="cm" rows="10">'+esc(msg)+'</textarea></label>'+
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn sm" id="csv" type="button">احفظ كقالب للنوع ده</button><button class="btn sm" id="crs" type="button">رجّع الأصلي</button></div>'+
+    (cFounder(c,s)?'<div class="card" style="margin-top:10px;padding:12px"><b>📅 العميل أكّد موعد؟</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><select class="in" id="cbk" style="flex:1;min-width:180px">'+cSlots(10).map(function(t){return '<option value="'+t+'">'+esc(cSlotLabel(t))+'</option>'}).join('')+'</select><button class="btn sm pri" id="cbb" type="button">ثبّت الموعد</button></div><p class="dim" style="font-size:12px;margin-top:6px">بيتسجّل في سجل العميل، وبيختفي من المواعيد في الرسايل الجاية، وبيفتح ليك الكالندر عشان تحفظو.</p></div>':'')+
     (warm?'<div class="card" style="margin-top:10px;padding:12px"><b>دافي ('+s.p+'%):</b> <span class="dim" style="font-size:13px">ما بنبيع ليهو مباشرة. بيدخل رحلة المتابعة: قيمة أول، وبعدها الترقية خطوة خطوة.</span>'+(s.fu?'<p class="dim" style="font-size:12px;margin-top:4px">هو أصلاً جوه محرك الفولو أب بالإيميل.</p>':'')+'<div style="margin-top:8px"><button class="btn sm pri" id="cjn" type="button">دخّلو رحلة المتابعة</button></div></div>':'')+
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+(c.phone?'<a class="btn pri wa" id="cw" target="_blank" rel="noopener" href="#">واتساب ✓</a>':'')+
     (c.email&&!noMail?'<a class="btn" id="ce" target="_blank" rel="noopener" href="#">إيميل ✉️</a>':'')+'<a class="btn" href="#/contact/'+c.id+'">ملف العميل</a></div>'+
@@ -339,9 +360,16 @@ function cOpen(x,redraw){var c=x.c,s=x.s,of=x.of,ck=cPick(c,s,of),msg=cFill(ck,c
       var up={next_follow_up:addDays(today(),2)};if(c.stage=='lead')up.stage='contacted';DB.update('contacts',c.id,up).then(function(){Object.assign(c,up)}).catch(function(){});s.em48=s.em48||kind=='email';toast('اتسجّل ✓ المتابعة الجاية بعد يومين');setTimeout(function(){close();redraw()},400)}
     $$('#cks .ctab',mm).forEach(function(b){b.onclick=function(){ck=b.dataset.k;$$('#cks .ctab',mm).forEach(function(z){z.classList.toggle('on',z==b)});$('#cm',mm).value=cFill(ck,c,s)}});
     $('#csv',mm).onclick=function(){var t=$('#cm',mm).value,n=cName(c),ln=cLink(ck,c,s),cn=s.con?' بخصوص «'+s.con+'»':'';
-      var it=cIntro(c,s);if(it)t=t.split(it).join('{الفهم}');t=t.split(cOwner(c,s)).join('{المسؤول}');if(ln)t=t.split(ln).join('{الرابط}');if(cn)t=t.split(cn).join('{الاختناق}');if(n)t=t.split(n).join('{الاسم}');
+      var it=cIntro(c,s);if(it)t=t.split(it).join('{الفهم}');var sl=cSlotsText(c,s);if(sl)t=t.split(sl).join('{المواعيد}');t=t.split(cOwner(c,s)).join('{المسؤول}');if(ln)t=t.split(ln).join('{الرابط}');if(cn)t=t.split(cn).join('{الاختناق}');if(n)t=t.split(n).join('{الاسم}');
       try{localStorage.setItem('mu_ct_'+ck,t);toast('اتحفظ ✓ القالب ده بيطلع لكل «'+CT[ck].n+'»')}catch(e){toast('ما قدرت أحفظ في الجهاز ده')}};
     $('#crs',mm).onclick=function(){try{localStorage.removeItem('mu_ct_'+ck)}catch(e){}$('#cm',mm).value=cFill(ck,c,s);toast('رجع القالب الأصلي')};
+    var bb=$('#cbb',mm);if(bb)bb.onclick=function(){var t=+$('#cbk',mm).value;if(!t)return;var iso=new Date(t).toISOString(),lab=cSlotLabel(t);
+      DB.insert('activities',{contact_id:c.id,entity:'contact',entity_id:c.id,action:'meeting',summary:'📅 جلسة مع أستاذ محمد مبارك: '+lab+' [slot:'+iso+']',actor:USER&&USER.email||'demo'}).catch(function(){});
+      var up={next_follow_up:new Date(t).toLocaleDateString('en-CA',{timeZone:TZ})};if(['lead','contacted'].indexOf(c.stage)>-1)up.stage='diagnosis';
+      DB.update('contacts',c.id,up).then(function(){Object.assign(c,up)}).catch(function(){});CBUSY.push([t-30*6e4,t+60*6e4]);
+      var f=function(x){return new Date(x).toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'')};
+      window.open('https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('جلسة Mind Up · '+(c.name||''))+'&dates='+f(t)+'/'+f(t+45*6e4)+'&details='+encodeURIComponent((c.phone?'واتساب: +'+normPhone(c.phone)+'\n':'')+'من فرص الإغلاق'),'_blank','noopener');
+      toast('اتثبّت ✓ '+lab);setTimeout(function(){close();redraw()},400)};
     var j=$('#cjn',mm);if(j)j.onclick=function(){var up={next_follow_up:addDays(today(),3),temperature:'warm'};if(c.stage=='lead')up.stage='contacted';
       DB.update('contacts',c.id,up).then(function(){Object.assign(c,up)}).catch(function(){});
       DB.insert('activities',{contact_id:c.id,entity:'contact',entity_id:c.id,action:'note',summary:'🔁 دخل رحلة المتابعة (دافي '+s.p+'%) من فرص الإغلاق',actor:USER&&USER.email||'demo'}).catch(function(){});
