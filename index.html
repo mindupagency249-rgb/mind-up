@@ -502,16 +502,40 @@ window.MU_Q = {
   }
 
   function wa(text){return "https://wa.me/"+WA+"?text="+encodeURIComponent(text);}
+  // founder 30 Nov: every next step opens a page on the Mind Up website (not WhatsApp). The site shows the result on top
+  // (?dx=<constraint>), marks the picked section and prefills the forms from mu_dx. Medium/Class A reach the founder only through the site's company form.
+  var SITE="site/";
+  function link(path,D,hash,extra){return SITE+path+"?src=dx-"+D.seg+"&dx="+D.key+(extra||"")+(hash||"");}
   function opts(p,D){
-    var seg=p.segment, cls=seg==="classA";
-    return [
-      {k:"booklet", t:"الكتيب العملي: "+BOOK[seg], d: cls? "دليل مكتوب بخطوات عملية يطبقها فريقكم داخلياً." : "دليل مكتوب بخطوات عملية تبدأ بيها براك. مناسب لو داير تبدأ بنفسك وبأقل تكلفة.", price:"بنرسل ليك العرض في واتساب", cta:"أطلب الكتيب",
-       msg:"السلام عليكم، أنا "+p.name+(p.business?" من "+p.business:"")+". عملت التشخيص وطلع إنو المشكلة في "+D.ar+". عايز أطلب «"+BOOK[seg]+"»."},
-      {k:"consult", t: cls? "جلسة استراتيجية مع أ. محمد مبارك" : "استشارة مدفوعة مع أ. محمد مبارك", d:"جلسة 45 دقيقة على "+(cls?"شركتكم":"بزنسك إنت")+" بالذات: نراجع الأرقام دي، ونطلع بخطة 90 يوم بالأولويات بالترتيب.", price:"بنرسل ليك العرض في واتساب", cta:"أحجز الاستشارة",
-       msg:"السلام عليكم، أنا "+p.name+(p.business?" من "+p.business:"")+". عملت التشخيص وطلع إنو المشكلة في "+D.ar+". عايز أحجز الاستشارة مع أ. محمد مبارك."},
-      {k:"done", t: cls? "عرض مبدئي (Proposal) لنظام نمو" : seg==="freelancer"? "برنامج Mind Up للفريلانسرز، مع متابعة" : "فريق Mind Up ينفذ معاك", d: cls? "فريقنا يبني الخطة والقياس والتنفيذ معاكم، ونرفع ليكم عرض واضح للإدارة." : seg==="freelancer"? "نمشي معاك خطوة بخطوة لحدي ما تثبّت عملاء ودخل." : "نبني وننفذ النظام معاك، وإنت تركز على شغلك.", price:"بنرسل ليك العرض بعد مكالمة قصيرة", cta: cls? "أطلب العرض":"عايز أشتغل معاكم",
-       msg:"السلام عليكم، أنا "+p.name+(p.business?" من "+p.business:"")+". عملت التشخيص وطلع إنو المشكلة في "+D.ar+". "+(cls?"عايزين عرض مبدئي من Mind Up لشركتنا.":"عايز أشتغل مع فريق Mind Up على الموضوع ده.")}
+    var seg=p.segment, big=(seg==="medium"||seg==="classA"), K=D.key;
+    if(big){
+      var cas=/leads|brand/.test(K), rcs=/conversion|offer|retention/.test(K);
+      var sys = seg==="classA"
+        ? {k:"system", t:"شراكة نمو على مستوى الشركة", d:"نظام كامل للقياس والتنفيذ، مبني على الاختناق ده. الصفحة بتشرح طريقة العمل، ومنها تطلبوا لقاء مع أ. محمد مبارك.", cta:"شوف شراكة النمو", href:link("companies/",D,"#large")}
+        : {k:"system", t: cas? "Client Acquisition System™" : rcs? "Revenue Conversion System™" : "أنظمة النمو للشركات المتوسطة", d: cas? "النظام البيعالج جلب العملاء: تدفق ثابت من عملاء محتملين مؤهلين." : rcs? "النظام البيعالج التحويل: الاستفسارات تتحول لمبيعات بنظام، مش بمجهود أفراد." : "نظامين حسب موضع الخلل. علّمنا ليكم الأنسب حسب إجاباتكم.", cta:"شوف النظام المناسب", href:link("companies/",D, cas?"#cas":rcs?"#rcs":"#medium")};
+      var call={k:"call", t: seg==="classA"? "لقاء مع أ. محمد مبارك" : "مكالمة 20 دقيقة نراجع النتيجة", d:"بتفتح صفحة الشركات وفيها فورم قصير، بياناتكم من التشخيص متعبية فيهو. بعدها بيتواصل معاكم أ. محمد مبارك.", cta: seg==="classA"? "اطلب اللقاء":"احجز المكالمة", href:link("companies/",D,"#"+(seg==="classA"?"large":"medium"),"&open=call")};
+      var tools={k:"tools", t:"أدوات النمو: احسبوا أرقامكم", d:"حاسبات مجانية لتكلفة جلب العميل ونسبة التحويل وقيمة العميل، قبل أي قرار ميزانية.", cta:"افتح الأدوات", href:link("companies/",D,"#tools")};
+      return [sys, call, tools];
+    }
+    var bundle = /leads|conversion|retention|profit|data/.test(K)? "growth":"start";
+    var o=[
+      {k:"free", t:"عايز أتعلّم براي: الكتيب المجاني", d:"«دليل أصحاب المشاريع»: 163 صفحة بالدارجة عن التسويق والبيع في السودان. حمّلو هسي.", cta:"حمّل الكتيب", href:link("books/free/",D,"#get")},
+      {k:"bundle", t: bundle==="growth"? "حزمة جذب العملاء وزيادة المبيعات" : "حزمة البداية", d:"15 كتيب وورشتين مسجّلتين، مرتّبين يبدأوا بالمشكلة اللي طلعت عندك. تدفع وتستلم في الإيميل.", cta:"شوف الحزمة", href:link("books/"+bundle+"/",D)},
+      {k:"academy", t:"الأكاديمي: ورش وكورس", d:"ورش أسبوعية وكورس «ماكينة جذب العملاء»، تتعلّم فيها التطبيق خطوة بخطوة مع ناس في نفس مرحلتك.", cta:"شوف الأكاديمي", href:link("academy/",D)},
+      {k:"consult", t:"استشارة مدفوعة: اتجاه وخطة 90 يوم", d:"جلسة تشخيص مع أ. محمد مبارك، وتقرير وخطة 90 يوم على "+(seg==="freelancer"?"شغلك":"بزنسك")+" بالذات (عرض Business Direction Blueprint).", cta:"شوف الاستشارة", href:link("small/",D,"#bdb")}
     ];
+    if(seg==="small") o.push({k:"partner", t:"شريك نمو شهري", d:"فريق Mind Up يمشي معاك كل شهر في المحتوى والتسويق بهدف واضح (عرض Client Growth Blueprint).", cta:"شوف العرض", href:link("small/",D,"#cgb")});
+    return o;
+  }
+  function pickRec(p,D){ // Hormozi ladder: the smallest step they will actually take, from their own answers
+    var seg=p.segment, inv=idx("invest"), st=idx("start"), stg=idx("stage");
+    if(seg==="classA") return inv>=3? "tools":"call";
+    if(seg==="medium") return inv>=3? "tools" : (inv<=1? "call":"system");
+    if(inv===3) return "free";
+    if(inv===2) return "bundle";
+    if(inv===1) return "academy";
+    if(seg==="small" && (A.next==="done" || (stg>=2 && st<=1))) return "partner";
+    return "consult";
   }
   function thanks(p, D){
     document.querySelectorAll(".stage").forEach(function(el){el.classList.add("on");el.querySelector("span").style.width="100%";});
@@ -524,18 +548,21 @@ window.MU_Q = {
     if(D.cost) h+='<div class="dx-cost"><b>التكلفة لو الوضع فضل زي ما هو</b><p>'+esc(D.cost)+'</p></div>';
     h+='<h3>3 حاجات تعملها الأسبوع ده</h3><ol class="steps">'; D.actions.forEach(function(a,n){h+='<li><b class="n">'+(n+1)+'</b><span>'+esc(a)+'</span></li>';}); h+='</ol>';
     if(D.second) h+='<p class="dx-second"><b>نقطة تانية تنتبه ليها:</b> '+esc(C[D.second].ar)+'. حلها بعد ما تثبّت الأولى.</p>';
-    h+='<h3>الخطوة الجاية: عندك 3 خيارات</h3><div class="dx-opts">';
-    opts(p,D).forEach(function(o){
-      var isRec=o.k===D.rec, isMine=o.k===D.choice;
-      var badge = isRec&&isMine? "الأنسب ليك" : isRec? "ترشيحنا ليك" : isMine? "اختيارك" : "";
-      h+='<div class="dx-opt'+(isRec?' rec':'')+'" data-k="'+o.k+'">'+(badge?'<em>'+badge+'</em>':'')+'<b>'+esc(o.t)+'</b><p>'+esc(o.d)+'</p><small>'+esc(o.price)+'</small><a href="'+wa(o.msg)+'" target="_blank" rel="noopener">'+esc(o.cta)+' <span>واتساب ←</span></a></div>';
+    var OP=opts(p,D), rec=pickRec(p,D), mine={booklet:"bundle",consult:p.segment==="medium"||p.segment==="classA"?"call":"consult",done:p.segment==="small"?"partner":(p.segment==="medium"||p.segment==="classA")?"system":"consult"}[D.choice]||"";
+    OP.sort(function(x,y){return (y.k===rec)-(x.k===rec);});
+    h+='<h3>الخطوة الجاية: اختار البيناسبك</h3><div class="dx-opts">';
+    OP.forEach(function(o){
+      var isRec=o.k===rec, isMine=o.k===mine;
+      var pl=(p.segment==="medium"||p.segment==="classA"), badge = isRec&&isMine? (pl?"الأنسب ليكم":"الأنسب ليك") : isRec? (pl?"ترشيحنا ليكم":"ترشيحنا ليك") : isMine? (pl?"اختياركم":"اختيارك") : "";
+      h+='<div class="dx-opt'+(isRec?' rec':'')+'" data-k="'+o.k+'">'+(badge?'<em>'+badge+'</em>':'')+'<b>'+esc(o.t)+'</b><p>'+esc(o.d)+'</p><a href="'+o.href+'">'+esc(o.cta)+' <span>←</span></a></div>';
     });
-    h+='</div><p class="hint">نسخة من التشخيص دي مع خطة 30 يوم بتوصلك في الإيميل <b class="num">'+esc(p.email||"")+'</b>. لو الزر ما فتح واتساب، راسلنا على <span class="num">0119744949</span> (من خارج السودان: <span class="num">+249 119 744 949</span>).</p>';
+    h+='</div><p class="hint">نسخة من التشخيص دي مع خطة 30 يوم بتوصلك في الإيميل <b class="num">'+esc(p.email||"")+'</b>.</p>';
     h+='<button type="button" class="btn ghost" id="dxPrint">احفظ التشخيص (PDF)</button></div>';
     card.innerHTML=h; window.scrollTo({top:card.offsetTop-10,behavior:"smooth"});
     var pb=document.getElementById("dxPrint"); if(pb) pb.onclick=function(){window.print();};
     // founder 27 Nov: record which paid option was clicked (Apps Script writes column AA, no new row, no email)
-    var OPT_AR={booklet:"كتيب مدفوع", consult:"استشارة مدفوعة", done:"تنفيذ / شغل معانا"}, sent={};
+    try{localStorage.setItem("mu_dx",JSON.stringify({name:p.name||"",phone:p.whatsapp||"",email:p.email||"",business:p.business||"",seg:p.segment||"",key:D.key,t:Date.now()}));}catch(e){}
+    var OPT_AR={free:"الموقع: كتيب مجاني", bundle:"الموقع: حزمة الكتيبات", academy:"الموقع: الأكاديمي", consult:"الموقع: استشارة مدفوعة (BDB)", partner:"الموقع: شريك نمو شهري (CGB)", system:"الموقع: نظام النمو للشركات", call:"الموقع: طلب مكالمة/لقاء", tools:"الموقع: أدوات النمو"}, sent={};
     card.querySelectorAll(".dx-opt a").forEach(function(a){a.addEventListener("click",function(){
       var k=a.parentNode.getAttribute("data-k"); if(sent[k]) return; sent[k]=1;
       var body=JSON.stringify({event:"option_click", option:OPT_AR[k]||k, whatsapp:p.whatsapp||"", email:p.email||""});

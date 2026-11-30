@@ -138,7 +138,7 @@
   }
   function submit(){
     setBar(true);
-    var R=T.compute(A), L=lead(R); R.lead=L;
+    var R=T.compute(A), L=lead(R); R.lead=L; T._last=R;
     var test=/[?&]test=1/.test(location.search);
     var SRC=(location.search.match(/[?&]src=([a-z0-9_-]{1,20})/i)||[])[1]||"";SRC={ahmed:"أحمد حسن",fadl:"فضل",ig:"انستقرام",fb:"فيسبوك",wa:"واتساب"}[SRC]||SRC;
     var payload={
@@ -157,16 +157,30 @@
       notes:"أداة «"+T.name+"» · Lead Score "+L.score+"/100 ("+L.tier+") · القيد: "+(R.constraint||"-")+" · الخطوة: "+(NEXT_AR[A.next]||A.next||"-")+(A.pain_text?" · الألم: "+A.pain_text:"")}})}).catch(function(){})}catch(x){}}
     fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)}).then(show,show);
   }
-  function nextStep(L){ // one next step, chosen by what they asked + who they are. No promises, no prices.
-    var M=window.MU, name=A.name, biz=A.business, big=(L.seg==="medium"||L.seg==="classA");
-    var msg, label;
-    if(A.next==="proposal"&&big){label="أطلب عرض مبدئي لشركتكم";msg="السلام عليكم، أنا "+name+" ("+L.role_l+") من "+biz+". عملت أداة «"+T.name+"» وعايزين عرض مبدئي من Mind Up.";}
-    else if(A.next==="session"||big){label="أحجز جلسة 20 دقيقة نراجع النتيجة";msg="السلام عليكم، أنا "+name+" من "+biz+". عملت أداة «"+T.name+"» وعايز جلسة 20 دقيقة نراجع النتيجة.";}
-    else {label="عايز الخطوة الجاية المناسبة لي";msg="السلام عليكم، أنا "+name+" من "+biz+". عملت أداة «"+T.name+"». شنو الخطوة المناسبة لي؟";}
-    var h='<div style="display:flex;flex-direction:column;gap:12px;margin-top:16px">';
-    h+='<a class="cta" href="../../" target="_blank" rel="noopener">أعمل التشخيص المجاني الكامل لبزنسك ←</a>';
-    h+='<div class="wa"><a href="'+M.wa(msg)+'" target="_blank" rel="noopener">'+label+'<span>واتساب ←</span></a></div>';
-    h+='<p class="hint">الأرقام دي محسوبة من إجاباتك إنت. لو الزر ما فتح واتساب، راسلنا على <span class="num">0119744949</span>.</p></div>';
+  function nextStep(L){ // founder 30 Nov: the next step opens the Mind Up website (not WhatsApp). No promises, no prices.
+    var R=T._last||{}, big=(L.seg==="medium"||L.seg==="classA"), cls=L.seg==="classA";
+    var KM={leads:"leads",conv:"conversion",deliv:"delivery",ret:"retention",prof:"profit"};
+    var k=KM[(R.store||{}).constraint]||{"cac":"leads","conversion-rate":"conversion","lead-value":"leads"}[T.id]||"leads";
+    try{localStorage.setItem("mu_dx",JSON.stringify({name:A.name||"",phone:A.whatsapp||"",email:A.email||"",business:A.business||"",seg:L.seg||"",key:k,t:Date.now()}));}catch(e){}
+    var S="../../site/", q="?src=tool-"+T.id+"&dx="+k, opts;
+    if(big){
+      var sec=cls?"#large":(k==="leads"?"#cas":k==="conversion"?"#rcs":"#medium");
+      opts=[
+        {t:cls?"شراكة نمو على مستوى الشركة":(k==="leads"?"Client Acquisition System™":k==="conversion"?"Revenue Conversion System™":"أنظمة النمو للشركات المتوسطة"),d:"النظام البيعالج القيد اللي طلع في الحسبة دي.",cta:"شوف النظام المناسب",href:S+"companies/"+q+sec,rec:A.next==="report"},
+        {t:cls?"لقاء مع أ. محمد مبارك":(A.next==="proposal"?"اطلب عرض مبدئي لشركتكم":"مكالمة 20 دقيقة نراجع النتيجة"),d:"فورم قصير في صفحة الشركات، بياناتكم من الأداة متعبية فيهو.",cta:cls?"اطلب اللقاء":"احجز المكالمة",href:S+"companies/"+q+"&open=call"+sec,rec:A.next!=="report"}
+      ];
+    } else {
+      opts=[
+        {t:"الخيارين البيناسبوا مشروعك",d:"اتجاه وخطة 90 يوم، أو شريك نمو شهري. علّمنا ليك الأنسب.",cta:"شوف الخيارين",href:S+"small/"+q+"#offers",rec:A.next!=="report"},
+        {t:"أتعلّم براي: الأكاديمي والكتيبات",d:"ورش وكورس وكتيبات بالدارجة، والكتيب المجاني كمان.",cta:"شوف الأكاديمي",href:S+"academy/"+q,rec:A.next==="report"}
+      ];
+    }
+    var h='<style>.nx{flex-direction:column;align-items:center;text-align:center;gap:4px;border-radius:18px}.nx small{font-weight:400;opacity:.85;font-size:13.5px}.nx.g{background:transparent;box-shadow:none;border:1.5px solid var(--line,rgba(255,255,255,.2));color:inherit}</style><div style="display:flex;flex-direction:column;gap:12px;margin-top:16px">';
+    opts.sort(function(x,y){return (y.rec?1:0)-(x.rec?1:0);}).forEach(function(o){
+      h+='<a class="cta nx'+(o.rec?'':' g')+'" href="'+o.href+'"><b>'+window.MU.esc(o.cta)+' ←</b><small>'+window.MU.esc(o.t)+': '+window.MU.esc(o.d)+'</small></a>';
+    });
+    if(!big) h+='<a class="cta nx g" href="../../">أعمل التشخيص المجاني الكامل لبزنسك ←</a>';
+    h+='<p class="hint">الأرقام دي محسوبة من إجاباتك إنت.</p></div>';
     return h;
   }
   render();

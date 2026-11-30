@@ -98,7 +98,7 @@
         out.innerHTML='<h3 style="margin:0">تمام، شركتك من الشركات البنشتغل معاها.</h3><p class="muted" style="margin:0">الرسالة جاهزة ببياناتك، اضغط إرسال في الواتساب.</p><a class="btn primary wide pulse" target="_blank" rel="noopener" href="'+wa(t,gSrc+'-'+z.toUpperCase())+'">أرسل لمحمد في الواتساب <span class="ar">←</span></a>'+(gCall?'<a class="btn ghost wide" href="tel:+'+M.whatsapp+'">أو اتصل مباشرة</a>':'')+'<a class="btn ghost wide" href="'+M.constraintUrl+'?src='+encodeURIComponent(gSrc.toLowerCase()+'-gate')+'">قبلها: اكشف قيد النمو في شركتك (5 دقايق)</a>'}
       form.classList.add('hide');out.classList.remove('hide')});
   }
-  function gateOpen(src,call){if(!G)gateBuild();gSrc=src||'S-GATE';gCall=!!call;G.querySelector('form').classList.remove('hide');G.querySelector('.out').classList.add('hide');G.querySelector('.gmsg').innerHTML='';G.classList.add('on');log(gSrc+'-GATE');setTimeout(function(){var i=G.querySelector('#g-n');if(i)i.focus()},300)}
+  function gateOpen(src,call){if(!G)gateBuild();gSrc=src||'S-GATE';gCall=!!call;G.querySelector('form').classList.remove('hide');G.querySelector('.out').classList.add('hide');G.querySelector('.gmsg').innerHTML='';G.classList.add('on');log(gSrc+'-GATE');if(window.MUprefill)MUprefill();setTimeout(function(){var i=G.querySelector('#g-n');if(i)i.focus()},300)}
   window.MUgate=gateOpen;
   d.querySelectorAll('[data-gate]').forEach(function(a){a.href='#';a.removeAttribute('target');a.addEventListener('click',function(e){e.preventDefault();gateOpen(a.getAttribute('data-code'),a.getAttribute('data-gate')=='call')})});
 
@@ -191,4 +191,26 @@
 
   /* Meta Pixel only when the founder sends an ID */
   if(M.metaPixelId){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,d,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init',M.metaPixelId);fbq('track','PageView')}
+
+  /* founder 30 Nov: the diagnosis and the tools send people to the site (not WhatsApp). They land with ?dx=<constraint>:
+     show their result on top, mark the section picked for them, and prefill every form from what they already typed. */
+  (function(){
+    var q=new URLSearchParams(location.search),k=q.get('dx'),L={};
+    try{L=JSON.parse(localStorage.getItem('mu_dx')||'{}')||{}}catch(e){}
+    if(L.t&&Date.now()-L.t>30*864e5)L={};
+    var e=function(t){return String(t||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+    function fill(id,v){var i=d.getElementById(id);if(i&&v&&!i.value)i.value=v}
+    function pre(){fill('name',L.name);fill('phone',L.phone);fill('email',L.email);fill('email2',L.email);fill('fn',L.name);fill('fw',L.phone);fill('fe',L.email);fill('fb',L.business);fill('g-n',L.name);fill('g-c',L.business);fill('g-w',L.phone);var z={medium:'medium',classA:'large'}[L.seg],r=z&&d.querySelector('input[name=g-z][value='+z+']');if(r&&!d.querySelector('input[name=g-z]:checked')){r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}))}}
+    window.MUprefill=pre;pre();
+    var AR={leads:'جلب العملاء',conversion:'تحويل الاستفسارات لمبيعات',offer:'التسعير وقيمة العرض',start:'عرض واضح وإثبات يجيب أول عملاء',delivery:'التشغيل والأنظمة',retention:'رجوع العملاء',profit:'الربحية',data:'البيانات وقياس الأداء',brand:'البراند والثقة'};
+    var SAY={free:'ابدأ بالدليل المجاني ده، وطبّق الجزء الخاص بالمشكلة دي أول.',books:'الحزمة دي فيها الكتيبات البتعالج المشكلة دي خطوة بخطوة، بالترتيب البيناسبك.',academy:'الورش والكورس هنا مبنية على نفس المشكلة دي. ابدأ بالجاية في الجدول.',small:'اخترنا ليك العرض المعلَّم تحت حسب إجاباتك.',companies:'اخترنا لكم القسم المعلَّم تحت حسب إجاباتكم.',pay:'بياناتك من التشخيص اتملت براها. راجعها وكمّل الدفع.'};
+    if(!k||!AR[k])return;
+    var main=d.querySelector('main')||b, bar=d.createElement('section');bar.className='dxbar';bar.style.padding='0';
+    var big=page=='companies';
+    bar.innerHTML='<div class="wrap"><div class="dxbar-in"><span class="tag green">من نتيجة '+(big?'تشخيصكم':'تشخيصك')+'</span><b>'+(L.name?e(L.name)+'، ':'')+(big?'الاختناق عندكم في ':'الاختناق عندك في ')+AR[k]+'.</b><span>'+e(SAY[page]||SAY.small)+'</span></div></div>';
+    var hero=main.querySelector('section');if(hero&&hero.nextSibling)hero.parentNode.insertBefore(bar,hero.nextSibling);else main.insertBefore(bar,main.firstChild);
+    var t=null;try{t=location.hash&&d.querySelector(location.hash)}catch(x){}
+    if(t){t.classList.add('dx-pick');var c=t.querySelector('.top');if(c&&!t.querySelector('.dx-badge')){var s=d.createElement('span');s.className='tag gold dx-badge';s.textContent=big?'المرشّح لكم':'المرشّح ليك';c.appendChild(s)}setTimeout(function(){t.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})},400)}
+    if(q.get('open')=='call')setTimeout(function(){gateOpen('S-DX-'+k.toUpperCase(),false)},700);
+  })();
 })();
