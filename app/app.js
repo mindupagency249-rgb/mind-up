@@ -391,11 +391,20 @@ function pCloser2(m){var since=new Date(Date.now()-60*864e5).toISOString(),since
   var WEB={website:1,workshop:1,diagnosis:1},cut30=new Date(Date.now()-30*864e5).toISOString();
   function fuAuto(){return R.filter(function(x){var c=x.c;return !x.fu&&c.phone&&!x.s.o&&x.s.p<50&&(x.s.p>=25||(WEB[c.source]&&c.created_at>cut30))})}
   var hot=R.filter(F.hot[1]),pipe=R.filter(function(x){return x.s.p>=25}).reduce(function(t,x){return t+x.s.ev},0);
-  m.innerHTML=head('فرص الإغلاق','الأقرب للقفل فوق.')+
-    '<div class="grid g4 sec">'+[[hot.length,'عملاء حارين','احتمال 50% وفوق'],[money(Math.round(pipe)),'قيمة متوقعة','الحارين والدافيين'],[R.filter(F.ord[1]).length,'طلبات ما اكتملت','أسرع فلوس'],[R.filter(F.late[1]).length,'متابعات متأخرة','من الكل']]
-      .map(function(k){return '<div class="card kpi"><span class="l">'+k[1]+'</span><span class="v num">'+k[0]+'</span><span class="s">'+k[2]+'</span></div>'}).join('')+'</div>'+
-    '<div class="ctabs" id="ct"></div><div id="cbulk" style="margin:0 0 10px"></div><div class="card"><div class="list" id="cl"></div></div>'+
+  m.innerHTML=head('فرص الإغلاق','')+
+    '<div class="card sec" id="cfocus" style="padding:20px;text-align:center"></div>'+
+    '<details class="card" id="call" style="padding:12px"><summary class="dim" style="font-size:13px">📋 كل العملاء والقوائم</summary><div style="margin-top:10px"><div class="ctabs" id="ct"></div><div id="cbulk" style="margin:0 0 10px"></div><div class="list" id="cl"></div></div></details>'+
     '<details class="card" style="margin-top:10px;padding:12px"><summary class="dim" style="font-size:13px">ℹ️ الصفحة دي بتشتغل كيف؟</summary><p style="font-size:13px;margin-top:8px;line-height:1.9">النسبة = احتمال إنو العميل يقفل، من مرحلتو وحرارتو وتشخيصو وطلباتو وتواصلو وسلوكو في الموقع. الترتيب بالقيمة المتوقعة. الممنوعين من التواصل ما بيظهروا، والزول الجاهو إيميل آخر 48 ساعة بيتقترح ليهو واتساب. ما في حاجة بتترسل براها.</p><p style="font-size:13px;margin-top:8px;line-height:1.9">بالواتساب من إيثار، وإنت البتضغط Send. كل عميل بياخد رحلة على حسب شريحتو (شركة متوسطة/Class A، بيزنس صغير، فريلانسر) وحالتو وقت ما دخل:<br>🔥 <b>حار</b> (50%+): يوم 0 العرض (جلسة معاك بمواعيدك للشركات والصغير الحار، الجلسة مع أحمد للصغير، الحزمة للفريلانسر) · يوم 1 سؤال قبل القرار · يوم 3 شغلنا وتجارب العملاء · يوم 5 المواعيد تاني · يوم 7 آخر رسالة.<br>🌤 <b>دافي</b> (25–49%): يوم 0 سؤال خفيف عن وضعو (والما عندو تشخيص بياخد رابط التشخيص) · يوم 3 الدليل المجاني لنقطتو (أو أداة لو ما عندو تشخيص) · يوم 7 ورشة الأربعاء · يوم 14 العرض · يوم 30 آخر رسالة.<br>❄️ <b>بارد</b> (أقل من 25%): يوم 0 رابط التشخيص المجاني (والعندو تشخيص بياخد الدليل المجاني لنقطتو) · يوم 4 أداة مجانية (قيد النمو للشركات، CAC للصغير، قيمة العميل للفريلانسر) · يوم 10 الورشة · يوم 20 العرض أو تذكير بالتشخيص · يوم 35 آخر رسالة.<br>الدافيين وأي زول جديد جا من الموقع (آخر 30 يوم) بيدخلوها أوتوماتيك، ما أكتر من 30 في اليوم. الحارين والباقين بزر «+ الرحلة» قصاد كل عميل. أي زول رد بيطلع من الرحلة وبيتابعو زول بنفسو. ناس التشخيص إيميلاتهم ماشة براها، والرحلة دي بتضيف الواتساب.</p></details>';
+  /* today's queue, by priority: unfinished orders, hot, journey touches due, late follow-ups; nobody whose next follow-up is in the future */
+  function TQ(){var o=[],h=[],j=[],l=[];R.forEach(function(x){var c=x.c;if(c.next_follow_up&&c.next_follow_up>today())return;
+      if(x.s.o)o.push(x);else if(x.fu&&x.fu.due)j.push(x);else if(!x.fu&&x.s.p>=50)h.push(x);else if(F.late[1](x))l.push(x)});
+    return {all:o.concat(h,j,l).slice(0,30),o:o.length,h:h.length,j:j.length,l:l.length}}
+  function drawFocus(){var q=TQ(),el=$('#cfocus');if(!el)return;
+    if(!q.all.length){el.innerHTML='<div style="font-size:40px">✅</div><b style="font-size:18px">خلصت شغل النهارده</b>';return}
+    var parts=[[q.o,'طلب ما اكتمل'],[q.h,'حار'],[q.j,'لمسة رحلة'],[q.l,'متأخر']].filter(function(z){return z[0]}).map(function(z){return z[0]+' '+z[1]}).join(' · ');
+    el.innerHTML='<div class="dim" style="font-size:13px">شغل النهارده</div><div class="num" style="font-size:44px;font-weight:800;line-height:1.2">'+q.all.length+'</div><div class="dim" style="font-size:13px;margin-bottom:14px">'+parts+'</div><button class="btn pri" id="cgo" style="font-size:17px;padding:12px 28px">ابدأ ▶</button><div class="dim" style="font-size:12px;margin-top:8px">عميل واحد كل مرة، والرسالة جاهزة. إنت بس بتضغط واتساب.</div>';
+    $('#cgo').onclick=function(){var Q=q.all.slice(),go=function(){var x=Q.shift();if(x)cOpen(x,redrawAll,go);else{toast('خلصت ✓');redrawAll()}};go()}}
+  function redrawAll(){draw();drawFocus()}
   function draw(){$('#ct').innerHTML=Object.keys(F).map(function(k){return '<button class="ctab'+(k==tab?' on':'')+'" data-k="'+k+'">'+F[k][0]+' <b>'+R.filter(F[k][1]).length+'</b></button>'}).join('');
     $$('#ct .ctab').forEach(function(b){b.onclick=function(){tab=b.dataset.k;draw()}});
     var LST=R.filter(F[tab][1]);
@@ -405,7 +414,7 @@ function pCloser2(m){var since=new Date(Date.now()-60*864e5).toISOString(),since
     $('#cl').innerHTML=LST.slice(0,100).map(function(x,i){var c=x.c,s=x.s;return '<div class="row click" data-i="'+R.indexOf(x)+'"><span class="chip '+(s.p>=50?'g':s.p>=25?'a':'')+' num">'+s.p+'%</span><div class="grow"><div class="t">'+esc(c.name)+' <span class="dim" style="font-size:12px">· '+esc(L.seg[c.segment]||'')+'</span></div><div class="sub">'+esc(x.of.t)+'</div></div>'+(x.fu?'<span class="chip b">'+FUTN[x.fu.tr||'warm']+' · '+(x.fu.next>5?'خلصت':'لمسة '+x.fu.next)+'</span>':!s.o?'<button class="btn sm" data-add="'+R.indexOf(x)+'" title="مسار '+FUTN[fuTrack(c,s)]+'">+ الرحلة</button>':'')+'<button class="btn sm pri">'+(x.fu&&x.fu.due?'لمسة '+x.fu.next:'تواصل')+'</button></div>'}).join('')||'<div class="empty">ما في عملاء هنا</div>';
     $$('#cl [data-add]').forEach(function(b){b.onclick=function(e){e.stopPropagation();fuEnroll([R[+b.dataset.add]],b,draw,fuLoad())}});
     $$('#cl .row').forEach(function(rw){rw.onclick=function(){cOpen(R[+rw.dataset.i],draw)}})}
-  draw();var AU=fuAuto();if(AU.length)fuEnroll(AU,null,draw,fuLoad(),true)})}
+  redrawAll();var AU=fuAuto();if(AU.length)fuEnroll(AU,null,redrawAll,fuLoad(),true)})}
 function fuEnroll(list,btn,redraw,load,quiet){if(!list.length){if(!quiet)toast('ما في زول جديد يدخل');return Promise.resolve()}if(btn)btn.disabled=true;var i=0,PER=30;load=load||{};
   function slot(){for(var d=0;d<60;d++){var k=addDays(today(),d);if((load[k]||0)<PER){load[k]=(load[k]||0)+1;return d}}return 60}
   function one(){if(i>=list.length){toast((quiet?'دخلوا الرحلة أوتوماتيك ✓ ':'دخلوا الرحلة ✓ ')+list.length+' (ما أكتر من '+PER+' في اليوم)');redraw();return Promise.resolve()}var x=list[i],c=x.c,day=slot(),tr=fuTrack(c,x.s);i++;
