@@ -268,8 +268,8 @@ begin
     from (select e from jsonb_array_elements(p->'e') e limit 30) x
    where e->>'type' in ('view','click','leave','hb','lead');
   get diagnostics n = row_count;
-  -- keep the table small on the free plan: events older than 120 days go
-  if random() < 0.002 then delete from site_events where ts < now() - interval '120 days'; end if;
+  -- keep the table small on the free plan: events older than 400 days go (a year of history stays)
+  if random() < 0.002 then delete from site_events where ts < now() - interval '400 days'; end if;
   return jsonb_build_object('ok', true, 'n', n);
 end $$;
 revoke execute on function public.track(jsonb) from public;
