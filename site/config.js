@@ -55,6 +55,7 @@ window.MU = {
     "course":        { name: "كورس ماكينة جذب العملاء", price: 27, early: 12, earlyUntil: "2026-12-03T23:59:00+02:00", kind: "كورس" }
   },
 
+  /* Automatic offers (first-purchase 30% for 48h, Thursday KHAMIS, Friday JUMAA, 7-day upgrade UP30) live in assets/promo.js. */
   /* Coupons (?coupon=CODE on pay/). Founder 30 Nov: workshop attendees get 50% off booklets/bundles, for 48h after the workshop. */
   coupons: {
     "WS0212": { pct: 50, items: ["bundle-start", "bundle-growth"], until: "2026-12-04T23:59:00+02:00", label: "خصم حضور الورشة" }

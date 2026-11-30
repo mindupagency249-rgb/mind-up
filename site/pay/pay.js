@@ -7,16 +7,20 @@
   var region='sudan', method=null, file=null;
 
   /* product */
-  var CP=(function(){var c=(q.get('coupon')||'').toUpperCase().replace(/[^A-Z0-9]/g,''),o=(M.coupons||{})[c];return o&&new Date()<new Date(o.until)?{code:c,pct:o.pct,items:o.items,label:o.label}:null})();
+  /* discounts: ?coupon= (config.js coupons or MUPromo offers), else the best live automatic offer (MUPromo: Thursday, Friday, first purchase, upgrade) */
+  var CQ=(q.get('coupon')||'').toUpperCase().replace(/[^A-Z0-9]/g,''),P=window.MUPromo;
+  function cpFor(k){var o=(M.coupons||{})[CQ];if(o&&new Date()<new Date(o.until)&&o.items.indexOf(k)>-1)return {code:CQ,pct:o.pct,label:o.label};
+    var c=P&&CQ?P.coupon(CQ,k):null,b=P?P.best(k):null;if(c&&(!b||c.pct>=b.pct))return c;return b}
   function base(p){if(p.early&&new Date()<new Date(p.earlyUntil))return p.early;return p.price}
-  function cpOn(k){return CP&&CP.items.indexOf(k)>-1}
-  function price(p,k){var b=base(p);k=k||Object.keys(items).filter(function(x){return items[x]===p})[0];return cpOn(k)?Math.round(b*(100-CP.pct))/100:b}
+  function cpOn(k){return !!cpFor(k)}
+  function price(p,k){var b=base(p);k=k||Object.keys(items).filter(function(x){return items[x]===p})[0];var c=cpFor(k);return c?Math.round(b*(100-c.pct))/100:b}
+  var CP=null;
   var pick=$('pick');
   Object.keys(items).forEach(function(k){var o=d.createElement('option');o.value=k;o.textContent=items[k].name+' · $'+price(items[k]);if(k==id)o.selected=true;pick.appendChild(o)});
-  pick.addEventListener('change',function(){id=pick.value;history.replaceState(null,'','?item='+id+(CP?'&coupon='+CP.code:''));show()});
-  function show(){var p=items[id],usd=price(p);
+  pick.addEventListener('change',function(){id=pick.value;history.replaceState(null,'','?item='+id+(CQ?'&coupon='+CQ:''));show()});
+  function show(){var p=items[id],usd=price(p);CP=cpFor(id);
     $('pname').textContent=p.name;$('pkind').textContent=p.kind;$('pusd').textContent='$'+usd;
-    $('pval').textContent=cpOn(id)?'$'+base(p):(p.value?'$'+p.value:(p.early&&usd<p.price?'$'+p.price:''));var cn=$('cpnote');if(!cn){cn=d.createElement('p');cn.id='cpnote';cn.className='muted';cn.style.margin='6px 0 0';$('psdg').parentNode.insertBefore(cn,$('psdg').nextSibling)}cn.textContent=cpOn(id)?'✓ '+CP.label+' ('+CP.code+'): −'+CP.pct+'%':'';
+    $('pval').textContent=cpOn(id)?'$'+base(p):(p.value?'$'+p.value:(p.early&&usd<p.price?'$'+p.price:''));var cn=$('cpnote');if(!cn){cn=d.createElement('p');cn.id='cpnote';cn.className='muted';cn.style.margin='6px 0 0';$('psdg').parentNode.insertBefore(cn,$('psdg').nextSibling)}cn.textContent=CP?'✓ '+CP.label+' ('+CP.code+'): −'+CP.pct+'%'+(CP.end?' · بينتهي بعد ':''):'';if(CP&&CP.end&&P){var sp=d.createElement('b');sp.style.direction='ltr';sp.style.display='inline-block';cn.appendChild(sp);P.tick(sp,CP.end)}
     $('psdg').textContent='بالجنيه السوداني: '+fmt(usd*M.sdgPerUsd)+' جنيه';renderHow()}
 
   /* methods */
@@ -75,8 +79,9 @@
       $('keepIt').onclick=function(e){e.preventDefault();$('email').setAttribute('data-ok','1');note('','')};return}
     if(email!==email2){note('err','الإيميلين ما زي بعض. اكتب نفس الإيميل في «أكّد الإيميل».');$('email2').focus();return}
     if(needReceipt&&!file){note('err','ارفع صورة الإيصال أول.');return}
-    var p=items[id],usd=price(p),pn=p.name+(cpOn(id)?' (كوبون '+CP.code+' −'+CP.pct+'%)':''),order={request_id:rid(),item:id,product:pn,coupon:cpOn(id)?CP.code:'',usd:usd,sdg:usd*M.sdgPerUsd,region:region,method:method?method.name:'',name:name,phone:phone,email:email,page:location.href,
+    var p=items[id],usd=price(p),cpx=cpFor(id),pn=p.name+(cpx?' (كوبون '+cpx.code+' −'+cpx.pct+'%)':''),order={request_id:rid(),item:id,product:pn,coupon:cpx?cpx.code:'',usd:usd,sdg:usd*M.sdgPerUsd,region:region,method:method?method.name:'',name:name,phone:phone,email:email,page:location.href,
       file:file?file.data.split(',')[1]:'',fileName:file?file.name:'',mime:file?file.type:'',ts:new Date().toISOString()};
+    if(P)P.markBought(id);
     try{localStorage.setItem('mu_last_order',JSON.stringify({id:order.request_id,item:id,email:email}))}catch(e){}
     var waText='سلام، طلب '+pn+' ($'+usd+')\nالاسم: '+name+'\nالإيميل: '+email+'\nطريقة الدفع: '+order.method+'\nرقم الطلب: '+order.request_id+(needReceipt?'\nدي صورة الإيصال':'');
     var dash=MUdash('intake_order',{request_id:order.request_id,item:id,product:pn,usd:usd,sdg:order.sdg,region:region,method:order.method,name:name,phone:phone,email:email,page:location.href,fileName:order.fileName});

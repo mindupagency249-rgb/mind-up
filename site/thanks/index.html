@@ -31,6 +31,17 @@
   </div>
 </section>
 
+<section style="padding-top:0" id="upg" hidden>
+  <div class="wrap">
+    <div class="band rv" style="border:1.5px solid #23B774">
+      <span class="label">خطوتك الجاية · خصم 30% لمدة 7 أيام</span>
+      <h2 style="margin:6px 0" id="upgT"></h2>
+      <p class="muted" id="upgD"></p>
+      <p class="muted">العرض بينتهي بعد <b id="upgCd" style="direction:ltr;display:inline-block">--:--:--</b></p>
+      <a class="btn primary" id="upgA" href="#">خد الخطوة الجاية بخصم 30% <span class="ar">←</span></a>
+    </div>
+  </div>
+</section>
 <section style="padding-top:0">
   <div class="wrap">
     <div class="band rv">
@@ -51,6 +62,13 @@
     var a=document.createElement('a');a.className='btn primary pulse';a.href=wa;a.target='_blank';a.rel='noopener';a.innerHTML='أرسل الإيصال في الواتساب <span class="ar">←</span>';
     document.getElementById('act').prepend(a)}
 })();
+</script>
+<script src="../assets/promo.js"></script>
+<script>
+(function(){var P=window.MUPromo,b=P&&P.bought();if(!b)return;var n=P.nextRung(b.item),u=document.getElementById('upg');
+  document.getElementById('upgT').textContent=n.t;document.getElementById('upgD').textContent=n.d;
+  var a=document.getElementById('upgA');if(n.wa){a.href=MUwa('سلام، اشتريت من Mind Up وعايز الخطوة الجاية: جلسة '+n.wa+' بخصم 30% (كود UP30)، وتمن مشترياتي يتخصم منها','S-UPG-'+n.wa);a.target='_blank';a.rel='noopener'}else a.href='../'+n.href;
+  P.tick(document.getElementById('upgCd'),b.t+7*864e5);u.hidden=false})();
 </script>
 <script src="../../t.js" defer></script><!-- mind-up analytics -->
 </body>
