@@ -231,6 +231,11 @@ function pCapture(m){m.innerHTML=head('إدخال سريع','اكتب أي اس�
 
 /* ───────── free workshop sign-ups from the site (event_registrations; before its SQL is run: contacts with source ws-…) */
 var EVN={'ws-2026-12-02':'نظام جلب العملاء · الأربعاء 2 ديسمبر','ws-2026-12-09':'المبيعات والإغلاق · 9 ديسمبر','ws-2026-12-16':'التسويق بالذكاء الاصطناعي · 16 ديسمبر','ws-2026-12-23':'Business Growth Blueprint · 23 ديسمبر'};
+var WSURL='https://mindupagency249-rgb.github.io/mind-up/ws/';
+function siteFree(){var W=((window.MU||{}).academy||{}).workshops||[],o={},cut=Date.now()-3*864e5;
+  W.forEach(function(w){if(+w.price||!w.date||new Date(w.date).getTime()<cut)return;var id='ws-'+w.date.slice(0,10);o[id]={name:w.name,date:w.date}});return o}
+function evName(id,a){var s=siteFree()[id];return (a&&a[0]&&a[0].event_name)||(s?s.name+' · '+fdate(s.date):'')||EVN[id]||id}
+function evLinks(){return '<span class="dim" style="font-size:12px">رابط التسجيل: <a href="'+WSURL+'" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="num" dir="ltr" style="unicode-bidi:isolate">/mind-up/ws/</a> · رابط الحضور أثناء الورشة: <a href="'+WSURL+'?here=1" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="num" dir="ltr" style="unicode-bidi:isolate">/ws/?here=1</a></span>'}
 function evRegs(){return Promise.all([DB.list('event_registrations',{order:['registered_at',false],limit:5000}).catch(function(){return null}),DB.list('contacts',{select:'id,name,phone,email,segment,source,created_at,notes',limit:10000})]).then(function(r){
   var R=r[0]||[],seen={};R.forEach(function(x){seen[x.event_id+'|'+x.contact_id]=1});
   r[1].forEach(function(c){var m=/^(ws-[0-9-]+)(:attended)?$/.exec(c.source||'');if(!m||seen[m[1]+'|'+c.id])return;
@@ -238,8 +243,8 @@ function evRegs(){return Promise.all([DB.list('event_registrations',{order:['reg
   var cn={};r[1].forEach(function(c){cn[c.id]=c});R.forEach(function(x){var c=cn[x.contact_id];if(c){x.name=x.name||c.name;x.phone=x.phone||c.phone}});
   return {R:R,installed:!!r[0]}})}
 function pEvent(m,id){return evRegs().then(function(E){var R=E.R.filter(function(x){return x.event_id==id}),f='all';
-  var nm=(R[0]&&R[0].event_name)||EVN[id]||id,att=R.filter(function(x){return x.status=='attended'}).length;
-  m.innerHTML=head(esc(nm),'التسجيل المجاني من الموقع · رابط الحضور أثناء الورشة: <span class="num">/ws/?here=1</span>')+
+  var nm=evName(id,R),att=R.filter(function(x){return x.status=='attended'}).length;
+  m.innerHTML=head(esc(nm),'التسجيل المجاني من الموقع')+'<div style="margin:-6px 0 12px">'+evLinks()+'</div>'+
     '<div class="grid g3"><div class="card kpi"><span class="l">سجّلوا</span><b class="num">'+R.length+'</b></div><div class="card kpi"><span class="l">حضروا</span><b class="num">'+att+'</b></div><div class="card kpi"><span class="l">نسبة الحضور</span><b class="num">'+(R.length?Math.round(att*100/R.length):0)+'%</b></div></div>'+
     (E.installed?'':'<div class="demo" style="margin:12px 0">جدول الورش لسه ما اتركب، فالقائمة دي من العملاء اللي جوا من صفحة الورشة. بيتصلح براهو بعد كود الإعداد في الإعدادات.</div>')+
     '<div class="ctabs" id="ef" style="margin-top:12px"></div><div class="card scroll"><table class="tbl"><thead><tr><th>الاسم</th><th class="hide-m">عايز يتعلم</th><th>الحالة</th><th class="hide-m">سجّل</th><th></th></tr></thead><tbody id="etb"></tbody></table></div>';
@@ -422,10 +427,10 @@ function pPayments(m){var qs=new URLSearchParams(location.hash.split('?')[1]||''
   $('#np').onclick=function(){openPayment({},route)};if(qs.get('new'))$('#np').click()})}
 
 function pWorkshops(m){return Promise.all([DB.list('workshops',{order:['starts_at',true]}),DB.list('registrations',{select:'id,workshop_id,paid,attended'}),evRegs()]).then(function(r){
-  var EV={};r[2].R.forEach(function(x){(EV[x.event_id]=EV[x.event_id]||[]).push(x)});
+  var EV={};Object.keys(siteFree()).forEach(function(k){EV[k]=[]});r[2].R.forEach(function(x){(EV[x.event_id]=EV[x.event_id]||[]).push(x)});
   m.innerHTML=head('الورش والكورسات','المسجلين، الدفع، والحضور لكل ورشة.','<button class="btn pri" id="nw">+ ورشة</button>')+
-    (Object.keys(EV).length?'<h2 style="margin:4px 0 10px">التسجيل المجاني من الموقع</h2><div class="grid g3" style="margin-bottom:18px">'+Object.keys(EV).sort().map(function(k){var a=EV[k],at=a.filter(function(x){return x.status=='attended'}).length;
-      return '<a class="card kpi" style="color:inherit" href="#/event/'+k+'"><span class="l">'+esc(k)+'</span><h2>'+esc((a[0].event_name)||EVN[k]||k)+'</h2><span class="s"><span class="chip">'+a.length+' سجّل</span> <span class="chip g">'+at+' حضر</span> <span class="chip a">'+(a.length-at)+' ما حضر</span></span></a>'}).join('')+'</div>':'')+
+    (Object.keys(EV).length?'<h2 style="margin:4px 0 6px">التسجيل المجاني من الموقع</h2><div style="margin-bottom:10px">'+evLinks()+'</div>'+(r[2].installed?'':'<div class="demo" style="margin:0 0 10px">جدول تسجيل الورش لسه ما اتركب، فالأرقام هنا من العملاء اللي جوا من صفحة الورشة بس. افتح الإعدادات ← «نسخ كود الإعداد» ← الصقه في Supabase واضغط Run (قبل الثلاثاء 1 ديسمبر).</div>')+'<div class="grid g3" style="margin-bottom:18px">'+Object.keys(EV).sort().map(function(k){var a=EV[k],at=a.filter(function(x){return x.status=='attended'}).length;
+      return '<a class="card kpi" style="color:inherit" href="#/event/'+k+'"><span class="l">'+esc(k)+'</span><h2>'+esc(evName(k,a))+'</h2><span class="s"><span class="chip">'+a.length+' سجّل</span> <span class="chip g">'+at+' حضر</span> <span class="chip a">'+(a.length-at)+' ما حضر</span></span></a>'}).join('')+'</div>':'')+
     '<div class="grid g3">'+r[0].map(function(w,i){var g=r[1].filter(function(x){return x.workshop_id==w.id});
     return '<a class="card kpi reveal" style="color:inherit;animation-delay:'+i*50+'ms" href="#/workshop/'+w.id+'"><span class="l">'+ftime(w.starts_at)+'</span><h2>'+esc(w.name)+'</h2><span class="s"><span class="chip '+(+w.price_usd?'b':'g')+'">'+(+w.price_usd?money(w.price_usd):'مجانية')+'</span> <span class="chip">'+g.length+' مسجل</span> <span class="chip g">'+g.filter(function(x){return x.paid}).length+' دفع</span>'+(w.status!='scheduled'?' <span class="chip">'+(w.status=='done'?'خلصت':'اتلغت')+'</span>':'')+'</span></a>'}).join('')+'</div>';
   $('#nw').onclick=function(){modal('ورشة جديدة','<form class="form" id="wf"><label class="fld full">الاسم<input class="in" name="name" required></label><label class="fld">الموعد (توقيت الخرطوم)<input class="in" name="at" type="datetime-local" required></label><label class="fld">السعر ($)<input class="in num" name="price_usd" type="number" step="any" value="0"></label><label class="fld">المقاعد<input class="in num" name="seats" type="number"></label><label class="fld">رابط Meet/Zoom<input class="in" name="link"></label><div class="full"><button class="btn pri">حفظ</button></div></form>',function(mm,close){
