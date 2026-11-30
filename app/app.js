@@ -714,20 +714,79 @@ function evRegs(){return Promise.all([DB.list('event_registrations',{order:['reg
     R.push({event_id:m[1],contact_id:c.id,name:c.name,phone:c.phone,email:c.email,segment:c.segment,status:m[2]?'attended':'registered',registered_at:c.created_at,goal:'',fallback:true})});
   var cn={};r[1].forEach(function(c){cn[c.id]=c});R.forEach(function(x){var c=cn[x.contact_id];if(c){x.name=x.name||c.name;x.phone=x.phone||c.phone}});
   return {R:R,installed:!!r[0]}})}
-function pEvent(m,id){return evRegs().then(function(E){var R=E.R.filter(function(x){return x.event_id==id}),f='all';
+/* founder 30 Nov 19:45Z: for people who ATTENDED a workshop, one click = a thank-you from Ethar by WhatsApp + email, built from how they behaved in the live room
+   (minutes, left early, comments, questions, hands, polls, offer clicks; data from site/workshop/live -> ws_sessions/ws_events), with the life we give them,
+   their real attendee bonus (site config workshopOffers) and ONE link that fits their type and score. Logged as [J:attend:d0] so the journey page won't repeat it. */
+var WSQ=/[؟?]|^(كيف|شنو|ليه|متين|كم|هل|وين|منو|ياتو)\b/,WSB=/سعر|بكم|كم السعر|اشترك|أشترك|عايز|داير|ابدأ|أبدأ|الحزمة|الكورس|استشارة|جلسة|باقة|التسجيل|احجز|أحجز|الدفع/;
+function wsAnalyze(r,ss,ev,c){var A={min:0,left:null,com:[],q:[],hand:0,poll:0,click:0,buy:0,score:0,why:[]};
+  if(ss){A.min=Math.max(1,Math.round((new Date(ss.last_seen)-new Date(ss.joined_at))/6e4));if(ss.left_at)A.left=A.min}
+  (ev||[]).forEach(function(e){var b=String(e.body||'');if(e.kind=='comment'){A.com.push(b);if(WSQ.test(b.trim()))A.q.push(b);if(WSB.test(b))A.buy++}else if(e.kind=='hand')A.hand++;else if(e.kind=='poll')A.poll++;else if(e.kind=='offer_click')A.click++;else if(e.kind=='leave'&&e.minute)A.left=e.minute});
+  var sc=Math.min(45,Math.round(A.min*0.5));A.why.push('قعد '+A.min+' دقيقة'+(A.left&&A.min<60?' وطلع بدري (الدقيقة '+A.left+')':''));
+  if(A.com.length){sc+=Math.min(20,A.com.length*6);A.why.push(A.com.length+' تعليق')}
+  if(A.q.length){sc+=Math.min(12,A.q.length*6);A.why.push(A.q.length+' سؤال')}
+  if(A.hand){sc+=8;A.why.push('رفع إيدو '+A.hand+' مرة')}
+  if(A.poll){sc+=4;A.why.push('صوّت')}
+  if(A.click){sc+=20;A.why.push('ضغط على العروض '+A.click+' مرة')}
+  if(A.buy){sc+=15;A.why.push('كلامو فيهو نية شراء')}
+  var d=c?parseInt(dg(c,'Score'),10):NaN;if(!isNaN(d)&&d>=45){sc+=5;A.why.push('Score التشخيص '+d)}
+  A.score=Math.min(100,sc);A.temp=A.score>=60?'hot':A.score>=35?'warm':'cold';
+  A.key=cKey(A.com.join(' ')+' '+(r.goal||'')+' '+(c?dg(c,'الاختناق (Constraint)'):''));return A}
+function wsOffer(seg,A){var M=window.MU||{},O=M.workshopOffers||null,live=O&&new Date(O.until)>new Date(),S=cSite(),C=O&&O.code,
+  until=live?new Date(O.until).toLocaleDateString('ar-EG-u-nu-latn',{timeZone:TZ,weekday:'long',day:'numeric',month:'long'})+' الساعة 11:59 بالليل':'';
+  if(seg=='medium'||seg=='classA')return{k:'co',t:'جلسة 15 دقيقة مع أستاذ محمد'+(live?' + خصم '+O.packages+'% على الأنظمة':''),pct:live?O.packages:0,until:until,link:S+'companies/?src=ws-ty'+(A.key?'&dx='+A.key+'&open=call':'')+(seg=='classA'?'#large':'#medium')};
+  if(seg=='small'){var pk=A.temp=='hot'||A.click||A.buy;return{k:pk?'cgb':'bdb',t:pk?'Client Growth Blueprint (شريك نمو شهري)':'Business Direction Blueprint (اتجاه وخطة 90 يوم)',pct:live?(pk?O.packages:O.consulting):0,until:until,link:live?S+'workshop/offer/?src=ws-ty':S+'small/?src=ws-ty'+(pk?'#cgb':'#bdb')}}
+  var g=/leads|conversion|retention|profit|data/.test(A.key||'')&&seg!='starter';
+  return{k:g?'growth':'start',t:g?'حزمة جذب العملاء وزيادة المبيعات':'حزمة البداية (15 كتيب وورشتين مسجّلتين)',pct:live?O.bundles:0,until:until,link:S+'pay/?item=bundle-'+(g?'growth':'start')+(live?'&coupon='+C:'')+'&src=ws-ty'}}
+function wsMsg(r,c,A,of,evn){var seg=(c&&c.segment)||r.segment||'',co=seg=='medium'||seg=='classA',nm=co?((c&&(c.name||c.company))||r.name||''):String((c&&c.name)||r.name||'').split(' ')[0],
+  wn=String(evn||'').split(' · ')[0],q=A.q[0]||A.com[0]||'',why=A.key?CWHY[A.key][co?1:0]:'';
+  var t='السلام عليكم ورحمة الله وبركاته، أستاذ/ة '+nm+' 🌷\nمعاك إيثار من فريق خدمة العملاء في Mind Up.\n\n'+
+    (co?'شكراً إنكم كنتوا معانا في ورشة «'+wn+'»':'شكراً إنك كنت معانا في ورشة «'+wn+'»')+(A.min>=20?(co?' وقعدتوا معانا '+A.min+' دقيقة 🙏':' وقعدت معانا '+A.min+' دقيقة 🙏'):' 🙏')+'\n'+
+    (q?(co?(A.q[0]?'وسؤالكم «':'وكلامكم «')+q.slice(0,90)+'» كان في محلّو تماماً':(A.q[0]?'وسؤالك «':'وكلامك «')+q.slice(0,90)+'» كان في محلّو تماماً')+(why?'، '+why.replace(/^يعني /,'لأنو بيوضح إنو '):'.')+'\n':r.goal?(co?'وقلتوا لينا إنكم عايزين تتعلموا «'+String(r.goal).slice(0,80)+'»، وده بالظبط الشغلنا عليهو.\n':'وقلت لينا إنك عايز تتعلم «'+String(r.goal).slice(0,80)+'»، وده بالظبط الشغلنا عليهو.\n'):'')+
+    (A.left&&A.min<60?(co?'وعارفين إنكم اضطريتوا تطلعوا بدري، فالتسجيل والخطوات الفاتتكم بنرسلها ليكم لو حبيتوا.\n':'وعارفة إنك اضطريت تطلع بدري، فلو حابب الجزء الفاتك رد بكلمة «التسجيل».\n'):'')+'\n'+
+    (co?'تخيّلوا فريق المبيعات عندكم بعد 90 يوم: مسار واضح من أول سؤال لحدي الدفع، وأرقام كل أسبوع بتوريكم المشكلة قبل ما تكبر، وعملاء بيجوكم من قناة ثابتة.':seg=='small'?'تخيّل مشروعك بعد 90 يوم: عملاء بيجوك كل أسبوع من مصدر ثابت، ومتابعة ما بتضيّع ولا زبون، وإنت عارف أرقامك وعارف تكبر من وين.':'تخيّل نفسك بعد 90 يوم: عملاء بيجوك من غير ما تجري وراهم، وعرض واضح بتقفل بيهو بثقة، ودخل بيزيد كل شهر.')+'\n\n'+
+    (co?'وعشان نوصّلكم ليها، حابين نعمل معاكم '+of.t.replace(/ \+.*/,'')+'، بدون أي التزام.\n'+cSlotsText(c||{segment:seg},{p:60,con:''})+(of.pct?'\nولأنكم حضرتوا الورشة، عندكم خصم '+of.pct+'% على أنظمة جذب العملاء لحدي '+of.until+'.\n':'')+'\nالتفاصيل من هنا:\n'+of.link:
+      (of.pct?'وعشان حضرت، عندك هدية حضور: خصم '+of.pct+'% على '+of.t+'، لحدي '+of.until+'.\nعشان تاخد الخصم ده اضغط هنا:\n':'والخطوة الجاية المناسبة ليك: '+of.t+'.\nالتفاصيل من هنا:\n')+of.link)+
+    (co?'\n\nربنا يبارك فيكم 🌷':'\n\nلو عندك أي سؤال أنا معاك هنا. ربنا يوفقك ❤️');
+  return{su:(co?'شكراً على حضوركم ورشة «':'شكراً إنك حضرت ورشة «')+wn+'» 🌷',body:t.replace(/\n{3,}/g,'\n\n')}}
+function wsOpen(x,id,nm,after){var r=x.r,c=x.c,A=x.A,of=x.of,ms=wsMsg(r,c,A,of,nm),email=(c&&c.email)||r.email,phone=(c&&c.phone)||r.phone,co=of.k=='co',noMail=!email||x.e48||x.cap<=0;
+  modal(esc(r.name||'—')+' · <span class="num">'+A.score+'</span> '+{hot:'🔥 حار',warm:'🌤 دافي',cold:'❄️ بارد'}[A.temp],
+    '<div class="card" style="padding:10px 12px;font-size:13px"><b>سلوكو في الورشة</b><ul style="margin:4px 18px 6px 0;padding:0">'+A.why.map(function(w){return '<li>'+esc(w)+'</li>'}).join('')+'</ul>'+
+    (A.com.length?'<b>كتب شنو</b><ul style="margin:4px 18px 6px 0;padding:0">'+A.com.slice(0,6).map(function(w){return '<li>«'+esc(w.slice(0,140))+'»</li>'}).join('')+'</ul>':'')+
+    '<b>العرض المختار:</b> '+esc(of.t)+(of.pct?' · خصم '+of.pct+'%':'')+' <span class="dim">('+esc(L.seg[(c&&c.segment)||r.segment]||'بدون شريحة')+(A.key?'، نقطتو: '+esc(A.key):'')+')</span></div>'+
+    (co?'<p class="chip a" style="margin:8px 0">شركة: راجعها قبل ما ترسل</p>':'')+
+    '<label class="fld" style="margin-top:8px">العنوان (للإيميل)<input class="in" id="ws_su" value="'+esc(ms.su)+'"></label><label class="fld">الرسالة (عدّلها لو حابب)<textarea class="in" id="ws_b" rows="12">'+esc(ms.body)+'</textarea></label>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+(phone?'<a class="btn pri wa" id="ws_go" target="_blank" rel="noopener" href="#">'+(noMail?'ابعت واتساب':'ابعت للاتنين (واتساب، بعدو الإيميل)')+'</a>':'')+
+    (!phone&&!noMail?'<a class="btn pri" id="ws_em" target="_blank" rel="noopener" href="#">ابعت الإيميل ✉️</a>':'')+(c?'<a class="btn" href="#/contact/'+c.id+'">ملف العميل</a>':'')+'</div>'+
+    (noMail&&email?'<p class="dim" style="font-size:12px;margin-top:6px">الإيميل مقفول: '+(x.e48?'اتبعت ليهو إيميل آخر 48 ساعة.':'حد إيميلات النهارده من التطبيق كمل.')+'</p>':''),function(mm,close){
+    var sent=false;function log(kind){if(!c)return;DB.insert('activities',{contact_id:c.id,entity:'contact',entity_id:c.id,action:kind,summary:(kind=='email'?'✉️ ':'💬 ')+'شكر الورشة '+id+' (سكور '+A.score+'): '+$('#ws_su',mm).value+' [J:attend:d0]',actor:USER&&USER.email||'demo'}).catch(function(){})}
+    function mail(a){var y={to:email,su:$('#ws_su',mm).value,body:$('#ws_b',mm).value};a.href=MOB?mailtoUrl(y):jGmail(y);if(MOB)a.removeAttribute('target');log('email');toast('اتسجّل ✓');setTimeout(function(){close();after(true)},300)}
+    var g=$('#ws_go',mm);if(g)g.onclick=function(e){if(!sent){sent=true;g.href=wa(phone,$('#ws_b',mm).value);log('whatsapp');
+        if(noMail){toast('اتسجّل ✓');setTimeout(function(){close();after(false)},300);return}
+        setTimeout(function(){g.textContent='✉️ كمّل: ابعت الإيميل';g.classList.remove('wa');g.removeAttribute('href')},50);return}
+      mail(g)};
+    var em=$('#ws_em',mm);if(em)em.onclick=function(){mail(em)}})}
+function pEvent(m,id){return Promise.all([evRegs(),DB.list('ws_sessions',{eq:[['event_id',id]],limit:5000}).catch(function(){return []}),DB.list('ws_events',{eq:[['event_id',id]],limit:20000}).catch(function(){return []}),DB.list('contacts',{limit:10000}).catch(function(){return []}),DB.list('activities',{select:'contact_id,action,created_at,summary',gte:['created_at',new Date(Date.now()-48*36e5).toISOString()],limit:5000}).catch(function(){return []})]).then(function(Z){var E=Z[0],R=E.R.filter(function(x){return x.event_id==id}),f='all';
+  var SS={},EV={},CC={},E48={},TY={},em=0,t0=new Date(today()+'T00:00:00+02:00');Z[1].forEach(function(x){SS[x.contact_id]=x});var bySid={};Z[1].forEach(function(x){bySid[x.id]=x.contact_id});Z[2].forEach(function(e){var k=bySid[e.session_id];if(k)(EV[k]=EV[k]||[]).push(e)});Z[3].forEach(function(c){CC[c.id]=c});
+  Z[4].forEach(function(a){if(a.action=='email'){E48[a.contact_id]=1;if(new Date(a.created_at)>=t0)em++}if(/\[J:attend:d0\]/.test(a.summary||''))TY[a.contact_id]=1});
+  var seen={};R.forEach(function(x){seen[x.contact_id]=1});Z[1].forEach(function(x){if(!seen[x.contact_id]){var c=CC[x.contact_id]||{};R.push({event_id:id,contact_id:x.contact_id,name:x.name||c.name,phone:x.phone||c.phone,email:x.email||c.email,segment:c.segment,status:'attended',registered_at:x.joined_at,goal:''})}});
+  R.forEach(function(x){if(SS[x.contact_id])x.status='attended';if(x.status=='attended'){var c=CC[x.contact_id]||null;x.A=wsAnalyze(x,SS[x.contact_id],EV[x.contact_id],c);x.of=wsOffer((c&&c.segment)||x.segment,x.A);x.c=c;x.ty=TY[x.contact_id]}});
+  var cap=Math.max(0,JCAP-em);
   var nm=evName(id,R),att=R.filter(function(x){return x.status=='attended'}).length;
   m.innerHTML=head(esc(nm),'التسجيل المجاني من الموقع')+'<div style="margin:-6px 0 12px">'+evLinks()+'</div>'+
     '<div class="grid g3"><div class="card kpi"><span class="l">سجّلوا</span><b class="num">'+R.length+'</b></div><div class="card kpi"><span class="l">حضروا</span><b class="num">'+att+'</b></div><div class="card kpi"><span class="l">نسبة الحضور</span><b class="num">'+(R.length?Math.round(att*100/R.length):0)+'%</b></div></div>'+
     (E.installed?'':'<div class="demo" style="margin:12px 0">جدول الورش لسه ما اتركب، فالقائمة دي من العملاء اللي جوا من صفحة الورشة. بيتصلح براهو بعد كود الإعداد في الإعدادات.</div>')+
-    '<div class="ctabs" id="ef" style="margin-top:12px"></div><div class="card scroll"><table class="tbl"><thead><tr><th>الاسم</th><th class="hide-m">عايز يتعلم</th><th>الحالة</th><th class="hide-m">سجّل</th><th></th></tr></thead><tbody id="etb"></tbody></table></div>';
-  var F={all:['الكل',function(){return true}],no:['سجّل وما حضر',function(x){return x.status!='attended'}],yes:['حضر',function(x){return x.status=='attended'}]};
+    (R.some(function(x){return x.A})?'<div class="card" style="margin-top:12px;padding:12px"><b>الحضور:</b> <span class="dim" style="font-size:13px">كل واحد بتجيهو رسالة شكر من إيثار مبنية على سلوكو في الورشة (قعد كم، كتب شنو، سأل عن شنو، ضغط على العروض)، فيها الحياة البنوفرها ليهو وهدية الحضور ورابط واحد حسب نوعو وسكورو. الزر بيفتح الواتساب، وبعدو الإيميل.</span><div style="margin-top:8px"><button class="btn sm pri" id="etq">جهّز رسايل الشكر واحد ورا التاني ('+R.filter(function(x){return x.A&&!x.ty}).length+')</button></div></div>':'')+'<div class="ctabs" id="ef" style="margin-top:12px"></div><div class="card scroll"><table class="tbl"><thead><tr><th>الاسم</th><th class="hide-m">عايز يتعلم</th><th>الحالة</th><th class="hide-m">سجّل</th><th></th></tr></thead><tbody id="etb"></tbody></table></div>';
+  var F={all:['الكل',function(){return true}],no:['سجّل وما حضر',function(x){return x.status!='attended'}],yes:['حضر',function(x){return x.status=='attended'}],ty:['حضر وما اتشكر لسه',function(x){return x.status=='attended'&&!x.ty}]};
+  R.sort(function(a,b){return ((b.A||{}).score||-1)-((a.A||{}).score||-1)});
   function draw(){$('#ef').innerHTML=Object.keys(F).map(function(k){return '<button class="ctab'+(k==f?' on':'')+'" data-k="'+k+'">'+F[k][0]+' <b>'+R.filter(F[k][1]).length+'</b></button>'}).join('');
     $$('#ef .ctab').forEach(function(b){b.onclick=function(){f=b.dataset.k;draw()}});
     var msg=f=='no'?'السلام عليكم، فاتتك ورشة '+nm.split(' · ')[0]+'. عايز نرسل ليك التسجيل؟':'السلام عليكم، معاك Mind Up بخصوص ورشة '+nm.split(' · ')[0]+'.';
     $('#etb').innerHTML=R.filter(F[f][1]).map(function(x){return '<tr class="'+(x.contact_id?'click':'')+'" data-id="'+(x.contact_id||'')+'"><td><b>'+esc(x.name||'—')+'</b><div class="dim num" style="font-size:12px">'+esc(x.phone||x.email||'')+'</div></td><td class="hide-m" style="font-size:13px">'+esc(x.goal||'—')+'</td>'+
-      '<td><span class="chip '+(x.status=='attended'?'g':'a')+'">'+(x.status=='attended'?'حضر':'سجّل')+'</span></td><td class="hide-m dim">'+fdate(x.registered_at)+'</td>'+
-      '<td>'+(x.phone?'<a class="btn sm wa" target="_blank" rel="noopener" href="'+wa(x.phone,msg)+'" onclick="event.stopPropagation()">واتساب</a>':'')+'</td></tr>'}).join('')||'<tr><td colspan="5" class="empty">لسه ما في زول هنا</td></tr>';
-    $$('#etb tr.click').forEach(function(tr){tr.onclick=function(){location.hash='#/contact/'+tr.dataset.id}})}
+      '<td><span class="chip '+(x.status=='attended'?'g':'a')+'">'+(x.status=='attended'?'حضر':'سجّل')+'</span>'+(x.A?' <span class="chip '+(x.A.temp=='hot'?'g':x.A.temp=='warm'?'a':'')+' num" title="'+esc(x.A.why.join('، '))+'">'+x.A.score+'</span>'+(x.ty?' <span class="chip b">اتشكر ✓</span>':''):'')+'</td><td class="hide-m dim">'+fdate(x.registered_at)+'</td>'+
+      '<td>'+(x.A?'<button class="btn sm pri" data-ty="'+R.indexOf(x)+'">'+(x.ty?'شكر تاني':'شكر + عرض')+'</button>':x.phone?'<a class="btn sm wa" target="_blank" rel="noopener" href="'+wa(x.phone,msg)+'" onclick="event.stopPropagation()">واتساب</a>':'')+'</td></tr>'}).join('')||'<tr><td colspan="5" class="empty">لسه ما في زول هنا</td></tr>';
+    $$('#etb tr.click').forEach(function(tr){tr.onclick=function(){location.hash='#/contact/'+tr.dataset.id}});
+    $$('#etb [data-ty]').forEach(function(b){b.onclick=function(e){e.stopPropagation();var x=R[+b.dataset.ty];wsOpen({r:x,c:x.c,A:x.A,of:x.of,e48:E48[x.contact_id],cap:cap},id,nm,function(em2){if(em2)cap=Math.max(0,cap-1);x.ty=1;draw()})}});
+    var tq=$('#etq');if(tq)tq.onclick=function(){var Q=R.filter(function(x){return x.A&&!x.ty}),go=function(){var x=Q.shift();if(!x){toast('خلصت قائمة الشكر ✓');return}wsOpen({r:x,c:x.c,A:x.A,of:x.of,e48:E48[x.contact_id],cap:cap},id,nm,function(em2){if(em2)cap=Math.max(0,cap-1);x.ty=1;draw();go()})};go()}}
   draw()})}
 
 /* ───────── shell & router */
