@@ -253,19 +253,36 @@ function cOffer(c,s){if(s.o)return{t:'يكمّل طلبو: '+(s.o.product_name||
 /* WhatsApp scripts per segment (founder 30 Nov): the founder sees an editable script before sending. Always signed by Ethar (customer service),
    soft Sudanese voice, ONE link, no price. Templates can be edited and saved per script on this device (localStorage mu_ct_<key>) with {الاسم} {الرابط} {الاختناق}. */
 var CT={
- order:{n:'يكمّل طلبو',t:'السلام عليكم ورحمة الله وبركاته، أستاذ/ة {الاسم} 🌷\nمعاك إيثار من فريق خدمة العملاء في Mind Up.\n\nشفنا طلبك لسه ما اكتمل. لو في أي حاجة وقّفتك في التحويل أو عندك سؤال، رد عليّ هنا وبنحلّها معاك في دقيقة.\n{الرابط}\n\nربنا يوفقك ❤️'},
- nego:{n:'سؤال قبل القرار',t:'السلام عليكم ورحمة الله وبركاته، أستاذ/ة {الاسم} 🌷\nمعاك إيثار من فريق خدمة العملاء في Mind Up.\n\nسؤال واحد بس عشان نتأكد إنو الخيار مناسب ليك: شنو الحاجة الوحيدة لو اتحلّت بتخليك تبدأ الأسبوع ده؟ رد بكلمة وبنتصرّف.\n\nحبابك عشرة 🌷'},
- call:{n:'حار متوسط/Class A: كول مع مدير المبيعات',t:'السلام عليكم ورحمة الله وبركاته، أستاذ/ة {الاسم} 🌷\nمعاك إيثار من فريق خدمة العملاء في Mind Up.\n\nراجعنا التشخيص بتاعكم{الاختناق}، وأستاذ محمد مبارك (مدير المبيعات) حابي يقعد معاكم 15 دقيقة يوريكم الخطوة الأولى اللي بتفرق معاكم، بدون أي التزام.\n\nياتو يوم ووقت بيناسبكم الأسبوع ده؟\n{الرابط}\n\nربنا يبارك فيكم 🌷'},
- small:{n:'مشروع صغير: الجلسة المناسبة',t:'السلام عليكم ورحمة الله وبركاته، أستاذ/ة {الاسم} 🌷\nمعاك إيثار من فريق خدمة العملاء في Mind Up.\n\nراجعنا التشخيص بتاعك{الاختناق}. عشان ما تقعد تجرّب براك، عندنا جلسة معمولة لمشروعك بالظبط، بتطلع منها بخطوات واضحة تبدأ بيها طوالي:\n{الرابط}\n\nلو عندك أي سؤال أنا معاك هنا. ربنا يوفقك ❤️'},
- bundle:{n:'فريلانسر: الكتيبات / الحزمة',t:'السلام عليكم ورحمة الله وبركاته، أستاذ/ة {الاسم} 🌷\nمعاك إيثار من فريق خدمة العملاء في Mind Up.\n\nعشان تبدأ صاح{الاختناق}، جمعنا ليك الكتيبات اللي بتعالج النقطة دي خطوة بخطوة، فيها تمارين تطبّقها الليلة:\n{الرابط}\n\nلو احتجت أي حاجة أنا معاك. ربنا يوفقك ❤️'},
- free:{n:'الكتيب المجاني',t:'السلام عليكم ورحمة الله وبركاته، أستاذ/ة {الاسم} 🌷\nمعاك إيثار من فريق خدمة العملاء في Mind Up.\n\nعملنا دليل مجاني لأصحاب المشاريع، فيهو أهم الخطوات اللي بتجيب عملاء. حبيت يكون عندك:\n{الرابط}\n\nحبابك عشرة 🌷'},
- nurture:{n:'دافي: سؤال خفيف (رحلة المتابعة)',t:'السلام عليكم ورحمة الله وبركاته، أستاذ/ة {الاسم} 🌷\nمعاك إيثار من فريق خدمة العملاء في Mind Up.\n\nحبيت أطمّن عليك وعلى شغلك. لو قدرت تقول لي في سطر: أكبر حاجة واقفة قدامك هسه شنو؟ عشان نرسل ليك الحاجة اللي بتفيدك فيها بالظبط.\n\nربنا يوفقك ❤️'}};
-function ctGet(k){try{var v=localStorage.getItem('mu_ct_'+k);if(v)return v}catch(e){}return CT[k].t}
+ order:{n:'يكمّل طلبو',t:'السلام عليكم ورحمة الله وبركاته، أستاذ/ة {الاسم} 🌷\nمعاك إيثار من فريق خدمة العملاء في Mind Up.\n\n{الفهم}\n\nشفنا طلبك لسه ما اكتمل. لو في أي حاجة وقّفتك في التحويل أو عندك سؤال، رد عليّ هنا وبنحلّها معاك في دقيقة.\n{الرابط}\n\nربنا يوفقك ❤️'},
+ nego:{n:'سؤال قبل القرار',t:'السلام عليكم ورحمة الله وبركاته، أستاذ/ة {الاسم} 🌷\nمعاك إيثار من فريق خدمة العملاء في Mind Up.\n\n{الفهم}\n\nسؤال واحد بس عشان نتأكد إنو الخيار مناسب ليك: شنو الحاجة الوحيدة لو اتحلّت بتخليك تبدأ الأسبوع ده؟ رد بكلمة وبنتصرّف.\n\nحبابك عشرة 🌷'},
+ call:{n:'متوسط/Class A: حجز كول تأهيل',t:'السلام عليكم ورحمة الله وبركاته، أستاذ/ة {الاسم} 🌷\nمعاك إيثار من فريق خدمة العملاء في Mind Up.\n\n{الفهم}\n\nعشان كده أستاذ محمد مبارك حابي يقعد معاكم مكالمة قصيرة (15 دقيقة) يفهم فيها وضعكم أكتر، ويوريكم الخطوة الأولى اللي بتفرق معاكم، بدون أي التزام.\n\nتقدروا تحجزوا الوقت البيناسبكم من هنا:\n{الرابط}\n\nأو ردوا عليّ بالوقت المناسب وأنا برتّبو. ربنا يبارك فيكم 🌷'},
+ small:{n:'مشروع صغير: الجلسة المناسبة',t:'السلام عليكم ورحمة الله وبركاته، أستاذ/ة {الاسم} 🌷\nمعاك إيثار من فريق خدمة العملاء في Mind Up.\n\n{الفهم}\n\nوعشان ما تقعد تجرّب براك، عندنا جلسة معمولة لمشروعك بالظبط، بتطلع منها بخطوات واضحة تبدأ بيها طوالي:\n{الرابط}\n\nلو عندك أي سؤال أنا معاك هنا. ربنا يوفقك ❤️'},
+ bundle:{n:'فريلانسر: الكتيبات / الحزمة',t:'السلام عليكم ورحمة الله وبركاته، أستاذ/ة {الاسم} 🌷\nمعاك إيثار من فريق خدمة العملاء في Mind Up.\n\n{الفهم}\n\nوعشان تبدأ صاح، جمعنا ليك الكتيبات اللي بتعالج النقطة دي خطوة بخطوة، فيها تمارين تطبّقها الليلة:\n{الرابط}\n\nلو احتجت أي حاجة أنا معاك. ربنا يوفقك ❤️'},
+ free:{n:'الكتيب المجاني',t:'السلام عليكم ورحمة الله وبركاته، أستاذ/ة {الاسم} 🌷\nمعاك إيثار من فريق خدمة العملاء في Mind Up.\n\n{الفهم}\n\nوحبيت يكون عندك الدليل المجاني ده، فيهو أهم الخطوات للنقطة دي بالذات:\n{الرابط}\n\nحبابك عشرة 🌷'},
+ nurture:{n:'دافي: سؤال خفيف (رحلة المتابعة)',t:'السلام عليكم ورحمة الله وبركاته، أستاذ/ة {الاسم} 🌷\nمعاك إيثار من فريق خدمة العملاء في Mind Up.\n\n{الفهم}\n\nحبيت أطمّن عليك وعلى شغلك. لو قدرت تقول لي في سطر: الموضوع ده لسه هو الواقف قدامك ولا اتغير؟ عشان نرسل ليك الحاجة اللي بتفيدك فيها بالظبط.\n\nربنا يوفقك ❤️'}};
+/* the intro that shows we understood them, from their own data (diagnosis constraint, business, problem they told us) */
+var CKEY=[['leads',/جلب|ليد|عملاء جدد|leads/i],['conversion',/تحويل|مبيع|بيع|إغلاق|اغلاق|conversion/i],['retention',/رجوع|احتفاظ|تكرار|retention/i],['offer',/تسعير|سعر|عرض|offer/i],['start',/بداية|أول عملاء|اول عملاء|إثبات|start/i],['delivery',/تشغيل|أنظمة|انظمة|تسليم|delivery|ops/i],['profit',/ربح|أرباح|هامش|profit/i],['data',/بيانات|قياس|أرقام|data/i],['brand',/براند|ثقة|brand/i]];
+function cKey(con){con=con||'';for(var i=0;i<CKEY.length;i++)if(CKEY[i][1].test(con))return CKEY[i][0];return ''}
+var CWHY={leads:['يعني المنتج كويس، بس الناس الصاح ما بتوصل ليك بانتظام.','يعني المشكلة ما في الخدمة، المشكلة إنو العملاء الصاح ما بيوصلوا ليكم بانتظام.'],
+ conversion:['يعني الناس بتسأل وبتهتم، بس جزء كبير منهم بيمشي بدون ما يشتري.','يعني الاهتمام موجود، بس جزء كبير من المهتمين بيضيع قبل ما يبقى عميل.'],
+ retention:['يعني العميل بيشتري مرة، وبعدها ما بيرجع.','يعني العميل بيشتري مرة، وبعدها ما بيرجع بالقدر المفروض.'],
+ offer:['يعني العرض والسعر محتاجين يتوضّحوا عشان الزبون يشوف القيمة طوالي.','يعني العرض محتاج يتقدّم بطريقة تخلي العميل يشوف القيمة قبل السعر.'],
+ start:['يعني محتاج عرض واضح وإثبات بسيط يجيب ليك أول عملاء.','يعني محتاجين عرض واضح وإثبات يفتح ليكم أول باب.'],
+ delivery:['يعني الشغل كلو واقف عليك إنت، وده بيحدّ النمو.','يعني الشغل معتمد على أشخاص أكتر من نظام، وده بيحدّ النمو.'],
+ profit:['يعني في مبيعات، بس اللي بيتبقى في جيبك قليل.','يعني المبيعات موجودة، بس الربح ما ماشي معاها.'],
+ data:['يعني القرارات بتتاخد بالإحساس أكتر من الأرقام.','يعني القرارات بتتاخد من غير أرقام واضحة تقيس الشغل.'],
+ brand:['يعني الناس محتاجة تثق فيك أكتر قبل ما تشتري.','يعني السوق محتاج يثق فيكم أكتر قبل ما يقرر.']};
+function cProblem(c){var n=String(c.notes||'').split(' · ')[0];return /^المصدر:/.test(n)?'':n.slice(0,140)}
+function cIntro(c,s){var big=c.segment=='medium'||c.segment=='classA',biz=dg(c,'البزنس')||c.company||'',con=s.con||'',k=cKey(con),why=k?CWHY[k][big?1:0]:'';
+  if(con)return (big?'راجعنا التشخيص بتاع '+(biz||'شركتكم')+'، وواضح لينا إنو الحاجة الواقفة قدامكم هسه هي «'+con+'».':'راجعنا التشخيص بتاعك'+(biz?' عن '+biz:'')+'، وواضح لينا إنو الحاجة الواقفة قدامك هسه هي «'+con+'».')+(why?'\n'+why:'');
+  var pr=cProblem(c);if(pr)return (big?'فهمنا من تواصلكم معانا إنو التحدي عندكم في: ':'فهمنا من كلامك معانا إنو التحدي عندك في: ')+pr+'.';
+  return big?'حبينا نتواصل معاكم بخصوص '+(biz||'شركتكم')+' ونشوف كيف نقدر نساعدكم تكبروا.':'حبيت أتواصل معاك بنفسي بخصوص مشروعك'+(biz?' ('+biz+')':'')+'.'}
+function ctGet(k){try{var v=localStorage.getItem('mu_ct_'+k);if(v&&v.indexOf('{الفهم}')>-1)return v}catch(e){}return CT[k].t}
 function cGrowth(con){return /عملاء|ليد|تحويل|مبيع|بيع|رجوع|احتفاظ|ربح|أرباح|بيانات|أرقام/.test(con||'')}
 function cSite(){return (C.siteUrl||'https://mindupagency249-rgb.github.io/mind-up/site/').replace(/\/?$/,'/')}
 function cLink(k,c,s){var L=jLinks(),src='?src=closer-'+(c.segment||'x');
   if(k=='order')return cSite()+'pay/'+src+(s.o&&s.o.product_id?'&item='+encodeURIComponent(s.o.product_id):'');
-  if(k=='call')return cSite()+'companies/'+src+(c.segment=='classA'?'#large':'#medium');
+  if(k=='call'){var ky=cKey(s.con);return cSite()+'companies/'+src+(ky?'&dx='+ky+'&open=call':'')+(c.segment=='classA'?'#large':'#medium')}
   if(k=='small')return (s.p>=45?L.cgb:L.bdb).replace('#',src+'#');
   if(k=='bundle')return (cGrowth(s.con)?L.growth:L.start)+'&src=closer-'+(c.segment||'x');
   if(k=='free')return L.free+src+'#get';
@@ -276,7 +293,7 @@ function cPick(c,s,of){if(of.k=='order')return 'order';if(c.stage=='negotiation'
   if(c.segment=='small')return 'small';
   return s.p>=30?'bundle':'free'}
 function cName(c){return (c.segment=='medium'||c.segment=='classA')?(c.name||c.company||''):(c.name||'').split(' ')[0]}
-function cFill(k,c,s){return ctGet(k).split('{الاسم}').join(cName(c)).split('{الاختناق}').join(s.con?' بخصوص «'+s.con+'»':'').split('{الرابط}').join(cLink(k,c,s)).replace(/\n{3,}/g,'\n\n')}
+function cFill(k,c,s){return ctGet(k).split('{الفهم}').join(cIntro(c,s)).split('{الاسم}').join(cName(c)).split('{الاختناق}').join(s.con?' بخصوص «'+s.con+'»':'').split('{الرابط}').join(cLink(k,c,s)).replace(/\n{3,}/g,'\n\n')}
 function cMsg(c,s,of){return cFill(cPick(c,s,of),c,s)}
 
 function pCloser(m){var since=new Date(Date.now()-60*864e5).toISOString(),since30=new Date(Date.now()-30*864e5).toISOString();
@@ -319,7 +336,7 @@ function cOpen(x,redraw){var c=x.c,s=x.s,of=x.of,ck=cPick(c,s,of),msg=cFill(ck,c
       var up={next_follow_up:addDays(today(),2)};if(c.stage=='lead')up.stage='contacted';DB.update('contacts',c.id,up).then(function(){Object.assign(c,up)}).catch(function(){});s.em48=s.em48||kind=='email';toast('اتسجّل ✓ المتابعة الجاية بعد يومين');setTimeout(function(){close();redraw()},400)}
     $$('#cks .ctab',mm).forEach(function(b){b.onclick=function(){ck=b.dataset.k;$$('#cks .ctab',mm).forEach(function(z){z.classList.toggle('on',z==b)});$('#cm',mm).value=cFill(ck,c,s)}});
     $('#csv',mm).onclick=function(){var t=$('#cm',mm).value,n=cName(c),ln=cLink(ck,c,s),cn=s.con?' بخصوص «'+s.con+'»':'';
-      if(ln)t=t.split(ln).join('{الرابط}');if(cn)t=t.split(cn).join('{الاختناق}');if(n)t=t.split(n).join('{الاسم}');
+      var it=cIntro(c,s);if(it)t=t.split(it).join('{الفهم}');if(ln)t=t.split(ln).join('{الرابط}');if(cn)t=t.split(cn).join('{الاختناق}');if(n)t=t.split(n).join('{الاسم}');
       try{localStorage.setItem('mu_ct_'+ck,t);toast('اتحفظ ✓ القالب ده بيطلع لكل «'+CT[ck].n+'»')}catch(e){toast('ما قدرت أحفظ في الجهاز ده')}};
     $('#crs',mm).onclick=function(){try{localStorage.removeItem('mu_ct_'+ck)}catch(e){}$('#cm',mm).value=cFill(ck,c,s);toast('رجع القالب الأصلي')};
     var j=$('#cjn',mm);if(j)j.onclick=function(){var up={next_follow_up:addDays(today(),3),temperature:'warm'};if(c.stage=='lead')up.stage='contacted';
