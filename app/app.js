@@ -230,6 +230,14 @@ function addActivity(CS){var K={note:['📝 ','ملاحظة'],call:['📞 ','م�
    Nothing is sent from here: WhatsApp / email open ready and the founder presses Send. Do-not-contact is excluded; anyone emailed in the last 48h or in the follow-up engine gets WhatsApp, not email. */
 var DVAL={starter:9,freelancer:27,small:250,medium:1800,classA:2500,other:27};
 var SBASE={lead:6,contacted:12,diagnosis:30,proposal:45,negotiation:60,client:40};
+function cEntry(c){var d=dg(c,'تاريخ الدخول')||dg(c,'التاريخ')||String(c.created_at||'').slice(0,10);return /^\d{4}-\d{2}-\d{2}/.test(d)?d.slice(0,10):''}
+function cAge(d){if(!d)return '';var n=Math.round((Date.now()-new Date(d))/864e5);return n<1?'النهارده':n<31?'من '+n+' يوم':n<365?'من '+Math.round(n/30)+' شهر':'من '+(Math.round(n/36.5)/10)+' سنة'}
+function cInfo(c,s,X){var R=[],en=cEntry(c),la=(X&&X.act[c.id]||{}).last||dg(c,'آخر تواصل');
+  R.push(['دخل عندنا',en?fdate(en)+' ('+cAge(en)+')':'ما معروف']);
+  R.push(['جا من',(L.src[c.source]||c.source||'')+(dg(c,'مصدر الـ Lead')?' · '+dg(c,'مصدر الـ Lead'):'')]);
+  R.push(['آخر تواصل',la?fdate(String(la).slice(0,10))+' ('+cAge(String(la).slice(0,10))+')':'ما في تواصل مسجّل']);
+  [['حالة المتابعة','حالة المتابعة'],['القطاع','القطاع'],['البزنس','البزنس'],['الدخل الشهري','الدخل الشهري'],['Score التشخيص','Score'],['الاختناق','الاختناق (Constraint)'],['الإلحاح','الإلحاح 1-10'],['يبدأ متين','يبدأ متين'],['الاستعداد للاستثمار','الاستعداد للاستثمار'],['المشكلة','المشكلة الأساسية'],['بكلماتو','الوصف بكلماته'],['ردّو / ملاحظات','رده / ملاحظات']].forEach(function(k){var v=dg(c,k[1]);if(v&&!/لسه ما معروف/.test(v))R.push([k[0],v])});
+  return R.filter(function(r){return r[1]})}
 function cScore(c,X){var p=SBASE[c.stage]||6,why=[],o=X.ord[c.id],a=X.act[c.id]||{},v=X.vis[c.id],dx=parseInt(dg(c,'Score'),10);
   why.push('المرحلة: '+(L.stage[c.stage]||c.stage||'ليد'));
   if(c.temperature=='hot'){p+=15;why.push('مصنّف حار 🔥')}else if(c.temperature=='warm'){p+=7;why.push('مصنّف دافي')}
@@ -238,6 +246,7 @@ function cScore(c,X){var p=SBASE[c.stage]||6,why=[],o=X.ord[c.id],a=X.act[c.id]|
   if(X.paid[c.id]&&c.stage!='client'){p+=10;why.push('دفع قبل كده')}
   if(a.last){var d=(Date.now()-new Date(a.last))/864e5;if(d<=7){p+=8;why.push('في تواصل آخر 7 أيام')}else if(d>30){p-=8;why.push('ما في تواصل من '+Math.round(d)+' يوم')}}
   else if((Date.now()-new Date(c.created_at))/864e5>30){p-=5}
+  var en=cEntry(c);if(en&&(Date.now()-new Date(en))/864e5>180){p-=5;why.push('داتا قديمة: دخل '+fdate(en))}else if(!a.last)why.push('ما في تواصل مسجّل معاهو')
   if(v){if(v.temp=='hot'){p+=15;why.push('سلوكو في الموقع حار ('+v.score+')')}else if(v.temp=='warm'){p+=7;why.push('زار الموقع ('+v.score+')')}}
   if(c.next_follow_up&&c.next_follow_up<today())why.push('متابعتو متأخرة من '+fdate(c.next_follow_up));
   p=Math.max(3,Math.min(95,Math.round(p)));
@@ -261,7 +270,7 @@ var CT={
  free:{n:'الكتيب المجاني',t:'السلام عليكم ورحمة الله وبركاته، أستاذ/ة {الاسم} 🌷\nمعاك إيثار من فريق خدمة العملاء في Mind Up.\n\n{الفهم}\n\nورسلنا ليك الدليل المجاني ده، فيهو أهم الخطوات للنقطة دي بالذات:\n{الرابط}\n\nحبابك عشرة 🌷'},
  pack:{n:'ما عندو داتا: الحزمة + الأكاديمية',t:'السلام عليكم ورحمة الله وبركاته، أستاذ/ة {الاسم} 🌷\nمعاك إيثار من فريق خدمة العملاء في Mind Up.\n\n{الفهم}\n\n{الحزمة}\n\nلو حابب تشوفها، دي الأكاديمية كلها، تقدر تختار الحزمة وتشوف مكوناتها وصفحات من جوّه:\n{الرابط}\n\nولو عندك أي سؤال أنا معاك هنا. ربنا يوفقك ❤️'},
  late:{n:'متأخر: نطمّن ونرجع',t:'السلام عليكم ورحمة الله وبركاته، أستاذ/ة {الاسم} 🌷\nمعاك إيثار من فريق خدمة العملاء في Mind Up.\n\nكنا اتواصلنا معاك قبل كده بخصوص مشروعك، وحبيت أطمّن عليك. لسه الموضوع ده مهم ليك؟\n\nلو أيوه رد بكلمة «أيوه» وبرتّب معاك الخطوة الجاية، ولو الوقت ما مناسب رد «بعدين» وبرجع ليك في وقت تاني.\n\nربنا يوفقك ❤️'},
- fu:{n:'لمسة الرحلة (حسب وضعو)',fu:1,t:''},
+ fu:{n:'رسالة الرحلة (قصة حسب وضعو)',fu:1,t:''},
  nurture:{n:'دافي: سؤال خفيف (رحلة المتابعة)',t:'السلام عليكم ورحمة الله وبركاته، أستاذ/ة {الاسم} 🌷\nمعاك إيثار من فريق خدمة العملاء في Mind Up.\n\n{الفهم}\n\nحبيت أطمّن عليك وعلى شغلك. لو قدرت تقول لي في سطر: الموضوع ده لسه هو الواقف قدامك ولا اتغير؟ عشان نرسل ليك الحاجة اللي بتفيدك فيها بالظبط.\n\nربنا يوفقك ❤️'}};
 /* the intro that shows we understood them, from their own data (diagnosis constraint, business, problem they told us) */
 var CKEY=[['leads',/جلب|ليد|عملاء جدد|leads/i],['conversion',/تحويل|مبيع|بيع|إغلاق|اغلاق|conversion/i],['retention',/رجوع|احتفاظ|تكرار|retention/i],['offer',/تسعير|سعر|عرض|offer/i],['start',/بداية|أول عملاء|اول عملاء|إثبات|start/i],['delivery',/تشغيل|أنظمة|انظمة|تسليم|delivery|ops/i],['profit',/ربح|أرباح|هامش|profit/i],['data',/بيانات|قياس|أرقام|data/i],['brand',/براند|ثقة|brand/i]];
@@ -292,33 +301,45 @@ var FUD=[0,3,7,14,30],FUDT={hot:[0,1,3,5,7],warm:[0,3,7,14,30],cold:[0,4,10,20,3
 function fuTrack(c,s){return s.p>=50||c.temperature=='hot'?'hot':s.p>=25||c.temperature=='warm'?'warm':'cold'}
 function fuKey(n,c,s){return 'fu'}
 function fuSeg(c){return c.segment=='medium'||c.segment=='classA'?'co':c.segment=='small'?'sm':'fr'}
+/* founder 30 Nov 19:43Z: the journey is Hormozi storytelling, not light questions: each message = hook + a real story (approved bank, /mnt/project-files/mindup-followup/TOUCHES.md) + one lesson + ONE next step for this client's type (no diagnosis -> the free diagnosis; with diagnosis -> tool / booklet / workshop / offer) + a one-word question. */
+var FST={
+ door:['في 90 يوم بس، جانا أكتر من 800 زول بيسألوا عن خدماتنا… وأغلبهم ما رجعنا ليهم 😔','ما كانت المشكلة في الإعلانات، الرسايل كانت بتجي كل يوم. المشكلة إنو ما في زول شايل التلفون وبيرجع للناس في وقتهم. زي دكان مليان زباين والبياع قاعد جوه: الزبون بيقيف شوية… وبيمشي للجيران.','الدرس: قبل ما تجيب ناس أكتر، شوف الناس البتجيك أصلاً، بترجع ليهم؟','لو جاك 10 ناس بكرة بيسألوا، منو حيرد عليهم؟'],
+ factory:['مصنع سوداني للصناعات المعدنية جاب 1.8 مليون مشاهدة في 14 يوم بس 😮','أكتر من 51 ألف متابع جديد، وأكتر من 90 زول كتبوا وسألوا. والسؤال المهم بعد الأرقام دي ما كان «كم مشاهدة؟»، كان: «الـ90 ديل منو بيرد عليهم، ومتين، وبيقول ليهم شنو؟»','الدرس: الشهرة من غير نظام مبيعات زي المطرة في أرض ما فيها حفير، بتنزل كتيرة… وبتمشي.','لو جاكم 90 زول بكرة، منو حيرد عليهم؟'],
+ pipe:['براند بيع أونلاين كانت طلباتو بتجي كل يوم… وآخر الشهر القروش ما بتظهر.','قعدنا نحسب طلب طلب، ولقينا الشحن بياكل الهامش كلو. كل طلب «ناجح» كان في الحقيقة طلب خسران. زي زول بيملا التانكة كل يوم، والموية ماشة من ماسورة مخرومة تحت.','الدرس: المبيعات ما هي الربح. اعرف العميل الواحد بيكلفك كم قبل ما تزيد المبيعات.','بتعرف هسه العميل الواحد بيكلفك كم؟ أيوه ولا لا بس.'],
+ m18:['أستاذ محمد، مؤسس Mind Up، لما بدأ فريلانسر جاهو 3 عملاء في أول أسبوع… وبعدها قعد 18 شهر واقف بين 5 و7 عملاء.','كل ما يجيب واحد، واحد بيمشي. المشكلة ما كانت في شغلو، كانت إنو ما عندو نظام: لا متابعة، لا عرض واضح، لا طريقة تجيب الناس من غير ما يكون هو شايلها براهو.','الدرس: المهارة بتسلّم، لكن النظام هو البيأكّل.','إنت هسه في «أول أسبوع» ولا في «الـ18 شهر»؟'],
+ reach:['وكالة سفر اشتغلت معانا: الإعلان وصل لـ59,600 زول في 28 يوم… والمحادثات؟ 6 بس.','ما كانت محتاجة ميزانية أكبر. كانت محتاجة تعرف رقم واحد: من كل 10 بيسألوها، كم بيشتروا؟ والزول البيسأل الليلة وما يلقى رد، بكرة بيكون نسى.','الدرس: الوصول ما هو الزبون. الزبون هو الزول اللقى رد في وقتو.','من آخر 10 ناس سألوك، كم واحد اشترى؟ رد بالرقم بس.'],
+ coach:['رسالة وصلت أستاذ محمد من واحد حضر معانا: «الليلة يا كوتش… أول مرة أتحصّل على عمولة باستخدام معلومة واحدة بس.»','معلومة واحدة، ما كورس كامل. طبّقها نفس اليوم وجابت ليهو عمولة 10,000 جنيه. الفرق بينو وبين ناس كتار سمعوا نفس الكلام؟ هو طبّق الليلة، ما «بكرة».','الدرس: المعلومة ما بتغير حاجة، التطبيق هو البيغير.','شنو الحاجة الواحدة اللي لو طبقتها الأسبوع ده بتفرق معاك؟'],
+ chain:['بتعرف ليه الركشة بتقيف وماكينتها سليمة؟ لأنو سير واحد بس انقطع.','البزنس كده بالظبط: زول يعرفك ← يشتري منك ← تسلّمو الشغل ← يرجع ليك تاني ← وإنت تربح. ومعظم الناس بيصرفوا كل قروشهم على الحلقة الأولى، والمشكلة قاعدة في التالتة ولا الرابعة.','الدرس: صلّح أضعف حلقة بس. واحدة. وبعدها شوف الجاية.','الحلقة الأضعف عندكم هسه ياتا؟']};
+var FSEQ={co:['factory','chain','reach','pipe'],sm:['door','pipe','reach','coach'],fr:['m18','door','coach','reach']};
 function fuMsg(n,c,s,tr){tr=tr||'warm';var g=fuSeg(c),co=g=='co',dx=isDx(c)||!!s.con,JL=jLinks(),R0=JL.ws.replace(/ws\/$/,''),src='?src=fu-'+tr+'-'+g,nm=cName(c),
   O1='السلام عليكم ورحمة الله وبركاته، أستاذ/ة '+nm+' 🌷\nمعاك إيثار من فريق خدمة العملاء في Mind Up.\n\n',
   O2='السلام عليكم ورحمة الله وبركاته، أستاذ/ة '+nm+' 🌷\nمعاك إيثار تاني من فريق خدمة العملاء في Mind Up.\n\n',
   END=co?'\n\nربنا يبارك فيكم 🌷':'\n\nحبابك عشرة 🌷',it=cIntro(c,s),dxl=R0+src,book=JL.free+src+'#get',ws=JL.ws+src,
   tool=R0+'tools/'+(co?'growth-constraint':g=='sm'?'cac':'lead-value')+'/'+src,ok=co?'call':cNoData(c,s)?'pack':g=='sm'||!isDx(c)?'small':'bundle';
-  function offer(){return cFill(ok,c,s)}
-  function dxAsk(){return co?'عشان نعرف بالظبط وين الحلقة الأضعف عندكم، عندنا تشخيص مجاني بياخد 3 دقايق، وبيطلع ليكم تقرير فيهو الأولوية الأولى:\n'+dxl:'عشان تعرف بالظبط شنو الواقف قدامك، عندنا تشخيص مجاني بياخد 3 دقايق، وبيوريك أضعف نقطة في مشروعك والخطوة الأولى ليها:\n'+dxl}
-  function bookMsg(first){return (first?O1+it+'\n\n':O2)+(co?'جهزنا ليكم دليل مجاني فيهو أهم الخطوات للنقطة دي بالذات، ممكن يفيد فريق الإدارة:\n':'رسلت ليك دليل مجاني بيعالج النقطة دي خطوة بخطوة، تقدر تطبّق أول جزء منو الليلة:\n')+book+END}
-  function toolMsg(){return O2+(co?'عملنا أداة مجانية بتقيس قيد النمو عندكم في دقيقتين، ونتيجتها بتوضح وين تبدأوا:\n':g=='sm'?'عملنا حاسبة مجانية بتوريك تكلفة جلب العميل الواحد عندك، وده أول رقم لازم تعرفو قبل ما تصرف أي قرش في التسويق:\n':'عملنا حاسبة مجانية بتوريك قيمة العميل الواحد ليك، عشان تعرف تسعّر وتصرف صاح:\n')+tool+END}
-  function wsMsg(){return O2+'عندنا ورشة مجانية الأربعاء الساعة 8 مساءً بتوقيت السودان، بنطبّق فيها الكلام ده على بيزنسات حقيقية، وبتطلع منها بخطوات واضحة.'+(co?' ولو عندكم زول في فريق التسويق أو المبيعات، بتفيدو جداً.':'')+'\n\nالتسجيل من هنا:\n'+ws+'\n\nبنتظرك 🌷'}
-  function last(){return O2+(co?'ما حابين نثقل عليكم، فدي آخر رسالة مني في الموضوع ده.\n\nلو حابين نكمل معاكم ردوا بكلمة «جاهزين»، ولو الوقت ما مناسب ردوا «بعدين» وبرجع ليكم بعد شهر.':'ما حابة أثقل عليك، فدي آخر رسالة مني في الموضوع ده.\n\nلو حابب نكمل معاك رد بكلمة «جاهز»، ولو الوقت ما مناسب رد «بعدين» وبرجع ليك بعد شهر.')+'\n\nبالتوفيق دايماً 🌷'}
+  function story(i){var t=FST[FSEQ[g][(i-1)%4]];return t[0]+'\n\n'+t[1]+'\n\n'+t[2]}
+  function q(i){return FST[FSEQ[g][(i-1)%4]][3]}
+  var C={dx:[co?'عشان تعرفوا الحلقة الأضعف عندكم إنتو بالظبط، التشخيص المجاني بياخد 3 دقايق وبيطلع ليكم تقرير بالأولوية الأولى:':'عشان تعرف الحلقة الأضعف عندك إنت بالظبط، التشخيص المجاني بياخد 3 دقايق وبيوريك من وين تبدأ:',dxl],
+    tool:[co?'وعشان تقيسوا الحتة دي عندكم، الأداة المجانية دي بتاخد دقيقتين:':g=='sm'?'وعشان تعرف الرقم ده عندك، الحاسبة المجانية دي بتاخد دقيقتين:':'وعشان تعرف العميل الواحد بيسوى ليك كم، الحاسبة المجانية دي بتاخد دقيقتين:',tool],
+    book:[co?'ولو حابين تطبّقوا ده على نقطتكم إنتو، الدليل المجاني ده خطوة بخطوة، ممكن يفيد فريق الإدارة:':'ولو حابب تطبّق ده على نقطتك إنت، الدليل المجاني ده خطوة بخطوة:',book],
+    ws:['وعشان كده عاملين ورشة مجانية الأربعاء الساعة 8 مساءً بتوقيت السودان، بنطبّق فيها الكلام ده على بيزنسات حقيقية'+(co?'، وممكن يحضرها زول من فريق التسويق أو المبيعات عندكم':'')+':',ws]};
+  function msg(first,i,cta){return (first?O1+it+'\n\n':O2)+story(i)+'\n\n'+C[cta][0]+'\n'+C[cta][1]+'\n\n'+q(i)+END}
+  function last(){return O2+(co?'ما حابين نثقل عليكم، فدي آخر رسالة مني في الموضوع ده.\n\nفي حاجة واحدة اتعلمناها من الـ800 زول اللي ما رجعنا ليهم: الناس ما بتقول «لا»، الناس بتقول «بعدين»… والبعدين بيطول.\n\nلو حابين نكمل معاكم ردوا بكلمة «جاهزين»، ولو الوقت ما مناسب ردوا «بعدين» وبرجع ليكم بعد شهر.':'ما حابة أثقل عليك، فدي آخر رسالة مني في الموضوع ده.\n\nفي حاجة واحدة اتعلمناها من الـ800 زول اللي ما رجعنا ليهم: الناس ما بتقول «لا»، الناس بتقول «بعدين»… والبعدين بيطول.\n\nلو حابب نكمل معاك رد بكلمة «جاهز»، ولو الوقت ما مناسب رد «بعدين» وبرجع ليك بعد شهر.')+'\n\nبالتوفيق دايماً 🌷'}
   if(n>=5)return last();
   if(tr=='hot'){
-    if(n==1)return offer();
+    if(n==1)return cFill(ok,c,s);
     var sl=cSlotsText(c,s),lk=cLink(ok,c,s);
-    if(n==2)return O2+(co?'حبيت أتأكد إنو رسالتنا وصلتكم. لو عندكم أي سؤال قبل ما تقرروا، أنا هنا.':'حبيت أتأكد إنو رسالتي وصلتك. لو عندك أي سؤال قبل ما تقرر، رد عليّ هنا.')+(sl?'\n\n'+sl:lk?'\n\nوده الرابط تاني لو احتجتو:\n'+lk:'')+END;
-    if(n==3)return O2+(co?'لو حابين تشوفوا شغلنا مع شركات وبيزنسات حقيقية وتجارب عملاءنا:\n':'لو حابب تشوف شغلنا مع بيزنسات زيك وتجارب عملاءنا:\n')+cSite()+src+'\n\n'+(co?'ولو جاهزين نبدأ، ردوا بكلمة «جاهزين».':'ولو جاهز نبدأ، رد بكلمة «جاهز».')+END;
+    if(n==2)return O2+story(1)+'\n\n'+(sl?sl:lk?(co?'وده الرابط لو حابين تشوفوا الخطوة الجاية:\n':'وده الرابط لو حابب تشوف الخطوة الجاية:\n')+lk:'')+END;
+    if(n==3)return O2+FST.coach[0]+'\n\n'+FST.coach[1]+'\n\n'+FST.coach[2]+'\n\n'+(co?'ولو جاهزين نبدأ، ردوا بكلمة «جاهزين».':'ولو جاهز نبدأ، رد بكلمة «جاهز».')+END;
     return O2+(sl?(co?'لسه الجلسة مع أستاذ محمد متاحة ليكم، بدون أي التزام.\n\n':'لسه الجلسة مع أستاذ محمد متاحة ليك، بدون أي التزام.\n\n')+sl:(co?'قولوا لي الوقت المناسب ليكم ونرتّب الخطوة الجاية.':'قول لي متين يناسبك ونبدأ الخطوة الجاية.')+(lk?'\n'+lk:''))+END}
   if(tr=='cold'){
-    if(n==1)return dx?bookMsg(true):O1+it+'\n\n'+dxAsk()+END;
-    if(n==2)return toolMsg();
-    if(n==3)return wsMsg();
-    return dx?offer():O2+(co?'لسه التشخيص المجاني مستنيكم، 3 دقايق بس وبتعرفوا الحاجة الوحيدة اللي لو اتحلّت بتفرق معاكم:\n':'لسه التشخيص المجاني مستنيك، 3 دقايق بس وبتعرف الحاجة الوحيدة اللي لو اتحلّت بتفرق معاك:\n')+dxl+END}
-  if(n==1)return O1+it+'\n\n'+(co?'حبيت أطمّن عليكم وعلى الشغل. لو قدرتوا تقولوا لي في سطر: الموضوع ده لسه هو الواقف قدامكم ولا اتغير؟ عشان نرسل ليكم الحاجة اللي بتفيدكم فيها بالظبط.':'حبيت أطمّن عليك وعلى شغلك. لو قدرت تقول لي في سطر: الموضوع ده لسه هو الواقف قدامك ولا اتغير؟ عشان نرسل ليك الحاجة اللي بتفيدك فيها بالظبط.')+(dx?'':'\n\n'+dxAsk())+END;
-  if(n==2)return dx?bookMsg(false):toolMsg();
-  if(n==3)return wsMsg();
-  return offer()}
+    if(n==1)return msg(true,1,dx?'book':'dx');
+    if(n==2)return msg(false,2,'tool');
+    if(n==3)return msg(false,3,'ws');
+    return dx?cFill(ok,c,s):msg(false,4,'dx')}
+  if(n==1)return msg(true,1,dx?'tool':'dx');
+  if(n==2)return msg(false,2,dx?'book':'tool');
+  if(n==3)return msg(false,3,'ws');
+  return cFill(ok,c,s)}
 function fuState(c,X){return X.fu[c.id]||null}
 function cKey(con){con=con||'';for(var i=0;i<CKEY.length;i++)if(CKEY[i][1].test(con))return CKEY[i][0];return ''}
 var CWHY={leads:['يعني المنتج كويس، بس الناس الصاح ما بتوصل ليك بانتظام.','يعني المشكلة ما في الخدمة، المشكلة إنو العملاء الصاح ما بيوصلوا ليكم بانتظام.'],
@@ -382,39 +403,31 @@ function pCloser2(m){var since=new Date(Date.now()-60*864e5).toISOString(),since
   r[1].forEach(function(d){if(d.contact_id&&['won','lost'].indexOf(d.stage)<0&&(!X.deal[d.contact_id]||+d.value_usd>+X.deal[d.contact_id].value_usd))X.deal[d.contact_id]=d});
   var h48=Date.now()-48*36e5;r[3].forEach(function(a){if(!a.contact_id)return;var x=X.act[a.contact_id]||(X.act[a.contact_id]={last:a.created_at});if(a.action=='email'&&new Date(a.created_at)>h48)x.email48=true});
   try{var VM=vModel(r[4],CS);Object.keys(VM.V).forEach(function(k){var v=VM.V[k];if(v.contact)X.vis[v.contact.id]=v})}catch(e){}
-  var R=CS.filter(function(c){return !c.do_not_contact&&c.stage!='lost'}).map(function(c){var s=cScore(c,X),of=cOffer(c,s),f=X.fu[c.id]||null;if(f){f.next=f.n+1;f.due=f.next<=5&&c.next_follow_up&&c.next_follow_up<=today()}return{c:c,s:s,of:of,fu:f}}).sort(function(a,b){return b.s.ev-a.s.ev||b.s.p-a.s.p});
+  var R=CS.filter(function(c){return !c.do_not_contact&&c.stage!='lost'}).map(function(c){var s=cScore(c,X),of=cOffer(c,s),f=X.fu[c.id]||null;if(f){f.next=f.n+1;f.due=f.next<=5&&c.next_follow_up&&c.next_follow_up<=today()}return{c:c,s:s,of:of,fu:f,X:X}}).sort(function(a,b){return b.s.ev-a.s.ev||b.s.p-a.s.p});
   var tab='top',F={top:['أحسن 15 النهارده',function(x,i){return i<15}],hot:['حار (50%+)',function(x){return x.s.p>=50}],warm:['دافي (25–49%)',function(x){return x.s.p>=25&&x.s.p<50}],
     ord:['طلبات ما اكتملت',function(x){return !!x.s.o}],late:['متابعتهم متأخرة',function(x){return !x.fu&&x.c.next_follow_up&&x.c.next_follow_up<today()}],
-    fu:['رحلة المتابعة (النهارده)',function(x){return x.fu&&x.fu.due}]};
+    fu:['رسايل الرحلة النهارده',function(x){return x.fu&&x.fu.due}]};
   function fuLoad(){var L={};R.forEach(function(x){if(x.fu&&x.fu.next<=5&&x.c.next_follow_up){var k=x.c.next_follow_up<today()?today():x.c.next_follow_up;L[k]=(L[k]||0)+1}});return L}
   /* auto (founder 30 Nov «فعل الحاجة طوالي»): warm leads + new website leads (last 30 days) join the journey by themselves; hot, orders, medium/Class A drafts still go through the founder */
   var WEB={website:1,workshop:1,diagnosis:1},cut30=new Date(Date.now()-30*864e5).toISOString();
   function fuAuto(){return R.filter(function(x){var c=x.c;return !x.fu&&c.phone&&!x.s.o&&x.s.p<50&&(x.s.p>=25||(WEB[c.source]&&c.created_at>cut30))})}
   var hot=R.filter(F.hot[1]),pipe=R.filter(function(x){return x.s.p>=25}).reduce(function(t,x){return t+x.s.ev},0);
-  m.innerHTML=head('فرص الإغلاق','')+
-    '<div class="card sec" id="cfocus" style="padding:20px;text-align:center"></div>'+
-    '<details class="card" id="call" style="padding:12px"><summary class="dim" style="font-size:13px">📋 كل العملاء والقوائم</summary><div style="margin-top:10px"><div class="ctabs" id="ct"></div><div id="cbulk" style="margin:0 0 10px"></div><div class="list" id="cl"></div></div></details>'+
-    '<details class="card" style="margin-top:10px;padding:12px"><summary class="dim" style="font-size:13px">ℹ️ الصفحة دي بتشتغل كيف؟</summary><p style="font-size:13px;margin-top:8px;line-height:1.9">النسبة = احتمال إنو العميل يقفل، من مرحلتو وحرارتو وتشخيصو وطلباتو وتواصلو وسلوكو في الموقع. الترتيب بالقيمة المتوقعة. الممنوعين من التواصل ما بيظهروا، والزول الجاهو إيميل آخر 48 ساعة بيتقترح ليهو واتساب. ما في حاجة بتترسل براها.</p><p style="font-size:13px;margin-top:8px;line-height:1.9">بالواتساب من إيثار، وإنت البتضغط Send. كل عميل بياخد رحلة على حسب شريحتو (شركة متوسطة/Class A، بيزنس صغير، فريلانسر) وحالتو وقت ما دخل:<br>🔥 <b>حار</b> (50%+): يوم 0 العرض (جلسة معاك بمواعيدك للشركات والصغير الحار، الجلسة مع أحمد للصغير، الحزمة للفريلانسر) · يوم 1 سؤال قبل القرار · يوم 3 شغلنا وتجارب العملاء · يوم 5 المواعيد تاني · يوم 7 آخر رسالة.<br>🌤 <b>دافي</b> (25–49%): يوم 0 سؤال خفيف عن وضعو (والما عندو تشخيص بياخد رابط التشخيص) · يوم 3 الدليل المجاني لنقطتو (أو أداة لو ما عندو تشخيص) · يوم 7 ورشة الأربعاء · يوم 14 العرض · يوم 30 آخر رسالة.<br>❄️ <b>بارد</b> (أقل من 25%): يوم 0 رابط التشخيص المجاني (والعندو تشخيص بياخد الدليل المجاني لنقطتو) · يوم 4 أداة مجانية (قيد النمو للشركات، CAC للصغير، قيمة العميل للفريلانسر) · يوم 10 الورشة · يوم 20 العرض أو تذكير بالتشخيص · يوم 35 آخر رسالة.<br>الدافيين وأي زول جديد جا من الموقع (آخر 30 يوم) بيدخلوها أوتوماتيك، ما أكتر من 30 في اليوم. الحارين والباقين بزر «+ الرحلة» قصاد كل عميل. أي زول رد بيطلع من الرحلة وبيتابعو زول بنفسو. ناس التشخيص إيميلاتهم ماشة براها، والرحلة دي بتضيف الواتساب.</p></details>';
-  /* today's queue, by priority: unfinished orders, hot, journey touches due, late follow-ups; nobody whose next follow-up is in the future */
-  function TQ(){var o=[],h=[],j=[],l=[];R.forEach(function(x){var c=x.c;if(c.next_follow_up&&c.next_follow_up>today())return;
-      if(x.s.o)o.push(x);else if(x.fu&&x.fu.due)j.push(x);else if(!x.fu&&x.s.p>=50)h.push(x);else if(F.late[1](x))l.push(x)});
-    return {all:o.concat(h,j,l).slice(0,30),o:o.length,h:h.length,j:j.length,l:l.length}}
-  function drawFocus(){var q=TQ(),el=$('#cfocus');if(!el)return;
-    if(!q.all.length){el.innerHTML='<div style="font-size:40px">✅</div><b style="font-size:18px">خلصت شغل النهارده</b>';return}
-    var parts=[[q.o,'طلب ما اكتمل'],[q.h,'حار'],[q.j,'لمسة رحلة'],[q.l,'متأخر']].filter(function(z){return z[0]}).map(function(z){return z[0]+' '+z[1]}).join(' · ');
-    el.innerHTML='<div class="dim" style="font-size:13px">شغل النهارده</div><div class="num" style="font-size:44px;font-weight:800;line-height:1.2">'+q.all.length+'</div><div class="dim" style="font-size:13px;margin-bottom:14px">'+parts+'</div><button class="btn pri" id="cgo" style="font-size:17px;padding:12px 28px">ابدأ ▶</button><div class="dim" style="font-size:12px;margin-top:8px">عميل واحد كل مرة، والرسالة جاهزة. إنت بس بتضغط واتساب.</div>';
-    $('#cgo').onclick=function(){var Q=q.all.slice(),go=function(){var x=Q.shift();if(x)cOpen(x,redrawAll,go);else{toast('خلصت ✓');redrawAll()}};go()}}
-  function redrawAll(){draw();drawFocus()}
+  m.innerHTML=head('فرص الإغلاق','احتمال إن كل عميل يقفل، محسوب من مرحلتو وحرارتو وتشخيصو وطلباتو وتواصلو وسلوكو في الموقع. مرتبين بالقيمة المتوقعة (الاحتمال × قيمة الصفقة).')+
+    '<div class="grid g4 sec">'+[[hot.length,'عملاء حارين','احتمال 50% وفوق'],[money(Math.round(pipe)),'قيمة متوقعة','الحارين والدافيين'],[R.filter(F.ord[1]).length,'طلبات ما اكتملت','أسرع فلوس'],[R.filter(F.late[1]).length,'متابعات متأخرة','من الكل']]
+      .map(function(k){return '<div class="card kpi"><span class="l">'+k[1]+'</span><span class="v num">'+k[0]+'</span><span class="s">'+k[2]+'</span></div>'}).join('')+'</div>'+
+    '<div class="ctabs" id="ct"></div><div id="cbulk" style="margin:0 0 10px"></div><div class="card"><div class="list" id="cl"></div></div>'+
+    '<details class="card" style="margin-top:10px;padding:12px"><summary><b>رحلة المتابعة بتشتغل كيف؟</b></summary><p style="font-size:13px;margin-top:8px;line-height:1.9"><b>رحلة المتابعة</b> = 5 رسايل واتساب من إيثار للعميل، متوزعة على أيام، كل رسالة فيها قصة حقيقية من شغلنا (هوك، قصة، درس) وبعدها خطوة واحدة تناسبو. <b>«دخّلهم الرحلة»</b> يعني بنحط ليهم الرسالة الأولى في قائمة «رسايل الرحلة النهارده»، وكل ما ترسل واحدة الجاية بتتجدول براها. ما في حاجة بتترسل براها: إنت البتضغط واتساب.<br>الخطوة بتتحدد من نوع العميل: <b>الما عمل تشخيص</b> القصة بتوديهو للتشخيص المجاني، <b>والعمل تشخيص</b> بتوديهو لأداة أو دليل لنقطتو، وبعدها الورشة، وبعدها العرض (الحزمة للفريلانسر، الجلسة للصغير، جلسة معاك للشركات).<br>المسار من حالتو: 🔥 حار يوم 0، 1، 3، 5، 7 (العرض أول) · 🌤 دافي يوم 0، 3، 7، 14، 30 · ❄️ بارد يوم 0، 4، 10، 20، 35.<br>الدافيين وأي زول جديد جا من الموقع (آخر 30 يوم) بيدخلوها أوتوماتيك، ما أكتر من 30 في اليوم. أي زول رد بيطلع من الرحلة وبتتابعو إنت.</p></details>'+
+    '<p class="dim" style="font-size:11px;margin-top:8px">القواعد: الممنوعين من التواصل ما بيظهروا. أي زول اتبعت ليهو إيميل آخر 48 ساعة أو جوه محرك الفولو أب، الزرار بيقترح واتساب بدل الإيميل عشان ما يجيهو إيميلين. ما في حاجة بتترسل براها: إنت البتضغط Send.</p>';
   function draw(){$('#ct').innerHTML=Object.keys(F).map(function(k){return '<button class="ctab'+(k==tab?' on':'')+'" data-k="'+k+'">'+F[k][0]+' <b>'+R.filter(F[k][1]).length+'</b></button>'}).join('');
     $$('#ct .ctab').forEach(function(b){b.onclick=function(){tab=b.dataset.k;draw()}});
     var LST=R.filter(F[tab][1]);
-    $('#cbulk').innerHTML=tab=='warm'?'<button class="btn sm pri" id="cba">دخّل كل الدافيين الرحلة ('+LST.filter(function(x){return !x.fu}).length+')</button>':tab=='late'?'<button class="btn sm pri" id="cbq">ابدأ المتابعة واحد ورا التاني ('+LST.length+')</button> <button class="btn sm" id="cba">دخّلهم كلهم الرحلة</button>':tab=='fu'?'<button class="btn sm pri" id="cbq">جهّز لمسات النهارده واحد ورا التاني ('+LST.length+')</button>':'';
+    $('#cbulk').innerHTML=tab=='warm'?'<button class="btn sm pri" id="cba">دخّل كل الدافيين رحلة المتابعة ('+LST.filter(function(x){return !x.fu}).length+')</button> <span class="dim" style="font-size:12px">بيتوزعوا 30 في اليوم عشان إيثار تقدر تتابعهم.</span>':tab=='late'?'<button class="btn sm pri" id="cbq">ابدأ المتابعة واحد ورا التاني ('+LST.length+')</button> <button class="btn sm" id="cba">دخّلهم كلهم رحلة المتابعة</button>':tab=='fu'?'<button class="btn sm pri" id="cbq">جهّز رسايل النهارده واحد ورا التاني ('+LST.length+')</button>':'';
     var ba=$('#cba');if(ba)ba.onclick=function(){fuEnroll(LST.filter(function(x){return !x.fu}),ba,draw,fuLoad())};
     var bq=$('#cbq');if(bq)bq.onclick=function(){var q=LST.slice(),go=function(){var x=q.shift();if(x)cOpen(x,draw,go);else{toast('خلصت القائمة ✓');draw()}};go()};
-    $('#cl').innerHTML=LST.slice(0,100).map(function(x,i){var c=x.c,s=x.s;return '<div class="row click" data-i="'+R.indexOf(x)+'"><span class="chip '+(s.p>=50?'g':s.p>=25?'a':'')+' num">'+s.p+'%</span><div class="grow"><div class="t">'+esc(c.name)+' <span class="dim" style="font-size:12px">· '+esc(L.seg[c.segment]||'')+'</span></div><div class="sub">'+esc(x.of.t)+'</div></div>'+(x.fu?'<span class="chip b">'+FUTN[x.fu.tr||'warm']+' · '+(x.fu.next>5?'خلصت':'لمسة '+x.fu.next)+'</span>':!s.o?'<button class="btn sm" data-add="'+R.indexOf(x)+'" title="مسار '+FUTN[fuTrack(c,s)]+'">+ الرحلة</button>':'')+'<button class="btn sm pri">'+(x.fu&&x.fu.due?'لمسة '+x.fu.next:'تواصل')+'</button></div>'}).join('')||'<div class="empty">ما في عملاء هنا</div>';
+    $('#cl').innerHTML=LST.slice(0,100).map(function(x,i){var c=x.c,s=x.s;return '<div class="row click" data-i="'+R.indexOf(x)+'"><span class="chip '+(s.p>=50?'g':s.p>=25?'a':'')+' num">'+s.p+'%</span><div class="grow"><div class="t">'+esc(c.name)+' <span class="dim" style="font-size:12px">· '+esc(L.seg[c.segment]||'')+'</span></div><div class="sub">'+esc(x.of.t)+' · قيمة '+money(s.val)+' · '+esc(s.why.slice(1,3).join('، '))+'</div><div class="sub dim" style="font-size:11px">دخل '+esc(cEntry(c)?fdate(cEntry(c)):'—')+' · '+esc(L.src[c.source]||c.source||'')+((X.act[c.id]||{}).last?' · آخر تواصل '+esc(fdate(String(X.act[c.id].last).slice(0,10))):' · ما في تواصل')+'</div></div>'+(x.fu?'<span class="chip b">'+FUTN[x.fu.tr||'warm']+' · '+(x.fu.next>5?'خلصت':'رسالة '+x.fu.next+' من 5')+'</span>':!s.o?'<button class="btn sm" data-add="'+R.indexOf(x)+'" title="يدخل رحلة المتابعة: 5 رسايل واتساب من إيثار، مسار '+FUTN[fuTrack(c,s)]+'">+ الرحلة</button>':'')+'<button class="btn sm pri">'+(x.fu&&x.fu.due?'رسالة '+x.fu.next+' من 5':'تواصل')+'</button></div>'}).join('')||'<div class="empty">ما في عملاء هنا</div>';
     $$('#cl [data-add]').forEach(function(b){b.onclick=function(e){e.stopPropagation();fuEnroll([R[+b.dataset.add]],b,draw,fuLoad())}});
     $$('#cl .row').forEach(function(rw){rw.onclick=function(){cOpen(R[+rw.dataset.i],draw)}})}
-  redrawAll();var AU=fuAuto();if(AU.length)fuEnroll(AU,null,redrawAll,fuLoad(),true)})}
+  draw();var AU=fuAuto();if(AU.length)fuEnroll(AU,null,draw,fuLoad(),true)})}
 function fuEnroll(list,btn,redraw,load,quiet){if(!list.length){if(!quiet)toast('ما في زول جديد يدخل');return Promise.resolve()}if(btn)btn.disabled=true;var i=0,PER=30;load=load||{};
   function slot(){for(var d=0;d<60;d++){var k=addDays(today(),d);if((load[k]||0)<PER){load[k]=(load[k]||0)+1;return d}}return 60}
   function one(){if(i>=list.length){toast((quiet?'دخلوا الرحلة أوتوماتيك ✓ ':'دخلوا الرحلة ✓ ')+list.length+' (ما أكتر من '+PER+' في اليوم)');redraw();return Promise.resolve()}var x=list[i],c=x.c,day=slot(),tr=fuTrack(c,x.s);i++;
@@ -423,23 +436,24 @@ function fuEnroll(list,btn,redraw,load,quiet){if(!list.length){if(!quiet)toast('
       .then(function(){Object.assign(c,up);x.fu={n:0,next:1,tr:tr,start:new Date().toISOString(),due:up.next_follow_up<=today()};if(btn&&list.length>3)btn.textContent='بدخّلهم… '+i+' من '+list.length}).catch(function(){}).then(one)}
   return one()}
 function cOpen(x,redraw,next){var c=x.c,s=x.s,of=x.of,fu=x.fu,ck=fu&&fu.due?fuKey(fu.next,c,s):(!fu&&c.next_follow_up&&c.next_follow_up<today()&&!s.o?'late':cPick(c,s,of)),msg=cFill(ck,c,s,fu),warm=!s.o,noMail=s.em48||s.fu,big=c.segment=='medium'||c.segment=='classA';
-  modal(esc(c.name)+' · <span class="num">'+s.p+'%</span>','<p><b>'+esc(of.t)+'</b></p>'+
-    '<details style="margin:4px 0"><summary class="dim" style="font-size:12px">ليه '+s.p+'%؟</summary><p class="dim" style="font-size:13px;margin:6px 0">'+esc(s.why.join('، '))+(s.v?' · 🧭 في الموقع: '+esc(s.v.stage)+'، '+s.v.views+' صفحة':'')+'</p></details>'+
-    (big?'<p class="chip a" style="margin:6px 0">'+esc(L.seg[c.segment])+': راجعها قبل ما ترسل</p>':'')+
-    (fu?'<p class="chip b" style="margin:6px 0">في رحلة المتابعة (مسار '+FUTN[fu.tr||'warm']+') · '+(fu.next>5?'خلصت كل اللمسات':'اللمسة الجاية '+fu.next+' من 5'+(fu.due?' (النهارده)':''))+'</p>':'')+
-    '<label class="fld" style="margin-top:8px">نوع الرسالة (الأنسب ليهو مختار)<select class="in" id="cks">'+Object.keys(CT).filter(function(k){return !CT[k].fu||fu}).map(function(k){return '<option value="'+k+'"'+(k==ck?' selected':'')+'>'+CT[k].n+'</option>'}).join('')+'</select></label>'+
-    '<label class="fld" style="margin-top:8px">الرسالة (تقدر تعدّلها)<textarea class="in" id="cm" rows="10">'+esc(msg)+'</textarea></label>'+
+  modal(esc(c.name)+' · <span class="num">'+s.p+'%</span>','<p><b>العرض الجاي:</b> '+esc(of.t)+' · القيمة المتوقعة <span class="num">'+money(Math.round(s.ev))+'</span></p>'+
+    '<div class="card" style="margin:8px 0;padding:10px 12px;font-size:13px"><b>ليه '+s.p+'%؟</b><ul style="margin:4px 18px 8px 0;padding:0">'+s.why.map(function(w){return '<li>'+esc(w)+'</li>'}).join('')+'</ul><b>معلومات العميل</b><div style="display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin-top:4px">'+cInfo(c,s,x.X).map(function(r){return '<span class="dim">'+esc(r[0])+'</span><span>'+esc(String(r[1]))+'</span>'}).join('')+'</div></div>'+(s.v?'<p style="font-size:13px">🧭 في الموقع: '+esc(s.v.stage)+' · '+s.v.views+' صفحة · '+dur(s.v.dur)+'</p>':'')+
+    (big?'<p class="chip a" style="margin:6px 0">شركة '+esc(L.seg[c.segment])+': راجع الرسالة بنفسك قبل ما تمشي</p>':'')+
+    (fu?'<p class="chip b" style="margin:6px 0">في رحلة المتابعة (مسار '+FUTN[fu.tr||'warm']+') · '+(fu.next>5?'خلصت كل اللمسات':'الرسالة الجاية '+fu.next+' من 5'+(fu.due?' (النهارده)':''))+'</p>':'')+
+    '<div class="ctabs" id="cks" style="margin-top:8px">'+Object.keys(CT).filter(function(k){return !CT[k].fu||fu}).map(function(k){return '<button class="ctab'+(k==ck?' on':'')+'" data-k="'+k+'">'+CT[k].n+'</button>'}).join('')+'</div>'+
+    '<label class="fld" style="margin-top:8px">السكربت من إيثار (عدّلو قبل ما ترسل)<textarea class="in" id="cm" rows="10">'+esc(msg)+'</textarea></label>'+
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn sm" id="csv" type="button">احفظ كقالب للنوع ده</button><button class="btn sm" id="crs" type="button">رجّع الأصلي</button></div>'+
-    (cFounder(c,s)?'<div class="card" style="margin-top:10px;padding:12px"><b>📅 العميل أكّد موعد؟</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><select class="in" id="cbk" style="flex:1;min-width:180px">'+cSlots(10).map(function(t){return '<option value="'+t+'">'+esc(cSlotLabel(t))+'</option>'}).join('')+'</select><button class="btn sm pri" id="cbb" type="button">ثبّت الموعد</button></div></div>':'')+
-    (warm&&!fu?'<div class="card" style="margin-top:10px;padding:12px"><b>رحلة المتابعة: مسار '+FUTN[fuTrack(c,s)]+' ('+s.p+'%)</b>'+(s.fu?'<p class="dim" style="font-size:12px;margin-top:4px">هو أصلاً جوه محرك الفولو أب بالإيميل.</p>':'')+'<div style="margin-top:8px"><button class="btn sm pri" id="cjn" type="button">دخّلو رحلة المتابعة</button></div></div>':'')+
+    (cFounder(c,s)?'<div class="card" style="margin-top:10px;padding:12px"><b>📅 العميل أكّد موعد؟</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><select class="in" id="cbk" style="flex:1;min-width:180px">'+cSlots(10).map(function(t){return '<option value="'+t+'">'+esc(cSlotLabel(t))+'</option>'}).join('')+'</select><button class="btn sm pri" id="cbb" type="button">ثبّت الموعد</button></div><p class="dim" style="font-size:12px;margin-top:6px">بيتسجّل في سجل العميل، وبيختفي من المواعيد في الرسايل الجاية، وبيفتح ليك الكالندر عشان تحفظو.</p></div>':'')+
+    (warm&&!fu?'<div class="card" style="margin-top:10px;padding:12px"><b>رحلة المتابعة: مسار '+FUTN[fuTrack(c,s)]+' ('+s.p+'%)</b> <span class="dim" style="font-size:13px">'+{hot:'العرض طوالي، وبعدو متابعة قريبة (يوم 1، 3، 5، 7).',warm:'سؤال وقيمة أول، وبعدها العرض (يوم 3، 7، 14، 30).',cold:(isDx(c)||s.con?'دليل مجاني لنقطتو، أداة، ورشة، وبعدها العرض':'رابط التشخيص المجاني أول، أداة، ورشة، وتذكير بالتشخيص')+' (يوم 4، 10، 20، 35).'}[fuTrack(c,s)]+'</span>'+(s.fu?'<p class="dim" style="font-size:12px;margin-top:4px">هو أصلاً جوه محرك الفولو أب بالإيميل.</p>':'')+'<div style="margin-top:8px"><button class="btn sm pri" id="cjn" type="button">دخّلو رحلة المتابعة</button></div></div>':'')+
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+(c.phone?'<a class="btn pri wa" id="cw" target="_blank" rel="noopener" href="#">واتساب ✓</a>':'')+
     (c.email&&!noMail?'<a class="btn" id="ce" target="_blank" rel="noopener" href="#">إيميل ✉️</a>':'')+'<a class="btn" href="#/contact/'+c.id+'">ملف العميل</a></div>'+
     (c.email&&noMail?'<p class="dim" style="font-size:12px;margin-top:6px">الإيميل مقفول هنا: '+(s.em48?'اتبعت ليهو إيميل آخر 48 ساعة.':'هو جوه محرك الفولو أب وبيجيهو إيميل يومي.')+' استعمل واتساب.</p>':'')+
-    (!c.phone&&!(c.email&&!noMail)?'<p class="chip r" style="margin-top:8px">ما عندو رقم ولا إيميل متاح</p>':''),function(mm,close){
+    (!c.phone&&!(c.email&&!noMail)?'<p class="chip r" style="margin-top:8px">ما عندو رقم ولا إيميل متاح</p>':'')+
+    '<p class="dim" style="font-size:12px;margin-top:10px">لمن تضغط واتساب أو إيميل بيتسجّل في سجل النشاط، والمتابعة الجاية بتتحط بعد يومين.</p>',function(mm,close){
     function done(kind){var t=$('#cm',mm).value,tn=fu&&fu.due&&ck=='fu'?fu.next:0;DB.insert('activities',{contact_id:c.id,entity:'contact',entity_id:c.id,action:kind,summary:(kind=='email'?'✉️ ':'💬 ')+(tn?'رحلة المتابعة [FU:'+tn+'] ':'فرص الإغلاق ')+'('+s.p+'%): '+t.slice(0,300),actor:USER&&USER.email||'demo'}).catch(function(){});
       var DD=FUDT[fu&&fu.tr||'warm'],gap=tn?(tn<5?DD[tn]-DD[tn-1]:30):2,up={next_follow_up:addDays(today(),gap)};if(c.stage=='lead')up.stage='contacted';DB.update('contacts',c.id,up).then(function(){Object.assign(c,up)}).catch(function(){});s.em48=s.em48||kind=='email';
-      if(tn){fu.n=tn;fu.next=tn+1;fu.due=false}toast(tn?'لمسة '+tn+' اتسجّلت ✓ الجاية بعد '+gap+' يوم':'اتسجّل ✓ المتابعة الجاية بعد يومين');setTimeout(function(){close();redraw();if(next)next()},400)}
-    $('#cks',mm).onchange=function(){ck=this.value;$('#cm',mm).value=cFill(ck,c,s,fu)};
+      if(tn){fu.n=tn;fu.next=tn+1;fu.due=false}toast(tn?'رسالة '+tn+' من 5 اتسجّلت ✓ الجاية بعد '+gap+' يوم':'اتسجّل ✓ المتابعة الجاية بعد يومين');setTimeout(function(){close();redraw();if(next)next()},400)}
+    $$('#cks .ctab',mm).forEach(function(b){b.onclick=function(){ck=b.dataset.k;$$('#cks .ctab',mm).forEach(function(z){z.classList.toggle('on',z==b)});$('#cm',mm).value=cFill(ck,c,s,fu)}});
     $('#csv',mm).onclick=function(){if(ck=='fu'){toast('رسايل الرحلة بتتغير حسب العميل، عدّلها هنا وارسلها');return}var t=$('#cm',mm).value,n=cName(c),ln=cLink(ck,c,s),cn=s.con?' بخصوص «'+s.con+'»':'';
       var it=cIntro(c,s);if(it)t=t.split(it).join('{الفهم}');var sl=cSlotsText(c,s);if(sl)t=t.split(sl).join('{المواعيد}');t=t.split(cOwner(c,s)).join('{المسؤول}');if(ln)t=t.split(ln).join('{الرابط}');if(cn)t=t.split(cn).join('{الاختناق}');if(n)t=t.split(n).join('{الاسم}');
       try{localStorage.setItem('mu_ct_'+ck,t);toast('اتحفظ ✓ القالب ده بيطلع لكل «'+CT[ck].n+'»')}catch(e){toast('ما قدرت أحفظ في الجهاز ده')}};
