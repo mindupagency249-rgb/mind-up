@@ -38,7 +38,10 @@
     else if(now()<b.t+7*864e5) out.push({code:"UP30",label:"خصم خطوتك الجاية",end:b.t+7*864e5,items:pcts(EDU.filter(function(k){return k!==b.item}),30),wa:{bdb:30,cgb:30}});
     return out}
   function best(item,opt){var r=null;offers(opt).forEach(function(o){var p=o.items[item]||0;if(p&&(!r||p>r.pct))r={code:o.code,pct:p,label:o.label,end:o.end}});return r}
-  function coupon(code,item){code=String(code||"").toUpperCase();var o=offers().filter(function(x){return x.code===code})[0];if(!o)return null;var p=o.items[item]||0;return p?{code:o.code,pct:p,label:o.label,end:o.end}:null}
+  /* emailed upgrade links (post-purchase routine, other device): ?coupon=UP30&u=YYYYMMDD, valid to the end of that Sudan day, at most 8 days ahead */
+  function mailUp(){try{var m=(location.search.match(/[?&]u=(\d{8})/)||[])[1];if(!m)return null;var end=Date.UTC(+m.slice(0,4),+m.slice(4,6)-1,+m.slice(6,8),21,59,59);
+    if(now()>end||end-now()>8*864e5)return null;return {code:"UP30",label:"خصم خطوتك الجاية",end:end,items:pcts(EDU,30,pcts(BUNDLES,30)),wa:{bdb:30,cgb:30}}}catch(e){return null}}
+  function coupon(code,item){code=String(code||"").toUpperCase();var o=offers().filter(function(x){return x.code===code})[0];if(!o&&code==="UP30")o=mailUp();if(!o)return null;var p=o.items[item]||0;return p?{code:o.code,pct:p,label:o.label,end:o.end}:null}
   function markBought(item){ls("mu_bought",JSON.stringify({item:item,t:now()}))}
   function left(end){var s=Math.max(0,Math.floor((end-now())/1e3)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h<10?"0":"")+h+":"+(m<10?"0":"")+m+":"+(x<10?"0":"")+x}
   function tick(el,end){var f=function(){el.textContent=left(end);if(now()<end)setTimeout(f,1000)};f()}
