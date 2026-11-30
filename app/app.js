@@ -313,7 +313,7 @@ function demoEvents(){var E=[],P=['/site/','/site/academy/','/site/pay/','/site/
   return E.sort(function(a,b){return a.ts<b.ts?-1:1})}
 
 var VT=null;
-function pVisitors(m){var E=[],C=[],day=today(),since=new Date(Date.now()-15*864e5).toISOString();
+function pVisitors(m){var per=14;try{per=+localStorage.getItem('mu_vper')||14}catch(x){}var E=[],C=[],day=today(),since=new Date(Date.now()-(per+1)*864e5).toISOString();
   function load(after){if(DB.mode=='demo')return Promise.resolve(after?[]:demoEvents());
     return DB.list('site_events',{gte:['ts',after||since],order:['ts',true],limit:40000,fresh:true})}
   return Promise.all([load(),DB.list('contacts',{select:'id,name,phone,email',limit:10000}).catch(function(){return []})]).then(function(r){E=r[0];C=r[1];draw();
@@ -322,18 +322,23 @@ function pVisitors(m){var E=[],C=[],day=today(),since=new Date(Date.now()-15*864
   function(e){var msg=String(e&&e.message||e);if(/site_events|schema cache|does not exist|PGRST205|42P01/i.test(msg)){
     m.innerHTML=head('الزوار','كل زائر للموقع: دخل من وين، شاف شنو، ضغط على شنو، وقعد قدر كم.')+'<div class="card"><h2>خطوة وحدة عشان التتبع يشتغل</h2><p>كود التتبع اتركّب في كل صفحات الموقع، بس محتاج كود الإعداد يتشغّل مرة وحدة في Supabase عشان الزيارات تتحفظ.</p><p style="margin-top:8px">من <a href="#/settings">الإعدادات</a> اضغط «انسخ كود الإعداد»، الصقو في SQL Editor ودوس Run. بعدها الصفحة دي بتبدأ تتملى براها.</p></div>';return}throw e});
   function draw(quiet){var M=vModel(E,C),R=vReport(M,day),now=Date.now(),on={};E.forEach(function(e){if(now-new Date(e.ts)<5*60e3)on[e.vid]=1});var online=Object.keys(on).length;
-    var days=[];for(var i=13;i>=0;i--){var dd=addDays(today(),-i);days.push({d:dd,n:M.S.filter(function(s){return s.day==dd}).length})}var mx=Math.max.apply(null,days.map(function(x){return x.n}).concat([1]));
+    /* chart buckets: days for 14 days, weeks for 3 months, months for a year */
+    var days=[],cnt={};M.S.forEach(function(s){cnt[s.day]=(cnt[s.day]||0)+1});
+    if(per<=14){for(var i=13;i>=0;i--){var dd=addDays(today(),-i);days.push({d:dd.slice(5),n:cnt[dd]||0})}}
+    else if(per<=90){for(var w=12;w>=0;w--){var n0=0,e0=addDays(today(),-w*7);for(var q=0;q<7;q++)n0+=cnt[addDays(e0,-q)]||0;days.push({d:'أسبوع '+addDays(e0,-6).slice(5),n:n0})}}
+    else{var mm={};Object.keys(cnt).forEach(function(k){mm[k.slice(0,7)]=(mm[k.slice(0,7)]||0)+cnt[k]});for(var z=11;z>=0;z--){var dt=new Date();dt.setDate(1);dt.setMonth(dt.getMonth()-z);var key=dt.toLocaleDateString('en-CA',{timeZone:TZ}).slice(0,7);days.push({d:key,n:mm[key]||0})}}
+    var PL={14:'آخر 14 يوم',90:'آخر 3 شهور',365:'آخر سنة'},mx=Math.max.apply(null,days.map(function(x){return x.n}).concat([1]));
     var tk=E.slice(-40).reverse().filter(function(e){return e.type!='hb'}).slice(0,24).map(function(e){var cls=e.type=='lead'||e.type=='click'?'up':e.type=='leave'&&(e.dur||0)<10?'dn':'';
       var t=e.type=='view'?'فتح '+pgName(e.path):e.type=='click'?'ضغط «'+(e.label||'')+'» في '+pgName(e.path):e.type=='lead'?'ساب بياناتو 🎯':'طلع من '+pgName(e.path)+' بعد '+dur(e.dur);
       return '<span class="ti '+cls+'">'+(cls=='up'?'▲':cls=='dn'?'▼':'●')+' '+esc(t)+' · '+devIc(e.device)+' · '+ago(e.ts)+'</span>'}).join('');
     function kp(v,l,cur,prev,inv,fmt){var dl=prev?Math.round((cur-prev)/prev*100):0,good=inv?dl<0:dl>0;return '<div class="card kpi"><span class="l">'+l+'</span><span class="v num">'+v+'</span><span class="s">'+(prev?'<span class="'+(dl==0?'':good?'up':'dn')+'">'+(dl>0?'▲ ':dl<0?'▼ ':'')+Math.abs(dl)+'%</span> عن اليوم القبلو':'&nbsp;')+'</span></div>'}
     var a=R.a,b=R.b,VS=Object.keys(M.V).map(function(k){return M.V[k]}).filter(function(v){return v.S.some(function(s){return s.day==day})}).sort(function(x,y){return y.score-x.score});
     var dopt='';for(var j=0;j<14;j++){var dd2=addDays(today(),-j);dopt+='<option value="'+dd2+'"'+(dd2==day?' selected':'')+'>'+(j==0?'النهارده':j==1?'أمس':fdate(dd2))+'</option>'}
-    m.innerHTML=head('الزوار','كل زائر للموقع: دخل من وين، شاف شنو، ضغط على شنو، وقعد قدر كم. بيتحدّث براهو كل 20 ثانية.','<select class="in" id="vday" style="width:auto">'+dopt+'</select>')+
+    m.innerHTML=head('الزوار','كل زائر للموقع: دخل من وين، شاف شنو، ضغط على شنو، وقعد قدر كم. بيتحدّث براهو كل 20 ثانية.','<select class="in" id="vper" style="width:auto">'+[14,90,365].map(function(k){return '<option value="'+k+'"'+(k==per?' selected':'')+'>'+PL[k]+'</option>'}).join('')+'</select><select class="in" id="vday" style="width:auto">'+dopt+'</select>')+
       '<div class="tick card"><span class="live"><i></i> لايف · <b class="num">'+online+'</b> في الموقع هسي</span><div class="trk"><div class="mv">'+(tk||'<span class="ti">لسه ما في حركة</span>')+(tk?tk:'')+'</div></div></div>'+
       '<div class="grid g4 sec">'+kp(a.visits,'زيارات',a.visits,b.visits)+kp(a.people,'أشخاص ('+a.fresh+' جدد)',a.people,b.people)+kp(Math.floor(a.avg/60)+':'+('0'+Math.round(a.avg%60)).slice(-2),'متوسط القعدة (دقيقة)',a.avg,b.avg)+kp(a.br+'%','طلعوا طوالي',a.br,b.br,true)+'</div>'+
       '<div class="card sec ai"><h2>🧠 محلل السلوك: تقرير '+(day==today()?'النهارده':fdate(day))+'</h2><ul class="rep">'+R.lines.map(function(l){return '<li>'+l+'</li>'}).join('')+'</ul><div class="note"><b>الخطوة الوحدة لبكرة:</b> '+R.next+'</div><p class="dim" style="font-size:11px;margin-top:8px">التحليل بقواعد منهجية Mind Up + معادلة القيمة (Hormozi) + سلوك الشراء. مجرد قراءة للأرقام: ما بيرسل أي رسالة لأي زول.</p></div>'+
-      '<div class="grid g2 sec"><div class="card"><h2>الزيارات آخر 14 يوم</h2><div class="bars">'+days.map(function(x){return '<i class="'+(x.n?'':'z')+'" style="height:'+(x.n?Math.max(4,x.n/mx*100):3)+'%" data-t="'+x.d.slice(5)+' · '+x.n+' زيارة"></i>'}).join('')+'</div></div>'+
+      '<div class="grid g2 sec"><div class="card"><h2>الزيارات '+PL[per]+' <span class="dim num" style="font-size:13px">('+M.S.length+')</span></h2><div class="bars">'+days.map(function(x){return '<i class="'+(x.n?'':'z')+'" style="height:'+(x.n?Math.max(4,x.n/mx*100):3)+'%" data-t="'+x.d+' · '+x.n+' زيارة"></i>'}).join('')+'</div></div>'+
       '<div class="card"><h2>القمع (النهارده)</h2>'+[['زاروا الموقع',a.visits],['شافوا العروض والأسعار',a.offer],['ضغطوا دفع أو واتساب',a.act],['سابوا بياناتهم',a.leads]].map(function(f){return '<div class="fn"><span>'+f[0]+'</span><b class="num">'+f[1]+'</b><div class="bar"><i style="width:'+(a.visits?Math.max(2,f[1]/a.visits*100):0)+'%"></i></div></div>'}).join('')+'</div></div>'+
       '<div class="card sec"><h2>الزوار ('+VS.length+')</h2><div class="list">'+(VS.map(function(v){var nm=v.contact?esc(v.contact.name):v.lead&&v.lead.name?esc(v.lead.name):'زائر #'+esc(v.vid.slice(-5));
         return '<div class="row click" data-v="'+esc(v.vid)+'"><span class="chip '+(v.temp=='hot'?'g':v.temp=='warm'?'a':'')+' num">'+v.score+'</span><div class="grow"><div class="t">'+nm+' · <span class="dim">'+esc(v.stage)+'</span></div><div class="sub">'+devIc(v.device)+' '+esc(srcName(v.S[0]))+' · '+v.views+' صفحة · '+dur(v.dur)+(v.sessions>1?' · '+v.sessions+' زيارات':'')+' · '+ago(v.last)+'</div></div>'+(v.contact?'<a class="btn sm" href="#/contact/'+v.contact.id+'" onclick="event.stopPropagation()">العميل</a>':'')+'</div>'}).join('')||'<div class="empty">ما في زوار في اليوم ده</div>')+'</div></div>'+
@@ -341,6 +346,7 @@ function pVisitors(m){var E=[],C=[],day=today(),since=new Date(Date.now()-15*864
         (R.PGS.map(function(g){return '<tr><td>'+esc(pgName(g.p))+'</td><td class="num">'+g.views+'</td><td class="num">'+dur(g.avg)+'</td><td class="num hide-m">'+g.sc+'%</td><td class="num">'+g.er+'%</td></tr>'}).join('')||'<tr><td colspan="5" class="empty">—</td></tr>')+'</tbody></table></div>'+
       '<div class="card"><h2>المصادر</h2><div class="list">'+(R.SRC.map(function(s){return '<div class="row"><div class="grow">'+esc(s[0])+'</div><b class="num">'+s[1]+'</b></div>'}).join('')||'<div class="empty">—</div>')+'</div></div></div>';
     $('#vday').onchange=function(){day=this.value;draw()};
+    $('#vper').onchange=function(){try{localStorage.setItem('mu_vper',this.value)}catch(x){}clearInterval(VT);route()};
     $$('[data-v]',m).forEach(function(r){r.onclick=function(){vJourney(M.V[r.dataset.v])}})}}
 function vJourney(v){var nm=v.contact?v.contact.name:v.lead&&v.lead.name||'زائر #'+v.vid.slice(-5);
   modal('رحلة '+esc(nm),'<p><span class="chip '+(v.temp=='hot'?'g':v.temp=='warm'?'a':'')+' num">Score '+v.score+'</span> <b>'+esc(v.stage)+'</b></p>'+(v.why.length?'<p class="dim" style="font-size:13px;margin-top:6px">ليه: '+esc(v.why.join('، '))+'</p>':'')+
