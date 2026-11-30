@@ -689,7 +689,14 @@ function pSettings(m){var live=DB.mode=='live';return (live?Promise.all([DB.list
   '<div class="card sec"><h2>الكتالوج</h2><div class="scroll"><table class="tbl" style="margin-top:8px"><thead><tr><th>الكود</th><th>الاسم</th><th>النوع</th><th>السعر</th></tr></thead><tbody>'+r[2].map(function(p){return '<tr><td class="num">'+esc(p.id)+'</td><td>'+esc(p.name)+'</td><td class="dim">'+esc(p.kind)+'</td><td class="num">'+(p.price_usd?money(p.price_usd):'<span class="dim">بالواتساب</span>')+'</td></tr>'}).join('')+'</tbody></table></div><p class="dim" style="font-size:12px;margin-top:8px">أسعار الموقع بتتعدل من site/config.js. أسعار الخدمات ما بتظهر في الموقع (قرار 27 نوفمبر).</p></div>';
   var s=$('#sync');if(s)s.onclick=function(){busy(s,true);mirror().then(function(n){toast('اتنسخ '+n+' ✓');route()},function(e){busy(s,false);fail(e)})};
   var im=$('#imp');if(im)im.onclick=function(){importCRM(im,$('#impo'))};
-  var iq=$('#isq');if(iq)iq.onclick=function(){fetch('import-setup.sql?v=5').then(function(r){return r.text()}).then(function(s){return navigator.clipboard.writeText(s)}).then(function(){toast('الكود اتنسخ ✓ الصقو في SQL Editor ودوس Run')},function(){toast('ما قدرت أنسخ، جرب تاني',true)})};
+  var iq=$('#isq');if(iq){var SQL='';fetch('import-setup.sql?v=6').then(function(r){return r.text()}).then(function(s){SQL=s});
+    iq.onclick=function(){if(!SQL){toast('ثانية، الكود لسه بيتحمّل…');return}
+      /* copy right inside the tap (phones refuse a copy that waits on a download), else show the code to copy by hand */
+      var ta=d.createElement('textarea');ta.value=SQL;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';d.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,SQL.length);
+      var ok=false;try{ok=d.execCommand('copy')}catch(e){}ta.remove();
+      if(ok){toast('الكود اتنسخ ✓ افتح SQL والصقو ودوس Run');return}
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(SQL).then(function(){toast('الكود اتنسخ ✓ افتح SQL والصقو ودوس Run')},show);else show();
+      function show(){modal('كود الإعداد','<p style="margin-bottom:8px">اضغط جوه المربع، اختار «تحديد الكل» وبعدها «نسخ».</p><textarea class="in" id="sqlx" rows="10" readonly style="font-size:12px;direction:ltr">'+esc(SQL)+'</textarea>',function(mm){var x=$('#sqlx',mm);x.onfocus=function(){x.select()}})}}}
   var icf=$('#icf');if(icf)icf.onchange=function(){if(icf.files[0])importFile(icf.files[0],$('#ico'),$('#icb'))};
   $$('[data-inv]',m).forEach(function(b){b.onclick=function(){invite(b.dataset.inv)}});
   var am=$('#addm');if(am)am.onsubmit=function(ev){ev.preventDefault();var b=$('button',am);busy(b,true);
