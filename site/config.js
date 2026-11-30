@@ -1,6 +1,8 @@
 /* Mind Up website – every number, date, link and payment method lives here. Edit this file only. */
 window.MU = {
   whatsapp: "249119744949",
+  phoneShow: "0119744949",
+  address: "الخرطوم، جوار مقر MTN",
   email: "mindupagency249@gmail.com",
   sdgPerUsd: 12000,
   diagnosisUrl: "https://mindupagency249-rgb.github.io/mind-up/",          /* free diagnosis: starters + small businesses */

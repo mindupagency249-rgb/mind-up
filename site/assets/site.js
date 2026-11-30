@@ -40,10 +40,10 @@
   /* footer */
   var f=d.createElement('footer');
   f.innerHTML='<div class="wrap"><div style="display:grid;gap:12px">'+'<a class="logo" href="'+root+'" aria-label="Mind Up"><img class="lock lg-d" src="'+root+'assets/img/lockup-light-text.png" alt="Mind Up" width="446" height="110"><img class="lock lg-l" src="'+root+'assets/img/lockup-dark-text.png" alt="Mind Up" width="446" height="110"></a>'+
-    '<p>نمو بنظام، ما بالحظ. بنبدأ بالتشخيص، ما بالإعلان.</p><p class="fine">الخرطوم · بنشتغل عن بُعد مع السودان ومصر والخليج</p></div>'+
+    '<p>نمو بنظام، ما بالحظ. بنبدأ بالتشخيص، ما بالإعلان.</p><p class="fine">📍 '+(M.address||'الخرطوم')+' · بنشتغل كمان عن بُعد مع السودان ومصر والخليج</p></div>'+
     '<ul><li><b>المسارات</b></li><li><a href="'+root+'academy/">الأكاديمي</a></li><li><a href="'+root+'small/">المشاريع الصغيرة</a></li><li><a href="'+root+'companies/">الشركات المتوسطة</a></li><li><a href="'+root+'companies/#large">الشركات الكبيرة</a></li></ul>'+
     '<ul><li><b>المكتبة</b></li><li><a href="'+root+'books/start/">حزمة البداية</a></li><li><a href="'+root+'books/growth/">حزمة جذب العملاء</a></li><li><a data-diag="site-'+page+'-footer" href="#">التشخيص المجاني</a></li></ul>'+
-    '<ul><li><b>تواصل</b></li><li><a data-wa="سلام، عندي سؤال" data-code="S-'+page.toUpperCase()+'-FOOT" data-gate href="#">واتساب</a></li><li><a href="mailto:'+M.email+'">'+M.email+'</a></li></ul>'+
+    '<ul><li><b>تواصل</b></li><li><a href="https://wa.me/'+M.whatsapp+'" target="_blank" rel="noopener">واتساب: <bdi dir="ltr">'+(M.phoneShow||M.whatsapp)+'</bdi></a></li><li><a href="tel:+'+M.whatsapp+'">اتصال: <bdi dir="ltr">'+(M.phoneShow||M.whatsapp)+'</bdi></a></li><li><a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('MTN Sudan Khartoum')+'" target="_blank" rel="noopener">📍 '+(M.address||'الخرطوم')+'</a></li><li><a href="mailto:'+M.email+'">'+M.email+'</a></li></ul>'+
     '<p class="fine">© '+now.getFullYear()+' Mind Up Growth Systems</p></div>';
   b.appendChild(f);
 
