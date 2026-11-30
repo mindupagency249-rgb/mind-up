@@ -21,7 +21,7 @@ function normPhone(p){var x=String(p||'').replace(/\D/g,'');if(!x)return null;if
 function wa(phone,text){return 'https://wa.me/'+normPhone(phone)+(text?'?text='+encodeURIComponent(text):'')}
 function uid(){return (crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0;return(c=='x'?r:(r&3|8)).toString(16)}))}
 function toast(t,err){var e=d.createElement('div');e.className='toast'+(err?' err':'');e.textContent=t;d.body.appendChild(e);setTimeout(function(){e.remove()},3200)}
-var ICON={dx:'<path d="M9 3h6M10 3v5L5 18a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-10V3"/><path d="M7.5 14h9"/>',act:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+var ICON={dx:'<path d="M9 3h6M10 3v5L5 18a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-10V3"/><path d="M7.5 14h9"/>',act:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
  home:'<path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.2 2.4 3.5 5.2"/>',
  pipe:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
@@ -226,6 +226,76 @@ function addActivity(CS){var K={note:['📝 ','ملاحظة'],call:['📞 ','م�
       .then(function(c2){return DB.insert('activities',{contact_id:c2.id,entity:'contact',entity_id:c2.id,action:x.kind,summary:K[x.kind][0]+x.text,actor:USER&&USER.email||'demo'})})
       .then(function(){close();toast('اتحفظ في السجل ✓');route()},function(er){busy(b,false);fail(er)})}})}
 
+/* ───────── close probability: every open customer scored from CRM data + site behavior, ranked daily, with the next offer and a ready message.
+   Nothing is sent from here: WhatsApp / email open ready and the founder presses Send. Do-not-contact is excluded; anyone emailed in the last 48h or in the follow-up engine gets WhatsApp, not email. */
+var DVAL={starter:9,freelancer:27,small:250,medium:1800,classA:2500,other:27};
+var SBASE={lead:6,contacted:12,diagnosis:30,proposal:45,negotiation:60,client:40};
+function cScore(c,X){var p=SBASE[c.stage]||6,why=[],o=X.ord[c.id],a=X.act[c.id]||{},v=X.vis[c.id],dx=parseInt(dg(c,'Score'),10);
+  why.push('المرحلة: '+(L.stage[c.stage]||c.stage||'ليد'));
+  if(c.temperature=='hot'){p+=15;why.push('مصنّف حار 🔥')}else if(c.temperature=='warm'){p+=7;why.push('مصنّف دافي')}
+  if(!isNaN(dx)){if(dx>=61){p+=10;why.push('Score التشخيص '+dx)}else if(dx>=45){p+=5;why.push('Score التشخيص '+dx)}}
+  if(o){p+=25;why.push('عندو طلب ما اكتمل: '+(o.product_name||''))}
+  if(X.paid[c.id]&&c.stage!='client'){p+=10;why.push('دفع قبل كده')}
+  if(a.last){var d=(Date.now()-new Date(a.last))/864e5;if(d<=7){p+=8;why.push('في تواصل آخر 7 أيام')}else if(d>30){p-=8;why.push('ما في تواصل من '+Math.round(d)+' يوم')}}
+  else if((Date.now()-new Date(c.created_at))/864e5>30){p-=5}
+  if(v){if(v.temp=='hot'){p+=15;why.push('سلوكو في الموقع حار ('+v.score+')')}else if(v.temp=='warm'){p+=7;why.push('زار الموقع ('+v.score+')')}}
+  if(c.next_follow_up&&c.next_follow_up<today())why.push('متابعتو متأخرة من '+fdate(c.next_follow_up));
+  p=Math.max(3,Math.min(95,Math.round(p)));
+  var dl=X.deal[c.id],val=dl&&+dl.value_usd||(o&&+o.amount_usd)||DVAL[c.segment]||27;
+  return{p:p,why:why,val:val,ev:Math.round(p*val)/100,o:o,dl:dl,v:v,con:dg(c,'الاختناق (Constraint)'),em48:a.email48,fu:isDx(c)}}
+/* the next offer, from the 4 active offers + the site products (never a price in the first message) */
+function cOffer(c,s){if(s.o)return{t:'يكمّل طلبو: '+(s.o.product_name||''),k:'order'};
+  if(s.dl&&s.dl.product_id)return{t:'صفقة '+s.dl.product_id+' ('+(L.dstage[s.dl.stage]||s.dl.stage)+')',k:'deal'};
+  if(c.segment=='classA')return{t:'RCS: نظام التحكم في الإيرادات (اجتماع)',k:'meet'};
+  if(c.segment=='medium')return{t:'CAS: نظام جذب العملاء (اجتماع)',k:'meet'};
+  if(c.segment=='small')return s.p>=45?{t:'CGB: خطة نمو العملاء',k:'call'}:{t:'BDB: خريطة اتجاه البيزنس',k:'call'};
+  return s.p>=30?{t:'حزمة 9$ أو الكورس',k:'small'}:{t:'الكتيب المجاني + ورشة الأربعاء',k:'free'}}
+function cMsg(c,s,of){var n=c.company||c.segment=='medium'||c.segment=='classA'?(c.name||''):(c.name||'').split(' ')[0],con=s.con?' بخصوص «'+s.con+'»':'';
+  if(of.k=='order')return 'سلام '+n+'، معاك Mind Up 👋\nشفنا طلبك لـ '+(s.o.product_name||'')+' لسه ما اكتمل. لو في أي حاجة وقّفتك في التحويل أو عندك سؤال، رد عليّ هنا وبنحلّها في دقيقة.';
+  if(c.stage=='negotiation'||c.stage=='proposal')return 'سلام '+n+'، معاك Mind Up.\nسؤال واحد بس عشان نعرف العرض مناسب ليك ولا لا: شنو الحاجة الوحيدة لو اتحلّت بتخليك تبدأ الأسبوع ده؟ رد بكلمة وأنا بتصرّف.';
+  if(of.k=='meet')return 'سلام '+n+'، معاك محمد مبارك من Mind Up.\nشفت وضعكم'+con+'، وعندي فكرة محددة ممكن تفرق معاكم في المبيعات خلال 30 يوم. عندك 15 دقيقة الأسبوع ده نوريك ليها؟ بدون أي التزام.';
+  if(of.k=='call')return 'سلام '+n+'، معاك Mind Up.\nراجعنا التشخيص بتاعك'+con+'. في خطوة وحدة لو عملتها الأسبوع ده بتفرق معاك في العملاء. تحب أرسل ليك التفاصيل هنا ولا نتكلم 15 دقيقة؟';
+  if(of.k=='small')return 'سلام '+n+'، معاك Mind Up.\nعندنا حاجة صغيرة بتبدأ بيها تجيب عملاء أكتر، فيها خطوات تطبّقها الليلة. تحب أرسل ليك الرابط؟';
+  return 'سلام '+n+'، معاك Mind Up.\nعملنا دليل مجاني لأصحاب المشاريع، وفي ورشة مجانية يوم الأربعاء. تحب أرسل ليك الروابط؟'}
+
+function pCloser(m){var since=new Date(Date.now()-60*864e5).toISOString(),since30=new Date(Date.now()-30*864e5).toISOString();
+  return Promise.all([DB.list('contacts',{order:['created_at',false],limit:10000}),DB.list('deals',{limit:2000}),DB.list('orders',{order:['created_at',false],limit:3000}),
+    DB.list('activities',{select:'contact_id,action,created_at',gte:['created_at',since],order:['created_at',false],limit:20000}).catch(function(){return []}),
+    (DB.mode=='demo'?Promise.resolve(demoEvents()):DB.list('site_events',{gte:['ts',since30],order:['ts',true],limit:40000}).catch(function(){return []}))]).then(function(r){
+  var CS=r[0],X={ord:{},paid:{},deal:{},act:{},vis:{}};
+  r[2].forEach(function(o){if(!o.contact_id)return;if(/^pending/.test(o.status)&&!X.ord[o.contact_id])X.ord[o.contact_id]=o;if(o.status=='confirmed'||o.status=='delivered')X.paid[o.contact_id]=1});
+  r[1].forEach(function(d){if(d.contact_id&&['won','lost'].indexOf(d.stage)<0&&(!X.deal[d.contact_id]||+d.value_usd>+X.deal[d.contact_id].value_usd))X.deal[d.contact_id]=d});
+  var h48=Date.now()-48*36e5;r[3].forEach(function(a){if(!a.contact_id)return;var x=X.act[a.contact_id]||(X.act[a.contact_id]={last:a.created_at});if(a.action=='email'&&new Date(a.created_at)>h48)x.email48=true});
+  try{var VM=vModel(r[4],CS);Object.keys(VM.V).forEach(function(k){var v=VM.V[k];if(v.contact)X.vis[v.contact.id]=v})}catch(e){}
+  var R=CS.filter(function(c){return !c.do_not_contact&&c.stage!='lost'}).map(function(c){var s=cScore(c,X),of=cOffer(c,s);return{c:c,s:s,of:of}}).sort(function(a,b){return b.s.ev-a.s.ev||b.s.p-a.s.p});
+  var tab='top',F={top:['أحسن 15 النهارده',function(x,i){return i<15}],hot:['حار (50%+)',function(x){return x.s.p>=50}],warm:['دافي (25–49%)',function(x){return x.s.p>=25&&x.s.p<50}],
+    ord:['طلبات ما اكتملت',function(x){return !!x.s.o}],late:['متابعتهم متأخرة',function(x){return x.c.next_follow_up&&x.c.next_follow_up<today()}]};
+  var hot=R.filter(F.hot[1]),pipe=R.filter(function(x){return x.s.p>=25}).reduce(function(t,x){return t+x.s.ev},0);
+  m.innerHTML=head('فرص الإغلاق','احتمال إن كل عميل يقفل، محسوب من مرحلتو وحرارتو وتشخيصو وطلباتو وتواصلو وسلوكو في الموقع. مرتبين بالقيمة المتوقعة (الاحتمال × قيمة الصفقة).')+
+    '<div class="grid g4 sec">'+[[hot.length,'عملاء حارين','احتمال 50% وفوق'],[money(Math.round(pipe)),'قيمة متوقعة','الحارين والدافيين'],[R.filter(F.ord[1]).length,'طلبات ما اكتملت','أسرع فلوس'],[R.filter(F.late[1]).length,'متابعات متأخرة','من الكل']]
+      .map(function(k){return '<div class="card kpi"><span class="l">'+k[1]+'</span><span class="v num">'+k[0]+'</span><span class="s">'+k[2]+'</span></div>'}).join('')+'</div>'+
+    '<div class="ctabs" id="ct"></div><div class="card"><div class="list" id="cl"></div></div>'+
+    '<p class="dim" style="font-size:11px;margin-top:8px">القواعد: الممنوعين من التواصل ما بيظهروا. أي زول اتبعت ليهو إيميل آخر 48 ساعة أو جوه محرك الفولو أب، الزرار بيقترح واتساب بدل الإيميل عشان ما يجيهو إيميلين. ما في حاجة بتترسل براها: إنت البتضغط Send.</p>';
+  function draw(){$('#ct').innerHTML=Object.keys(F).map(function(k){return '<button class="ctab'+(k==tab?' on':'')+'" data-k="'+k+'">'+F[k][0]+' <b>'+R.filter(F[k][1]).length+'</b></button>'}).join('');
+    $$('#ct .ctab').forEach(function(b){b.onclick=function(){tab=b.dataset.k;draw()}});
+    $('#cl').innerHTML=R.filter(F[tab][1]).slice(0,100).map(function(x,i){var c=x.c,s=x.s;return '<div class="row click" data-i="'+R.indexOf(x)+'"><span class="chip '+(s.p>=50?'g':s.p>=25?'a':'')+' num">'+s.p+'%</span><div class="grow"><div class="t">'+esc(c.name)+' <span class="dim" style="font-size:12px">· '+esc(L.seg[c.segment]||'')+'</span></div><div class="sub">'+esc(x.of.t)+' · قيمة '+money(s.val)+' · '+esc(s.why.slice(1,3).join('، '))+'</div></div><button class="btn sm pri">تواصل</button></div>'}).join('')||'<div class="empty">ما في عملاء هنا</div>';
+    $$('#cl .row').forEach(function(rw){rw.onclick=function(){cOpen(R[+rw.dataset.i],draw)}})}
+  draw()})}
+function cOpen(x,redraw){var c=x.c,s=x.s,of=x.of,msg=cMsg(c,s,of),noMail=s.em48||s.fu,big=c.segment=='medium'||c.segment=='classA';
+  modal(esc(c.name)+' · <span class="num">'+s.p+'%</span>','<p><b>العرض الجاي:</b> '+esc(of.t)+' · القيمة المتوقعة <span class="num">'+money(Math.round(s.ev))+'</span></p>'+
+    '<p class="dim" style="font-size:13px;margin:6px 0">ليه: '+esc(s.why.join('، '))+'</p>'+(s.v?'<p style="font-size:13px">🧭 في الموقع: '+esc(s.v.stage)+' · '+s.v.views+' صفحة · '+dur(s.v.dur)+'</p>':'')+
+    (big?'<p class="chip a" style="margin:6px 0">شركة '+esc(L.seg[c.segment])+': إنت البترسل بنفسك</p>':'')+
+    '<label class="fld" style="margin-top:8px">الرسالة (عدّلها لو عايز)<textarea class="in" id="cm" rows="6">'+esc(msg)+'</textarea></label>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+(c.phone?'<a class="btn pri wa" id="cw" target="_blank" rel="noopener" href="#">واتساب ✓</a>':'')+
+    (c.email&&!noMail?'<a class="btn" id="ce" target="_blank" rel="noopener" href="#">إيميل ✉️</a>':'')+'<a class="btn" href="#/contact/'+c.id+'">ملف العميل</a></div>'+
+    (c.email&&noMail?'<p class="dim" style="font-size:12px;margin-top:6px">الإيميل مقفول هنا: '+(s.em48?'اتبعت ليهو إيميل آخر 48 ساعة.':'هو جوه محرك الفولو أب وبيجيهو إيميل يومي.')+' استعمل واتساب.</p>':'')+
+    (!c.phone&&!(c.email&&!noMail)?'<p class="chip r" style="margin-top:8px">ما عندو رقم ولا إيميل متاح</p>':'')+
+    '<p class="dim" style="font-size:12px;margin-top:10px">لمن تضغط واتساب أو إيميل بيتسجّل في سجل النشاط، والمتابعة الجاية بتتحط بعد يومين.</p>',function(mm,close){
+    function done(kind){var t=$('#cm',mm).value;DB.insert('activities',{contact_id:c.id,entity:'contact',entity_id:c.id,action:kind,summary:(kind=='email'?'✉️ ':'💬 ')+'فرص الإغلاق ('+s.p+'%): '+t.slice(0,300),actor:USER&&USER.email||'demo'}).catch(function(){});
+      var up={next_follow_up:addDays(today(),2)};if(c.stage=='lead')up.stage='contacted';DB.update('contacts',c.id,up).then(function(){Object.assign(c,up)}).catch(function(){});s.em48=s.em48||kind=='email';toast('اتسجّل ✓ المتابعة الجاية بعد يومين');setTimeout(function(){close();redraw()},400)}
+    var w=$('#cw',mm);if(w)w.onclick=function(){w.href=wa(c.phone,$('#cm',mm).value);done('whatsapp')};
+    var e=$('#ce',mm);if(e)e.onclick=function(){var x2={to:c.email,su:'Mind Up · '+(c.name||'').split(' ')[0],body:$('#cm',mm).value};e.href=MOB?mailtoUrl(x2):gmailUrl(x2);if(MOB)e.removeAttribute('target');done('email')}})}
+
 /* ───────── website visitors: live ticker, daily numbers, each visitor's path, and the behavior analyst (site_events from t.js) */
 var PG={'/':'التشخيص المجاني','/index.html':'التشخيص المجاني','/diagnosis/':'التشخيص','/site/':'الرئيسية','/site/index.html':'الرئيسية','/site/pay/':'صفحة الدفع','/site/academy/':'الأكاديمية',
   '/site/workshop/':'الورشة المجانية','/site/workshop/offer/':'عرض الورشة','/site/small/':'المشاريع الصغيرة','/site/companies/':'صفحة الشركات','/site/thanks/':'شكراً (بعد الطلب)',
@@ -399,7 +469,7 @@ function pEvent(m,id){return evRegs().then(function(E){var R=E.R.filter(function
   draw()})}
 
 /* ───────── shell & router */
-var NAV=[['','الرئيسية','home'],['contacts','العملاء','users'],['diagnosis','التشخيص','dx'],['pipeline','الصفقات','pipe'],['orders','الطلبات','cart'],['payments','المدفوعات','cash'],['workshops','الورش','cal'],['tasks','المهام','check'],['capture','إدخال سريع','bolt'],['visitors','الزوار','eye'],['activity','سجل النشاط','act'],['reports','التقارير','chart'],['settings','الإعدادات','cog']];
+var NAV=[['','الرئيسية','home'],['contacts','العملاء','users'],['diagnosis','التشخيص','dx'],['closer','فرص الإغلاق','target'],['pipeline','الصفقات','pipe'],['orders','الطلبات','cart'],['payments','المدفوعات','cash'],['workshops','الورش','cal'],['tasks','المهام','check'],['capture','إدخال سريع','bolt'],['visitors','الزوار','eye'],['activity','سجل النشاط','act'],['reports','التقارير','chart'],['settings','الإعدادات','cog']];
 function shell(){app.innerHTML='<div class="shell"><aside class="side"><div class="brand"><div><b>MIND UP</b><small>GROWTH OS</small></div><img src="../site/assets/img/logo-white.png" alt=""></div>'+
   NAV.map(function(n){return '<a class="nav'+(['reports','settings','tasks','capture','activity'].indexOf(n[0])>-1?' more':'')+'" href="#/'+n[0]+'" data-r="'+n[0]+'">'+ic(n[2])+'<span>'+n[1]+'</span>'+(n[0]=='orders'?'<span class="badge hide" id="bOrders"></span>':'')+'</a>'}).join('')+
   '<div class="foot"><span class="dim" id="who"></span><a href="#" id="theme">🌓 فاتح / غامق</a><a href="#" id="out">تسجيل خروج</a></div></aside><main id="main"></main></div>';
@@ -411,7 +481,7 @@ function shell(){app.innerHTML='<div class="shell"><aside class="side"><div clas
 function route(){var h=location.hash.replace(/^#\/?/,'').split('?')[0].split('/'),p=h[0]||'';
   $$('.side a.nav').forEach(function(a){var r=a.getAttribute('data-r');a.classList.toggle('on',r==p||(p=='contact'&&r=='contacts')||((p=='workshop'||p=='event')&&r=='workshops'))});
   var m=$('#main');m.innerHTML='<div class="empty"><span class="spin"></span></div>';scrollTo(0,0);
-  var fn={'':pDash,contacts:pContacts,contact:pContact,pipeline:pPipeline,orders:pOrders,payments:pPayments,workshops:pWorkshops,workshop:pWorkshop,tasks:pTasks,reports:pReports,settings:pSettings,event:pEvent,diagnosis:pDiagnosis,activity:pActivity,capture:pCapture,visitors:pVisitors}[p]||pDash;
+  var fn={'':pDash,contacts:pContacts,contact:pContact,pipeline:pPipeline,orders:pOrders,payments:pPayments,workshops:pWorkshops,workshop:pWorkshop,tasks:pTasks,reports:pReports,settings:pSettings,event:pEvent,diagnosis:pDiagnosis,activity:pActivity,capture:pCapture,visitors:pVisitors,closer:pCloser}[p]||pDash;
   Promise.resolve().then(function(){return fn(m,h[1])}).catch(function(e){console.error(e);m.innerHTML='<div class="card empty">حصلت مشكلة في التحميل: '+esc(e.message||e)+'<br><br><button class="btn" onclick="location.reload()">إعادة المحاولة</button></div>'});
   badge()}
 function badge(){DB.list('orders',{in:['status',['pending_confirm','pending_receipt']],select:'id'}).then(function(r){var b=$('#bOrders');if(!b)return;b.textContent=r.length;b.classList.toggle('hide',!r.length)}).catch(function(){})}
