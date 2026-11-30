@@ -164,7 +164,7 @@
   if(W&&M.academy){var days=['الأحد','الاتنين','التلاتا','الأربعا','الخميس','الجمعة','السبت'],n=0;
     M.academy.workshops.forEach(function(w){var t=new Date(w.date);if(t<now)return;n++;
       var p=w.price?('<b>$'+w.price+'</b><small>بتتخصم من الكورس</small>'):'<b class="grad">مجانية</b>';
-      var li=d.createElement('li');li.innerHTML='<span><b>'+w.name+'</b><br><small class="muted">'+days[t.getDay()]+' '+t.toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long',timeZone:'Africa/Khartoum'})+'، 8 مساءً بتوقيت السودان</small></span><span class="price" '+(w.price?'data-priced':'')+'>'+p+'</span>';
+      var li=d.createElement('li');li.innerHTML='<span><b>'+w.name+'</b><br><small class="muted">'+days[t.getDay()]+' '+t.toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long',timeZone:'Africa/Khartoum'})+'، 8 مساءً بتوقيت السودان</small></span><span class="price" '+(w.price?'data-priced':'')+'>'+p+(w.price?'':'<a class="btn primary sm" href="'+root+'workshop/?e=ws-'+w.date.slice(0,10)+'">سجّل مجاناً</a>')+'</span>';
       W.appendChild(li)});
     if(!n){W.innerHTML='<li>الورش الجاية بتتعلن قريب. أرسل لينا في الواتساب عشان نبلّغك.</li>'}
     if(!M.showAcademyPrices){W.querySelectorAll('[data-priced]').forEach(function(e){e.classList.add('hide')})}
