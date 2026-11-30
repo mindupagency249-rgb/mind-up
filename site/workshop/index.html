@@ -21,6 +21,12 @@
 .wsx-seg label:has(input:checked){border-color:var(--green-l);background:rgba(35,183,116,.1)}
 .wsx-terms{margin:4px 0 0;padding:14px 18px;border-radius:16px;border:1px solid var(--line);font-size:14px;line-height:1.9}
 .wsx-terms li{margin:0}
+.wsx-timer{display:inline-flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0 0;padding:12px 18px;border-radius:16px;background-color:#b3191f;color:#fff;font-weight:700;box-shadow:0 6px 20px rgba(179,25,31,.35)}
+.wsx-timer .dot{width:10px;height:10px;border-radius:50%;background-color:#fff;animation:wsxp 1.2s ease-in-out infinite}
+.wsx-timer .clk{font:700 20px T8,monospace;direction:ltr;unicode-bidi:isolate;letter-spacing:.5px}
+.wsx-timer.soon{background-color:#e0141c}
+@keyframes wsxp{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.wsx-timer .dot{animation:none}}
 .fr-form textarea{font:400 16px T8,sans-serif;color:var(--ink);background:rgba(var(--fg),.05);border:1px solid rgba(var(--fg),.14);border-radius:14px;padding:14px 16px;width:100%;min-height:80px;resize:vertical}
 </style>
 </head>
@@ -33,6 +39,7 @@
       <h1 id="wsTitle">ورشة مجانية مع أ. محمد مبارك</h1>
       <p class="lead" id="wsLead">ساعة ونص عملية بالدارجة: تطلع منها بخطوات تطبقها في شغلك من بكرة.</p>
       <div class="wsx-meta" id="wsMeta"></div>
+      <div class="wsx-timer hide" id="wsTimer" role="timer" aria-live="off"><span class="dot"></span><span class="lbl">التسجيل بيقفل بعد</span><span class="clk" id="wsClk"></span></div>
     </div>
   </div>
 </section>

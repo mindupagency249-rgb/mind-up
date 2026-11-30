@@ -46,6 +46,13 @@
   if(now>close){ // closed
     $('wsForm').innerHTML='<p class="notice">التسجيل في الورشة دي قفل. الورش الجاية في <a href="../academy/">صفحة الأكاديمي</a>.</p>'; return;
   }
+  (function(){var T=$('wsTimer'),C=$('wsClk');if(!T)return;T.classList.remove('hide');
+    var p2=function(n){return (n<10?'0':'')+n};
+    (function tick(){var ms=close-new Date();if(ms<=0){location.reload();return}
+      var s=Math.floor(ms/1e3),hh=Math.floor(s/3600),mm=Math.floor(s%3600/60),ss=s%60;
+      C.textContent=p2(hh)+':'+p2(mm)+':'+p2(ss);
+      T.classList.toggle('soon',ms<6*36e5);setTimeout(tick,1000)})();
+  })();
   $('wsForm').addEventListener('submit',function(e){e.preventDefault();
     var nm=$('name').value.trim(), ph=$('phone').value.trim(), em=$('email').value.trim().toLowerCase(), goal=$('goal').value.trim(),
         sg=(d.querySelector('input[name=seg]:checked')||{}).value||'', err=$('err');
