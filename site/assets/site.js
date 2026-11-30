@@ -122,7 +122,7 @@
   var TS=d.querySelectorAll('[data-testi]');
   if(TS.length){var sc=d.createElement('script');sc.src=root+'assets/testimonials.js';sc.onload=function(){var A=window.MU_T||[];
     TS.forEach(function(sec){var keys=sec.getAttribute('data-testi').split(','),box=sec.querySelector('.testi');
-      var L=A.filter(function(t){return t.g.some(function(g){return keys.indexOf(g)>-1})});
+      var L=A.filter(function(t){return t.g.some(function(g){return keys.indexOf(g)>-1})}).map(function(t,i){return [t,i]}).sort(function(a,b){return ((b[0].s||3)-(a[0].s||3))||(a[1]-b[1])}).map(function(x){return x[0]});
       if(!L.length){sec.classList.add('hide');return}
       box.innerHTML=L.map(function(t){var e=function(x){return x.replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})};
         return '<figure class="tq rv in"><span class="tg2">'+e(t.c)+'</span>'+(t.i?'<img class="shot" src="'+root+'assets/img/testi/'+t.i+'" alt="«'+e(t.q).replace(/"/g,'&quot;')+'»" loading="lazy">':'<blockquote>«'+e(t.q)+'»</blockquote>')+'<figcaption>'+e(t.w)+'</figcaption></figure>'}).join('');
