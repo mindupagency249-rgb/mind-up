@@ -515,12 +515,14 @@ window.MU_Q = {
         : {k:"system", t: cas? "Client Acquisition System™" : rcs? "Revenue Conversion System™" : "أنظمة النمو للشركات المتوسطة", d: cas? "النظام البيعالج جلب العملاء: تدفق ثابت من عملاء محتملين مؤهلين." : rcs? "النظام البيعالج التحويل: الاستفسارات تتحول لمبيعات بنظام، مش بمجهود أفراد." : "نظامين حسب موضع الخلل. علّمنا ليكم الأنسب حسب إجاباتكم.", cta:"شوف النظام المناسب", href:link("companies/",D, cas?"#cas":rcs?"#rcs":"#medium")};
       var call={k:"call", t: seg==="classA"? "لقاء مع أ. محمد مبارك" : "مكالمة 20 دقيقة نراجع النتيجة", d:"بتفتح صفحة الشركات وفيها فورم قصير، بياناتكم من التشخيص متعبية فيهو. بعدها بيتواصل معاكم أ. محمد مبارك.", cta: seg==="classA"? "اطلب اللقاء":"احجز المكالمة", href:link("companies/",D,"#"+(seg==="classA"?"large":"medium"),"&open=call")};
       var tools={k:"tools", t:"أدوات النمو: احسبوا أرقامكم", d:"حاسبات مجانية لتكلفة جلب العميل ونسبة التحويل وقيمة العميل، قبل أي قرار ميزانية.", cta:"افتح الأدوات", href:link("companies/",D,"#tools")};
-      return [sys, call, tools];
+      var bk=window.MUPromo?MUPromo.book(K):null;
+      var book=bk?{k:"book", t:"كتيب مقترح لفريقكم: «"+bk.t+"»", d:bk.why+" أول كتيب في حزمة 15 كتيب بسعر كتيب واحد.", cta:"شوف الكتيب", href:link("books/"+bk.b+"/",D)}:null;
+      return book? [sys, call, tools, book] : [sys, call, tools];
     }
     var bundle = /leads|conversion|retention|profit|data/.test(K)? "growth":"start";
     var o=[
       {k:"free", t:"عايز أتعلّم براي: الكتيب المجاني", d:"«دليل أصحاب المشاريع»: 163 صفحة بالدارجة عن التسويق والبيع في السودان. حمّلو هسي.", cta:"حمّل الكتيب", href:link("books/free/",D,"#get")},
-      {k:"bundle", t: bundle==="growth"? "حزمة جذب العملاء وزيادة المبيعات" : "حزمة البداية", d:"15 كتيب وورشتين مسجّلتين، مرتّبين يبدأوا بالمشكلة اللي طلعت عندك. تدفع وتستلم في الإيميل.", cta:"شوف الحزمة", href:link("books/"+bundle+"/",D)},
+      {k:"bundle", t: (window.MUPromo? "كتيبك المقترح: «"+MUPromo.book(K).t+"»" : (bundle==="growth"? "حزمة جذب العملاء وزيادة المبيعات" : "حزمة البداية")), d:(window.MUPromo? MUPromo.book(K).why+" بتلقاهو أول كتيب في حزمة 15 كتيب وورشتين مسجّلتين، بسعر كتيب واحد." : "15 كتيب وورشتين مسجّلتين، مرتّبين يبدأوا بالمشكلة اللي طلعت عندك. تدفع وتستلم في الإيميل."), cta:"شوف الحزمة", href:link("books/"+(window.MUPromo?MUPromo.book(K).b:bundle)+"/",D)},
       {k:"academy", t:"الأكاديمي: ورش وكورس", d:"ورش أسبوعية وكورس «ماكينة جذب العملاء»، تتعلّم فيها التطبيق خطوة بخطوة مع ناس في نفس مرحلتك.", cta:"شوف الأكاديمي", href:link("academy/",D)},
       {k:"consult", t:"استشارة مدفوعة: اتجاه وخطة 90 يوم", d:"جلسة تشخيص مع أ. محمد مبارك، وتقرير وخطة 90 يوم على "+(seg==="freelancer"?"شغلك":"بزنسك")+" بالذات (عرض Business Direction Blueprint).", cta:"شوف الاستشارة", href:link("small/",D,"#bdb")}
     ];
@@ -560,6 +562,8 @@ window.MU_Q = {
     h+='<button type="button" class="btn ghost" id="dxPrint">احفظ التشخيص (PDF)</button></div>';
     card.innerHTML=h; window.scrollTo({top:card.offsetTop-10,behavior:"smooth"});
     var pb=document.getElementById("dxPrint"); if(pb) pb.onclick=function(){window.print();};
+    // founder 30 Nov: booklet for their constraint + first-purchase / Thursday / Friday offer with a countdown
+    if(window.MUPromo) setTimeout(function(){MUPromo.popup({key:D.key,seg:p.segment,root:"site/",src:"dx"});},6000);
     // founder 27 Nov: record which paid option was clicked (Apps Script writes column AA, no new row, no email)
     try{localStorage.setItem("mu_dx",JSON.stringify({name:p.name||"",phone:p.whatsapp||"",email:p.email||"",business:p.business||"",seg:p.segment||"",key:D.key,t:Date.now()}));}catch(e){}
     var OPT_AR={free:"الموقع: كتيب مجاني", bundle:"الموقع: حزمة الكتيبات", academy:"الموقع: الأكاديمي", consult:"الموقع: استشارة مدفوعة (BDB)", partner:"الموقع: شريك نمو شهري (CGB)", system:"الموقع: نظام النمو للشركات", call:"الموقع: طلب مكالمة/لقاء", tools:"الموقع: أدوات النمو"}, sent={};
@@ -589,5 +593,6 @@ body{padding-bottom:72px}
 <a class="c" href="tel:+249119744949" aria-label="اتصل بنا"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>اتصل</a>
 </div>
 <!-- /MU contact FAB -->
+<script src="site/assets/promo.js"></script>
 <script src="t.js" defer></script><!-- mind-up analytics -->
 </body></html>

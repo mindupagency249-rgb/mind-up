@@ -214,3 +214,8 @@
     if(q.get('open')=='call')setTimeout(function(){gateOpen('S-DX-'+k.toUpperCase(),false)},700);
   })();
 })();
+
+/* offers bar (site/assets/promo.js): Thursday, Friday, first purchase, upgrade */
+(function(){var r=(document.body.getAttribute('data-root')||'./');function go(){if(!window.MUPromo)return;MUPromo.banner(r);
+  /* small-business packages: the live code rides in the WhatsApp message */
+  var o=MUPromo.offers().filter(function(x){return x.wa&&x.wa.bdb})[0];if(o)document.querySelectorAll('a[data-code="S-SMALL-BDB"],a[data-code="S-SMALL-CGB"]').forEach(function(a){var c=a.getAttribute('data-code');a.href=MUwa(a.getAttribute('data-wa')+'\nكود الخصم: '+o.code+' ('+o.label+' 30%)',c)})}if(window.MUPromo)go();else{var s=document.createElement('script');s.src=r+'assets/promo.js';s.onload=go;document.head.appendChild(s)}})();

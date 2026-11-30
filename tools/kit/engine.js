@@ -180,6 +180,11 @@
       h+='<a class="cta nx'+(o.rec?'':' g')+'" href="'+o.href+'"><b>'+window.MU.esc(o.cta)+' ←</b><small>'+window.MU.esc(o.t)+': '+window.MU.esc(o.d)+'</small></a>';
     });
     if(!big) h+='<a class="cta nx g" href="../../">أعمل التشخيص المجاني الكامل لبزنسك ←</a>';
+    // founder 30 Nov: booklet for the constraint (every segment) + the live offer popup (site/assets/promo.js)
+    var BKT={leads:"نظام اكتساب العملاء بالمحتوى",conversion:"أساسيات المبيعات الحديثة",delivery:"خارطة بناء نظام جذب العملاء",retention:"النمو المستدام",profit:"معادلة النمو الخفية: CAC و LTV"}, bb=(k==="leads"||k==="conversion"||k==="delivery"||k==="retention"||k==="profit")?"growth":"start";
+    h+='<a class="cta nx g" href="'+S+'books/'+bb+'/'+q+'"><b>كتيبك المقترح: «'+window.MU.esc(BKT[k]||BKT.leads)+'» ←</b><small>أول كتيب في حزمة 15 كتيب بسعر كتيب واحد'+(big?'، مفيد لفريقكم':'')+'.</small></a>';
+    setTimeout(function(){function go(){if(window.MUPromo)window.MUPromo.popup({key:k,seg:L.seg,root:S,src:"tool-"+T.id});}
+      if(window.MUPromo)go();else{var s=document.createElement("script");s.src=S+"assets/promo.js";s.onload=go;document.head.appendChild(s);}},6000);
     h+='<p class="hint">الأرقام دي محسوبة من إجاباتك إنت.</p></div>';
     return h;
   }
