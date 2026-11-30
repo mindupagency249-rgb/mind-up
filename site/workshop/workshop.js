@@ -15,7 +15,7 @@
   var closeTxt=close.toLocaleDateString('ar-EG-u-nu-latn',Object.assign({weekday:'long',day:'numeric',month:'long'},KH));
   $('wsTitle').textContent='ورشة مجانية: '+W.name;
   $('wsMeta').innerHTML='<span>'+day+'</span><span>8 مساءً بتوقيت السودان</span><span>ساعة ونص · أونلاين</span><span>مجانية</span>';
-  $('wsTerms').innerHTML=['الورشة مجانية، والمقاعد محدودة بـ100.','التسجيل بيقفل '+closeTxt+' الساعة 6 المغرب.','رابط الورشة بيوصلك في الواتساب والإيميل يوم الورشة، فاكتب رقم صحيح.','احضر في الزمن. الأسئلة في آخر نص ساعة.']
+  $('wsTerms').innerHTML=['الورشة مجانية، والمقاعد محدودة بـ250.','التسجيل بيقفل '+closeTxt+' الساعة 6 المغرب.','رابط الورشة بيوصلك في الواتساب والإيميل يوم الورشة، فاكتب رقم صحيح.','احضر في الزمن. الأسئلة في آخر نص ساعة.']
     .map(function(t){return '<li>'+t+'</li>'}).join('');
   var src=(q.get('src')||'').replace(/[^a-z0-9_-]/gi,'').slice(0,20), test=/[?&]test=1/.test(location.search);
   function phoneOk(v){return v.replace(/\D/g,'').length>=9}
