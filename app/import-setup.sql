@@ -239,5 +239,41 @@ end $$;
 revoke execute on function public.delivery_done(text, uuid, boolean, text) from public;
 grant execute on function public.delivery_done(text, uuid, boolean, text) to anon, authenticated;
 
+-- ───────────────────────── website analytics: every visit, click, time on page (from t.js on the site). Members read, the site only writes through track().
+create table if not exists public.site_events (
+  id bigint generated always as identity primary key,
+  ts timestamptz not null default now(),
+  vid text not null, sid text not null,
+  type text not null check (type in ('view','click','leave','hb','lead')),
+  path text, title text, label text, ref text, src text, device text,
+  dur int, scroll int, meta jsonb
+);
+create index if not exists site_events_ts on public.site_events(ts desc);
+create index if not exists site_events_vid on public.site_events(vid, ts);
+alter table public.site_events enable row level security;
+drop policy if exists se_members on public.site_events;
+create policy se_members on public.site_events for select using (public.is_member());
+grant select on public.site_events to authenticated;
+
+create or replace function public.track(p jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  if coalesce(p->>'vid','') = '' or coalesce(p->>'sid','') = '' or jsonb_typeof(p->'e') <> 'array' then return jsonb_build_object('ok', false); end if;
+  insert into site_events(vid, sid, type, path, title, label, ref, src, device, dur, scroll, meta)
+  select left(p->>'vid', 40), left(p->>'sid', 40), e->>'type', left(e->>'path', 200), left(e->>'title', 120), left(e->>'label', 120),
+         left(p->>'ref', 120), left(p->>'src', 60), left(p->>'device', 20),
+         least(greatest(coalesce((e->>'dur')::int, 0), 0), 86400), least(greatest(coalesce((e->>'scroll')::int, 0), 0), 100),
+         case when jsonb_typeof(e->'meta') = 'object' and length((e->'meta')::text) < 600 then e->'meta' end
+    from (select e from jsonb_array_elements(p->'e') e limit 30) x
+   where e->>'type' in ('view','click','leave','hb','lead');
+  get diagnostics n = row_count;
+  -- keep the table small on the free plan: events older than 120 days go
+  if random() < 0.002 then delete from site_events where ts < now() - interval '120 days'; end if;
+  return jsonb_build_object('ok', true, 'n', n);
+end $$;
+revoke execute on function public.track(jsonb) from public;
+grant execute on function public.track(jsonb) to anon, authenticated;
+
 notify pgrst, 'reload schema';
 select 'CRM import ready ✓' as result;
