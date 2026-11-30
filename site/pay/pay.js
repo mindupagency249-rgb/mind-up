@@ -66,6 +66,7 @@
   /* common typos in email domains */
   function typo(e){var p=e.split('@'),dm=p[1]||'',M2={'gmail.com':['gmai.com','gmial.com','gmail.co','gmail.con','gamil.com','gmal.com','gmaill.com','gmail.cm','gmail.om','gnail.com','gmail.comm','g.mail.com'],'yahoo.com':['yaho.com','yahoo.co','yahoo.con','yhoo.com'],'hotmail.com':['hotmai.com','hotmail.co','hotmail.con','hotmial.com','homail.com'],'outlook.com':['outlook.co','outlok.com','outlook.con'],'icloud.com':['iclod.com','icloud.co','icloud.con']};for(var k in M2)if(M2[k].indexOf(dm)>-1)return p[0]+'@'+k;return ''}
   function note(k,t){$('msg').innerHTML=t?'<div class="notice '+k+'">'+t+'</div>':''}
+  var INBOX='https://script.google.com/macros/s/AKfycbypkmlijmb-NVYGN4fnwCGe4raME5Iu_gc4U8HcJE__iBk7ZvV_xZ0nd6Ke9_JVPDZ4/exec';
   function rid(){return 'MU-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase()}
   $('waHelp').href=MUwa('سلام، عندي مشكلة في صفحة الدفع','S-PAY-HELP');
 
@@ -85,6 +86,10 @@
     try{localStorage.setItem('mu_last_order',JSON.stringify({id:order.request_id,item:id,email:email}))}catch(e){}
     var waText='سلام، طلب '+pn+' ($'+usd+')\nالاسم: '+name+'\nالإيميل: '+email+'\nطريقة الدفع: '+order.method+'\nرقم الطلب: '+order.request_id+(needReceipt?'\nدي صورة الإيصال':'');
     var dash=MUdash('intake_order',{request_id:order.request_id,item:id,product:pn,usd:usd,sdg:order.sdg,region:region,method:order.method,name:name,phone:phone,email:email,page:location.href,fileName:order.fileName});
+    /* founder 30 Nov: post-purchase emails run automatically. Copy the order (no receipt) to the live Diagnosis Inbox sheet; the daily post-purchase task reads it. */
+    if(!/[?&]test=1/.test(location.search)){try{var ob=JSON.stringify({name:name,whatsapp:phone,email:email,business:'🛒 طلب شراء – '+pn,source:'🛒 طلب شراء: '+id+(order.coupon?' · '+order.coupon:''),segment_ar:'🛒 طلب شراء',segment:'order',
+      constraint:id,score:usd,tier:'Order',next:'',pain_text:'',order_id:order.request_id,item:id,product:pn,coupon:order.coupon,usd:usd,method:order.method,region:region,page:'pay-order',submitted_at:order.ts});
+      if(!(navigator.sendBeacon&&navigator.sendBeacon(INBOX,new Blob([ob],{type:'text/plain;charset=utf-8'}))))fetch(INBOX,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:ob})}catch(e){}}
     if(!M.ordersEndpoint){var go1=function(){location.href='../thanks/?o='+order.request_id+'&wa='+encodeURIComponent(MUwa(waText,'S-PAY-'+id.toUpperCase()))};$('send').disabled=true;Promise.race([dash,new Promise(function(r){setTimeout(r,4000)})]).then(go1,go1);return}
     var btn=$('send');btn.disabled=true;btn.innerHTML='<span class="spin"></span> بنرسل…';
     var tries=0;(function go(){tries++;fetch(M.ordersEndpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(order)})
