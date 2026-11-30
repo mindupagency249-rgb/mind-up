@@ -543,5 +543,69 @@ on conflict (event_id, contact_id) do update set
   status = case when excluded.status = 'attended' then 'attended' else event_registrations.status end,
   attended_at = coalesce(event_registrations.attended_at, excluded.attended_at);
 
+-- ───────────────────────── product delivery by email: dashboard «تأكيد» → queue → Mind Up sends from its Gmail (hourly)
+create table if not exists public.delivery_requests (
+  id uuid primary key default gen_random_uuid(),
+  order_id uuid references public.orders(id),
+  contact_id uuid references public.contacts(id),
+  request_id text, item text, product_name text,
+  name text, email text not null,
+  status text not null default 'pending' check (status in ('pending','sent','failed','cancelled')),
+  error text, requested_by text default coalesce(auth.jwt()->>'email',''),
+  created_at timestamptz not null default now(), sent_at timestamptz
+);
+create index if not exists delivery_requests_pending on public.delivery_requests(status) where status = 'pending';
+alter table public.delivery_requests enable row level security;
+drop policy if exists dr_members on public.delivery_requests;
+create policy dr_members on public.delivery_requests for all using (public.is_member()) with check (public.is_member());
+grant select, insert, update on public.delivery_requests to authenticated;
+
+-- the sender reads the queue with a key; only its sha256 is stored here (no RLS policy = not readable from the app)
+create table if not exists public.app_keys (name text primary key, sha256 text not null);
+alter table public.app_keys enable row level security;
+insert into public.app_keys(name, sha256) values ('delivery', 'd7abe1e6f0e55d1d0ddf94dbe2a3009899ae0d27c93a019889d676a9adad6e69')
+  on conflict (name) do update set sha256 = excluded.sha256;
+
+create or replace function public.delivery_key_ok(k text) returns boolean
+language sql security definer set search_path = public stable as $$
+  select exists (select 1 from app_keys where name = 'delivery' and sha256 = encode(sha256(convert_to(coalesce(k,''), 'UTF8')), 'hex'))
+$$;
+revoke execute on function public.delivery_key_ok(text) from public, anon, authenticated;
+
+create or replace function public.delivery_queue(p_key text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  if not delivery_key_ok(p_key) then raise exception 'not allowed'; end if;
+  return coalesce((select jsonb_agg(jsonb_build_object('id', r.id, 'request_id', r.request_id, 'item', r.item, 'product_name', r.product_name,
+            'name', r.name, 'email', r.email, 'created_at', r.created_at) order by r.created_at)
+          from delivery_requests r left join contacts c on c.id = r.contact_id
+          where r.status = 'pending' and coalesce(c.do_not_contact, false) = false), '[]'::jsonb);
+end $$;
+revoke execute on function public.delivery_queue(text) from public;
+grant execute on function public.delivery_queue(text) to anon, authenticated;
+
+-- p_ok true → sent (and the order becomes «اتسلّم»); false → failed with the reason
+create or replace function public.delivery_done(p_key text, p_id uuid, p_ok boolean, p_note text default null) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare r delivery_requests;
+begin
+  if not delivery_key_ok(p_key) then raise exception 'not allowed'; end if;
+  update delivery_requests set status = case when p_ok then 'sent' else 'failed' end, sent_at = case when p_ok then now() end,
+         error = case when p_ok then null else left(p_note, 500) end
+   where id = p_id and status = 'pending' returning * into r;
+  if r.id is null then return jsonb_build_object('ok', false, 'error', 'not pending'); end if;
+  if p_ok and r.order_id is not null then
+    update orders set status = 'delivered', delivered_at = now() where id = r.order_id and status in ('confirmed','delivered');
+  end if;
+  if r.contact_id is not null then
+    insert into activities(contact_id, entity, entity_id, action, summary, actor)
+    values (r.contact_id, 'contact', r.id::text, 'email',
+            left(case when p_ok then '✉️ اتبعت ليهو في الإيميل: ' else '⚠️ الإيميل ما اتبعت: ' end || coalesce(r.product_name, r.item, '') || coalesce(' · ' || nullif(p_note,''), ''), 500), 'إرسال الطلبات');
+  end if;
+  return jsonb_build_object('ok', true);
+end $$;
+revoke execute on function public.delivery_done(text, uuid, boolean, text) from public;
+grant execute on function public.delivery_done(text, uuid, boolean, text) to anon, authenticated;
+
 notify pgrst, 'reload schema';
 select 'Mind Up App schema ready ✓' as result;
