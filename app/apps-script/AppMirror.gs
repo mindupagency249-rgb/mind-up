@@ -27,7 +27,40 @@ function appRoute_(o) {
   if (o.action === 'app_mirror') return json_(appMirror_(o.rows || []));
   if (o.action === 'app_file') return json_(appFile_(o));
   if (o.action === 'app_export') return json_(appExport_());
+  if (o.action === 'app_deliver') return json_(appDeliver_(o));
   return json_({ ok: false, error: 'unknown action' });
+}
+
+/* Dashboard «تأكيد» → the customer gets the product by email (same email as ticking the box in the orders sheet). */
+function appDeliver_(o) {
+  var em = String(o.email || '').trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return { ok: false, error: 'no email' };
+  var site = 'https://mindupagency249-rgb.github.io/mind-up/';
+  var c = { request_id: o.request_id, item: o.item, name: o.name || '', email: em }, subj, opts = { name: (typeof CFG !== 'undefined' && CFG.SENDER_NAME) || 'Mind Up' };
+  if (o.item === 'free-booklet') {
+    var pdf = site + 'site/assets/free/mindup-owners-guide.pdf';
+    subj = 'الكتيب المجاني: دليل أصحاب المشاريع';
+    opts.htmlBody = wrap_('<h2 style="margin:0 0 12px">الكتيب المجاني 📘</h2><p>سلام ' + c.name + '،</p><p>ده <b>دليل أصحاب المشاريع</b> اللي طلبتو:</p>' +
+      '<p><a style="color:#5EEBA8" href="' + pdf + '">افتح أو نزّل الكتيب</a></p><p>لو عندك أي سؤال كلّمنا في <a href="https://wa.me/249119744949">الواتساب</a>.</p>');
+  } else {
+    var p = PRODUCTS[o.item] || { name: o.product_name || o.item };
+    subj = 'طلبك جاهز: ' + p.name;
+    opts.htmlBody = deliverHtml_(c, p);
+    if (p.library) opts.attachments = ATTACH_MAIN.map(function (id) { return DriveApp.getFileById(id).getBlob(); });
+  }
+  GmailApp.sendEmail(em, subj, '', opts);
+  // mark the row in the orders sheet as delivered, so ticking its box later does not send it twice
+  try {
+    if (o.request_id) {
+      var sh = sheet_(), last = sh.getLastRow();
+      if (last > 1) {
+        var ids = sh.getRange(2, 2, last - 1, 1).getValues();
+        for (var i = 0; i < ids.length; i++) if (String(ids[i][0]) === String(o.request_id)) {
+          sh.getRange(i + 2, 3).setValue('اتسلّم ✅'); sh.getRange(i + 2, 4).setValue(true); sh.getRange(i + 2, 17).setValue(new Date()); break; }
+      }
+    }
+  } catch (x) {}
+  return { ok: true };
 }
 
 /* Ask Supabase who owns this token; accept only Mind Up owners. Cached 10 minutes per token. */
