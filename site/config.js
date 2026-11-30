@@ -53,6 +53,13 @@ window.MU = {
     "course":        { name: "كورس ماكينة جذب العملاء", price: 27, early: 12, earlyUntil: "2026-12-03T23:59:00+02:00", kind: "كورس" }
   },
 
+  /* Coupons (?coupon=CODE on pay/). Founder 30 Nov: workshop attendees get 50% off booklets/bundles, for 48h after the workshop. */
+  coupons: {
+    "WS0212": { pct: 50, items: ["bundle-start", "bundle-growth"], until: "2026-12-04T23:59:00+02:00", label: "خصم حضور الورشة" }
+  },
+  /* Attendee offers shown on site/workshop/offer/ (percent only, no prices on the page). */
+  workshopOffers: { code: "WS0212", opens: "2026-12-02T20:00:00+02:00", until: "2026-12-04T23:59:00+02:00", bundles: 50, consulting: 30, packages: 20 },
+
   academy: {
     workshops: [
       { date: "2026-12-02T20:00:00+02:00", name: "نظام جذب العملاء", price: 0 },

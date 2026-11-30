@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عروض حضور الورشة | Mind Up</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="عروض خاصة لحضور ورشة Mind Up المجانية فقط، لفترة محدودة.">
+<meta name="theme-color" content="#060818">
+<link rel="icon" href="../../assets/img/logo.png">
+<link rel="stylesheet" href="../../assets/site.css?v=t11">
+<script>try{if(localStorage.getItem("mu_theme")==="light")document.documentElement.setAttribute("data-theme","light")}catch(e){}</script>
+<style>
+.ofx{display:grid;gap:14px;max-width:680px;margin-inline:auto}
+.ofx .card{padding:18px 20px;gap:8px}
+.ofx .pct{font-size:clamp(30px,6vw,42px);font-weight:900;line-height:1;color:var(--green-l)}
+.ofx .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.code{display:inline-flex;align-items:center;gap:10px;padding:10px 16px;border-radius:14px;border:1px dashed var(--green-l);font:700 20px T8,monospace;letter-spacing:2px}
+.count{font-weight:700;color:#FFD88A}
+</style>
+</head>
+<body data-root="../../" data-page="workshop">
+
+<section class="hero slim">
+  <div class="wrap">
+    <div class="hero-copy">
+      <span class="label">لحضور الورشة بس</span>
+      <h1>شكراً إنك حضرت.<br><span class="grad">دي عروضك الخاصة.</span></h1>
+      <p class="lead">العروض دي لحضور الورشة بس، وبتنتهي <b id="until"></b>. <span class="count" id="left"></span></p>
+      <div style="margin-top:12px"><span class="muted" style="font-size:14px">كود الخصم بتاعك:</span><br><span class="code" id="code"></span></div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:10px">
+  <div class="wrap"><div class="ofx" id="offers"></div>
+  <p class="center muted" style="margin-top:18px;font-size:14px">ما متأكد ياتو يناسبك؟ <a data-diag="ws-offer" href="#">التشخيص المجاني بيقول ليك في 4 دقايق</a>.</p></div>
+</section>
+
+<script src="../../config.js"></script>
+<script src="../../assets/site.js"></script>
+<script>
+(function(){
+  var M=window.MU, O=M.workshopOffers, d=document, $=function(i){return d.getElementById(i)};
+  var end=new Date(O.until), now=new Date(), KH={timeZone:'Africa/Khartoum'};
+  $('until').textContent=end.toLocaleDateString('ar-EG-u-nu-latn',Object.assign({weekday:'long',day:'numeric',month:'long'},KH))+' الساعة 11:59 بالليل';
+  $('code').textContent=O.code;
+  var L={};try{L=JSON.parse(localStorage.getItem('mu_dx')||'{}')||{}}catch(e){}
+  var nm=L.name?L.name.split(' ')[0]:'';
+  function wa(t){return 'https://wa.me/'+M.whatsapp+'?text='+encodeURIComponent(t)}
+  if(now>end){$('offers').innerHTML='<div class="card"><h3 style="margin:0">العروض دي انتهت</h3><p class="muted" style="margin:0">لكن الأكاديمي والكتيبات موجودة بسعرها العادي.</p><div class="btns"><a class="btn primary" href="../../academy/">شوف الأكاديمي</a></div></div>';$('left').textContent='';return}
+  if(O.opens&&now<new Date(O.opens)&&!/[?&]preview=1/.test(location.search)){$('offers').innerHTML='<div class="card"><h3 style="margin:0">العروض دي بتفتح أثناء الورشة</h3><p class="muted" style="margin:0">سجّل في الورشة المجانية، والرابط بيوصلك في الآخر.</p><div class="btns"><a class="btn primary" href="../">سجّل في الورشة</a></div></div>';$('code').textContent='••••••';$('left').textContent='';return}
+  var h=Math.max(1,Math.round((end-now)/36e5));$('left').textContent='(باقي حوالي '+(h>48?Math.round(h/24)+' يوم':h+' ساعة')+')';
+  var C=O.code, list=[
+    {pct:O.bundles+'%',t:'حزمة الكتيبات كاملة',d:'15 كتيب وورشتين مسجّلتين، بنص السعر. الخصم بيتطبق براهو في صفحة الدفع.',
+     btns:[['حزمة جذب العملاء وزيادة المبيعات','../../pay/?item=bundle-growth&coupon='+C,'primary'],['حزمة البداية','../../pay/?item=bundle-start&coupon='+C,'ghost']]},
+    {pct:O.consulting+'%',t:'الاستشارة: اتجاه وخطة 90 يوم',d:'جلسة تشخيص مع أ. محمد مبارك، وتقرير وخطة 90 يوم (<bdi>Business Direction Blueprint</bdi>). خصم <bdi>'+O.consulting+'%</bdi> على أي خيار فيها.',
+     btns:[['شوف التفاصيل','../../small/?src=ws-offer#bdb','ghost'],['أحجز بالخصم',wa('السلام عليكم، أنا '+(L.name||'[اسمك]')+'، حضرت الورشة المجانية وعايز أحجز الاستشارة (Business Direction Blueprint) بخصم '+O.consulting+'%. الكود: '+C),'primary']]},
+    {pct:O.packages+'%',t:'الباقات الشهرية الكبيرة',d:'شريك نمو شهري للمشاريع الصغيرة (<bdi>Client Growth Blueprint</bdi>)، وأنظمة جذب العملاء والتحويل للشركات (<bdi>CAS</bdi> و<bdi>RCS</bdi>). خصم <bdi>'+O.packages+'%</bdi> على أول شهر أو أول دفعة.',
+     btns:[['للمشاريع الصغيرة','../../small/?src=ws-offer#cgb','ghost'],['للشركات','../../companies/?src=ws-offer#medium','ghost'],['اطلب العرض بالخصم',wa('السلام عليكم، أنا '+(L.name||'[اسمك]')+'، حضرت الورشة المجانية وعايز عرض الباقة الشهرية بخصم '+O.packages+'%. الكود: '+C+'. نشاطي: [النوع]'),'primary']]}
+  ];
+  var c=M.academy&&M.academy.course; if(c&&c.early&&now<new Date(c.earlyUntil)) list.splice(1,0,{pct:'$'+c.early,t:'كورس «'+c.name+'»',d:'الكورس الكامل بسعر الحجز المبكر بدل <bdi>$'+c.price+'</bdi>، لحدي '+new Date(c.earlyUntil).toLocaleDateString('ar-EG-u-nu-latn',Object.assign({weekday:'long',day:'numeric',month:'long'},KH))+' بس.',btns:[['احجز الكورس','../../pay/?item=course','primary']]});
+  if(O.templatesUrl) list.splice(1,0,{pct:'مجاناً',t:'قوالب جاهزة للتطبيق',d:'كل القوالب اللي اتشرحت في الورشة، جاهزة تنزّلها وتبدأ بيها.',btns:[['نزّل القوالب',O.templatesUrl,'primary']]});
+  $('offers').innerHTML=list.map(function(o){return '<div class="card"><div class="top"><span class="pct">'+o.pct+(/%$/.test(o.pct)?' <small style="font-size:16px">خصم</small>':'')+'</span></div><h3 style="margin:0">'+o.t+'</h3><p class="muted" style="margin:0">'+o.d+'</p><div class="btns">'+o.btns.map(function(b){var ext=/^https:\/\/wa\.me/.test(b[1]);return '<a class="btn '+b[2]+'" href="'+b[1]+'"'+(ext?' target="_blank" rel="noopener"':'')+'>'+b[0]+'</a>'}).join('')+'</div></div>'}).join('');
+  if(nm)d.querySelector('h1').firstChild.textContent='شكراً يا '+nm+' إنك حضرت.';
+})();
+</script>
+</body>
+</html>
