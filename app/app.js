@@ -395,6 +395,8 @@ function mailText(o){var D=DELIVER[o.product_id]||{},nm=(o.customer_name||'').sp
     (isBundle(o)?'كل الكتيبات هنا (اضغط وافتح أو نزّل):\nhttps://drive.google.com/drive/folders/1qYsKRGYGIkYfte5PKuCVqA7jIDnjW9qt\n\nوأي كتيب جديد بنكتبو بيوصلك كتحديث مجاني.':
      D.link?D.link:'تفاصيل الموعد والرابط بتوصلك في الواتساب والإيميل قبل الموعد.'))+'\n\nلو عندك أي سؤال كلّمنا في الواتساب: https://wa.me/249119744949\n\nMind Up Growth Systems';
   return {to:o.customer_email,su:(D.free?'الكتيب المجاني: ':'طلبك جاهز: ')+pn,body:b}}
+var MOB=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+function mailtoUrl(x){return 'mailto:'+encodeURIComponent(x.to||'').replace(/%40/g,'@')+'?subject='+encodeURIComponent(x.su)+'&body='+encodeURIComponent(x.body)}
 function gmailUrl(x){return 'https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(x.to||'')+'&su='+encodeURIComponent(x.su)+'&body='+encodeURIComponent(x.body)}
 /* send the product: automatic through the Drive/Gmail link when it is connected, otherwise a ready Gmail draft (one press on Send) */
 function deliver(o,after){if(!o.customer_email){toast('العميل ده ما عندو إيميل. ابعت ليهو في الواتساب.',true);return Promise.resolve(false)}
@@ -405,9 +407,11 @@ function deliver(o,after){if(!o.customer_email){toast('العميل ده ما ع
   if(DB.mode=='live'&&C.deliveryQueue)return DB.insert('delivery_requests',{order_id:o.id&&!/^free:/.test(o.id)?o.id:null,contact_id:o.contact_id||(/^free:/.test(o.id||'')?o.id.slice(5):null),request_id:o.request_id,item:o.product_id,product_name:o.product_name,name:o.customer_name,email:o.customer_email})
     .then(function(){toast('اتحط في طابور الإرسال ✓ بيتبعت من إيميل Mind Up خلال ساعة');after&&after();return true},function(){manual();return false});
   manual();return Promise.resolve(false);
-  function manual(){var x=mailText(o);modal('ابعت الطلب في الإيميل','<p style="margin-bottom:10px">الإيميل جاهز لـ <b class="num">'+esc(o.customer_email)+'</b>. اضغط الزرار، بيفتح Gmail بالرسالة كاملة، وبعدها اضغط Send.</p>'+
-    '<textarea class="in" rows="8" readonly style="font-size:13px">'+esc(x.body)+'</textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><a class="btn pri" id="gm" target="_blank" rel="noopener" href="'+gmailUrl(x)+'">افتح Gmail جاهز ↗</a>'+(o.id&&!/^free:/.test(o.id)?'<button class="btn" id="gd">بعتو ✓ علّمو اتسلّم</button>':'')+'</div>'+
-    '<p class="dim" style="font-size:12px;margin-top:10px">الإرسال الآلي لسه ما اتشغل، فاضغط Send في Gmail.</p>',function(mm,close){var g=$('#gd',mm);if(g)g.onclick=function(){busy(g,true);mark().then(function(){close();toast('اتعلّم اتسلّم ✓');after&&after()})}})}}
+  function manual(){var x=mailText(o);modal('ابعت الطلب في الإيميل','<p style="margin-bottom:10px">الإيميل جاهز لـ <b class="num">'+esc(o.customer_email)+'</b>. اضغط الزرار، بيفتح الإيميل بالرسالة كاملة، وبعدها اضغط Send. لو ما فتح، اضغط «انسخ الرسالة» والصقها.</p>'+
+    '<textarea class="in" rows="8" readonly style="font-size:13px">'+esc(x.body)+'</textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+
+    (MOB?'<a class="btn pri" id="gm" href="'+mailtoUrl(x)+'">افتح الإيميل جاهز ✉️</a><a class="btn" target="_blank" rel="noopener" href="'+gmailUrl(x)+'">Gmail ويب ↗</a>':'<a class="btn pri" id="gm" target="_blank" rel="noopener" href="'+gmailUrl(x)+'">افتح Gmail جاهز ↗</a><a class="btn" href="'+mailtoUrl(x)+'">تطبيق الإيميل</a>')+
+    '<button type="button" class="btn" id="cpm">انسخ الرسالة</button>'+(o.id&&!/^free:/.test(o.id)?'<button class="btn" id="gd">بعتو ✓ علّمو اتسلّم</button>':'')+'</div>'+
+    '<p class="dim" style="font-size:12px;margin-top:10px">الإرسال الآلي لسه ما اتشغل، فاضغط Send في Gmail.</p>',function(mm,close){$('#cpm',mm).onclick=function(){var s='إلى: '+(x.to||'')+'\nالعنوان: '+x.su+'\n\n'+x.body;(navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).then(function(){toast('اتنسخت ✓ الصقها في الإيميل')},function(){var ta=$('textarea',mm);ta.select();d.execCommand('copy');toast('اتنسخت ✓')})};var g=$('#gd',mm);if(g)g.onclick=function(){busy(g,true);mark().then(function(){close();toast('اتعلّم اتسلّم ✓');after&&after()})}})}}
 function editOrder(o,done){modal('تعديل الطلب','<form class="form" id="eo">'+
   '<label class="fld">الاسم<input class="in" name="customer_name" value="'+esc(o.customer_name||'')+'"></label><label class="fld">واتساب<input class="in num" name="customer_phone" value="'+esc(o.customer_phone||'')+'"></label>'+
   '<label class="fld full">الإيميل (بيترسل ليهو الطلب)<input class="in num" type="email" name="customer_email" value="'+esc(o.customer_email||'')+'"></label>'+
