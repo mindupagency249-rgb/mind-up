@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>كود الإعداد · Mind Up</title>
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:#060818;color:#EEF0FA;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7}
+.w{max-width:760px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:24px;margin:0 0 4px}.m{color:#A3A9CC;margin:0 0 20px}
+.s{background:#0E1438;border:1px solid #232a5c;border-radius:16px;padding:18px;margin-bottom:14px}
+.s b.n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#5EEBA8;color:#06101a;margin-left:8px;font-size:15px}
+.btn{display:inline-block;margin-top:10px;padding:14px 22px;border-radius:12px;border:0;font-size:17px;font-weight:700;cursor:pointer;text-decoration:none}
+.g{background:#5EEBA8;color:#06101a}.o{background:#232a5c;color:#EEF0FA}
+textarea{width:100%;box-sizing:border-box;height:160px;margin-top:10px;background:#060818;color:#A3A9CC;border:1px solid #232a5c;border-radius:10px;padding:10px;font:12px/1.5 monospace;direction:ltr}
+#ok{color:#5EEBA8;font-weight:700;margin-inline-start:10px}
+kbd{background:#232a5c;border-radius:6px;padding:1px 7px;font-family:inherit}
+</style>
+</head>
+<body><div class="w">
+<h1>كود الإعداد (مرة وحدة بس)</h1>
+<p class="m">3 ضغطات وخلاص. من الكمبيوتر.</p>
+
+<div class="s"><b class="n">1</b>اضغط الزرار الأخضر عشان تنسخ الكود.
+<br><button class="btn g" id="cp" disabled>بيتحمّل…</button><span id="ok"></span>
+<textarea id="sql" readonly></textarea></div>
+
+<div class="s"><b class="n">2</b>افتح محرر SQL في Supabase (لو طلب تسجيل دخول، ادخل بحساب مشروع Mind Up).
+<br><a class="btn o" href="https://supabase.com/dashboard/project/owvqqozvqutlolcguxyd/sql/new" target="_blank" rel="noopener">افتح محرر SQL ↗</a></div>
+
+<div class="s"><b class="n">3</b>اضغط جوه المربع الكبير الفاضي، اعمل <kbd>Ctrl</kbd>+<kbd>V</kbd>، وبعدها <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (أو زرار <b>Run</b> الأخضر).
+<br>لو طلع ليك سؤال عن «destructive operation» اضغط <b>Run this query</b>. لمن يكمّل بيكتب تحت: <b>CRM import ready ✓</b></div>
+</div>
+<script>
+(function(){var t=document.getElementById('sql'),b=document.getElementById('cp'),ok=document.getElementById('ok');
+fetch('import-setup.sql?v='+Date.now()).then(function(r){return r.text()}).then(function(s){t.value=s;b.disabled=false;b.textContent='انسخ الكود 📋'},function(){b.textContent='ما اتحمّل، حدّث الصفحة'});
+b.onclick=function(){t.focus();t.select();t.setSelectionRange(0,t.value.length);var done=false;try{done=document.execCommand('copy')}catch(e){}
+  function yes(){ok.textContent='✓ اتنسخ. هسي الخطوة 2'}
+  if(done)yes();else if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(yes,function(){ok.textContent='الكود متحدد في المربع: اعمل Ctrl+C'});else ok.textContent='الكود متحدد في المربع: اعمل Ctrl+C'};})();
+</script>
+</body></html>
