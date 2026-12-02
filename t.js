@@ -14,7 +14,7 @@
     var dev=/iPad|Tablet/i.test(navigator.userAgent)?'tablet':/Mobi|Android|iPhone/i.test(navigator.userAgent)?'mobile':'desktop';
     var path=L.pathname.replace(/^\/mind-up/,'')||'/', Q=[], active=0, since=d.hidden?0:Date.now(), maxs=0, hb=0, dead=false;
     function add(e){if(dead)return;e.path=e.path||path;Q.push(e);if(Q.length>=20)send()}
-    function send(keep){if(dead||!Q.length)return;var b=JSON.stringify({vid:vid,sid:sid,ref:ref,src:src.slice(0,60),device:dev,e:Q.splice(0,30)});
+    function send(keep){if(dead||!Q.length)return;var b=JSON.stringify({p:{vid:vid,sid:sid,ref:ref,src:src.slice(0,60),device:dev,e:Q.splice(0,30)}});
       try{fetch(U,{method:'POST',keepalive:!!keep,headers:{'Content-Type':'application/json',apikey:K},body:b}).then(function(r){if(r.status==404){dead=true;ss.setItem('mu_trk_off','1')}}).catch(function(){})}catch(e){}}
     function secs(){return Math.round((active+(since?Date.now()-since:0))/1000)}
     add({type:'view',title:(d.title||'').slice(0,120)});
