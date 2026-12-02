@@ -51,6 +51,8 @@ main{padding:24px clamp(16px,3vw,36px) 96px;min-width:0}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap}
 .top .act{display:flex;gap:8px;flex-wrap:wrap}
 .mob{display:none}
+.mtop,.mveil{display:none}
+.shell>div{min-width:0}
 
 /* cards */
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
@@ -157,18 +159,21 @@ select.in option{background:var(--bg2);color:var(--ink)}
 /* mobile */
 @media (max-width:900px){
   .shell{grid-template-columns:1fr}
-  /* founder 2 Dec 22:52: options list on the RIGHT (vertical rail), not a bottom bar */
-  .side{position:fixed;top:0;bottom:0;right:0;left:auto;width:66px;height:100vh;height:100dvh;flex-direction:column;padding:10px 4px calc(10px + env(safe-area-inset-bottom));border:0;border-inline-start:1px solid var(--line);z-index:60;justify-content:flex-start;gap:2px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
-  .side::-webkit-scrollbar{display:none}
-  .side .brand,.side .foot{display:none}
-  .side a.nav{flex-direction:column;gap:3px;font-size:10px;line-height:1.25;padding:8px 2px;min-width:0;text-align:center;border-radius:10px;flex:none}
+  /* founder 2 Dec 22:56: menu = drawer from the RIGHT, opened by ☰ in a top bar; full names, page gets the whole screen */
+  .side{position:fixed;top:0;bottom:0;right:0;left:auto;width:min(300px,84vw);height:100vh;height:100dvh;padding:16px 12px calc(16px + env(safe-area-inset-bottom));border:0;border-inline-start:1px solid var(--line);z-index:80;overflow-y:auto;transform:translateX(105%);transition:transform .25s ease;background:var(--bg,#0A0D24);box-shadow:-20px 0 60px rgba(0,0,0,.35)}
+  .side.open{transform:none}
+  .side a.nav{padding:12px 14px;font-size:15px;flex:none}
   .side a.nav svg{width:20px;height:20px}
   .side a.nav.on{box-shadow:inset -3px 0 0 var(--green)}
-  .side a.nav .badge{position:absolute;margin:0;top:2px;left:6px;transform:none;min-width:16px;height:16px;font-size:10px}
-  .side a.nav{position:relative}
-  main{padding-inline-start:74px!important}
+  .mtop{display:flex;position:sticky;top:0;z-index:70;align-items:center;gap:10px;padding:10px 14px;background:var(--nav);border-bottom:1px solid var(--line)}
+  .mtop .mb{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .mtop .mt{font-weight:700;font-size:16px;flex:1}
+  .mtop .mbr{font-size:11px;letter-spacing:.08em;color:var(--dim);font-weight:700}
+  .mveil{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:75;opacity:0;pointer-events:none;transition:opacity .25s}
+  .mveil.on{opacity:1;pointer-events:auto}
   .g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3,.g2,.prof,.form{grid-template-columns:1fr}
   .mob{display:inline-flex}
+  .mveil{display:block}
   .hide-m{display:none}
 }
 @media (max-width:900px){
