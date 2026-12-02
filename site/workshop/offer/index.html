@@ -52,8 +52,8 @@
   if(O.opens&&now<new Date(O.opens)&&!/[?&]preview=1/.test(location.search)){$('offers').innerHTML='<div class="card"><h3 style="margin:0">العروض دي بتفتح أثناء الورشة</h3><p class="muted" style="margin:0">سجّل في الورشة المجانية، والرابط بيوصلك في الآخر.</p><div class="btns"><a class="btn primary" href="../">سجّل في الورشة</a></div></div>';$('code').textContent='••••••';$('left').textContent='';return}
   var h=Math.max(1,Math.round((end-now)/36e5));$('left').textContent='(باقي حوالي '+(h>48?Math.round(h/24)+' يوم':h+' ساعة')+')';
   var C=O.code, list=[
-    {pct:O.bundles+'%',t:'حزمة الكتيبات كاملة',d:'15 كتيب وورشتين مسجّلتين، بنص السعر. الخصم بيتطبق براهو في صفحة الدفع.',
-     btns:[['حزمة جذب العملاء وزيادة المبيعات','../../pay/?item=bundle-growth&coupon='+C,'primary'],['حزمة البداية','../../pay/?item=bundle-start&coupon='+C,'ghost']]},
+    {pct:O.bundles+'%',t:'حزمة الكتيبات كاملة',d:'15 كتيب وورشتين مسجّلتين، بنص السعر. افتح الحزمة وشوف جواها، ولمن تضغط «اشتري» الخصم بيتطبق براهو.',
+     btns:[['شوف حزمة جذب العملاء وزيادة المبيعات','../../books/growth/?ws='+C+'&src=ws-offer','primary'],['شوف حزمة البداية','../../books/start/?ws='+C+'&src=ws-offer','ghost']]},
     {pct:O.consulting+'%',t:'الاستشارة: اتجاه وخطة 90 يوم',d:'جلسة تشخيص مع أ. محمد مبارك، وتقرير وخطة 90 يوم (<bdi>Business Direction Blueprint</bdi>). خصم <bdi>'+O.consulting+'%</bdi> على أي خيار فيها.',
      btns:[['شوف التفاصيل','../../small/?src=ws-offer#bdb','ghost'],['أحجز بالخصم',wa('السلام عليكم، أنا '+(L.name||'[اسمك]')+'، حضرت الورشة المجانية وعايز أحجز الاستشارة (Business Direction Blueprint) بخصم '+O.consulting+'%. الكود: '+C),'primary']]},
     {pct:O.packages+'%',t:'الباقات الشهرية الكبيرة',d:'شريك نمو شهري للمشاريع الصغيرة (<bdi>Client Growth Blueprint</bdi>)، وأنظمة جذب العملاء والتحويل للشركات (<bdi>CAS</bdi> و<bdi>RCS</bdi>). خصم <bdi>'+O.packages+'%</bdi> على أول شهر أو أول دفعة.',
