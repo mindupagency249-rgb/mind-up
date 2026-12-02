@@ -1,4 +1,4 @@
-# The full Mind Up booklet library (FINAL Drive folder 1qYsKRGYGIkYfte5PKuCVqA7jIDnjW9qt). Add a new booklet here and rebuild: it appears in every bundle as an update.
+# The full Mind Up booklet library (FINAL Drive folder, id kept private). Add a new booklet here and rebuild: it appears in every bundle as an update.
 LIB=[
  ('01','أساسيات المبيعات الحديثة','V3',9,'طريقة بيع كاملة، من أول «بكم؟» لحدي ما الزبون يدفع.',['تعرف ليه الزبون بيسأل وبيختفي','خطوات المحادثة البتوصل لقرار','تمرين «اعملها الليلة» في كل جزء']),
  ('02','فن الإغلاق ومعالجة الاعتراضات','V3',9,'تقفل البيعة وترد على «غالي» و«بفكر» و«بعد دا» من غير ضغط.',['«غالي» تشخيص، ما رفض','ردود جاهزة لكل اعتراض','متين تسكت ومتين تسأل']),
