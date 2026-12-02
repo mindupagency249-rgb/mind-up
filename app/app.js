@@ -266,11 +266,12 @@ var CT={
  nego:{n:'سؤال قبل القرار',t:'السلام عليكم ورحمة الله وبركاته، أستاذ/ة {الاسم} 🌷\nمعاك إيثار من فريق خدمة العملاء في Mind Up.\n\n{الفهم}\n\nسؤال واحد بس عشان نتأكد إنو الخيار مناسب ليك: شنو الحاجة الوحيدة لو اتحلّت بتخليك تبدأ الأسبوع ده؟ رد بكلمة وبنتصرّف.\n\nحبابك عشرة 🌷'},
  call:{n:'متوسط/Class A: جلسة مع المؤسس',t:'السلام عليكم ورحمة الله وبركاته، أستاذ/ة {الاسم} 🌷\nمعاك إيثار من فريق خدمة العملاء في Mind Up.\n\n{الفهم}\n\nعشان كده حابين نعمل معاكم جلسة قصيرة (15 دقيقة) مع {المسؤول}، يفهم فيها وضعكم أكتر ويوريكم الخطوة الأولى اللي بتفرق معاكم، بدون أي التزام.\n\n{المواعيد}\nولو حابين تشوفوا تفاصيل أكتر عنّا:\n{الرابط}\n\nربنا يبارك فيكم 🌷'},
  small:{n:'صغير / بدون تشخيص: جلسة',t:'السلام عليكم ورحمة الله وبركاته، أستاذ/ة {الاسم} 🌷\nمعاك إيثار من فريق خدمة العملاء في Mind Up.\n\n{الفهم}\n\nعشان كده حابين نعمل معاك جلسة مع {المسؤول}، معمولة لمشروعك بالظبط، بتطلع منها بخطوات واضحة تبدأ بيها طوالي:\n{الرابط}\n\n{المواعيد}\nلو عندك أي سؤال أنا معاك هنا. ربنا يوفقك ❤️'},
- bundle:{n:'فريلانسر: الكتيبات / الحزمة',t:'السلام عليكم ورحمة الله وبركاته، أستاذ/ة {الاسم} 🌷\nمعاك إيثار من فريق خدمة العملاء في Mind Up.\n\n{الفهم}\n\nوعشان تبدأ صاح، جمعنا ليك الكتيبات اللي بتعالج النقطة دي خطوة بخطوة، فيها تمارين تطبّقها الليلة:\n{الرابط}\n\nلو احتجت أي حاجة أنا معاك. ربنا يوفقك ❤️'},
+ bundle:{n:'الحزمة (ميزانية محدودة)',t:'السلام عليكم ورحمة الله وبركاته، أستاذ/ة {الاسم} 🌷\nمعاك إيثار من فريق خدمة العملاء في Mind Up.\n\n{الفهم}\n\nوعشان تبدأ صاح، جمعنا ليك الكتيبات اللي بتعالج النقطة دي خطوة بخطوة، فيها تمارين تطبّقها الليلة:\n{الرابط}\n\nلو احتجت أي حاجة أنا معاك. ربنا يوفقك ❤️'},
  free:{n:'الكتيب المجاني',t:'السلام عليكم ورحمة الله وبركاته، أستاذ/ة {الاسم} 🌷\nمعاك إيثار من فريق خدمة العملاء في Mind Up.\n\n{الفهم}\n\nورسلنا ليك الدليل المجاني ده، فيهو أهم الخطوات للنقطة دي بالذات:\n{الرابط}\n\nحبابك عشرة 🌷'},
  pack:{n:'ما عندو داتا: الحزمة + الأكاديمية',t:'السلام عليكم ورحمة الله وبركاته، أستاذ/ة {الاسم} 🌷\nمعاك إيثار من فريق خدمة العملاء في Mind Up.\n\n{الفهم}\n\n{الحزمة}\n\nلو حابب تشوفها، دي الأكاديمية كلها، تقدر تختار الحزمة وتشوف مكوناتها وصفحات من جوّه:\n{الرابط}\n\nولو عندك أي سؤال أنا معاك هنا. ربنا يوفقك ❤️'},
  late:{n:'متأخر: نطمّن ونرجع',t:'السلام عليكم ورحمة الله وبركاته، أستاذ/ة {الاسم} 🌷\nمعاك إيثار من فريق خدمة العملاء في Mind Up.\n\nكنا اتواصلنا معاك قبل كده بخصوص مشروعك، وحبيت أطمّن عليك. لسه الموضوع ده مهم ليك؟\n\nلو أيوه رد بكلمة «أيوه» وبرتّب معاك الخطوة الجاية، ولو الوقت ما مناسب رد «بعدين» وبرجع ليك في وقت تاني.\n\nربنا يوفقك ❤️'},
  fu:{n:'رسالة الرحلة (قصة حسب وضعو)',fu:1,t:''},
+ tool:{n:'حاسبة لمشكلتو (مجانية)',t:'السلام عليكم ورحمة الله وبركاته، أستاذ/ة {الاسم} 🌷\nمعاك إيثار من فريق خدمة العملاء في Mind Up.\n\n{الفهم}\n\nقبل ما نتكلم في أي حل، في رقم واحد لو عرفتو بيوضّح ليك الصورة كلها. عملنا ليك حاسبة مجانية بتاخد دقيقتين، وبتوريك وين القروش بتضيع بالظبط:\n{الرابط}\n\nجرّبها وقول لي الرقم الطلع ليك، وأنا بقول ليك الخطوة الجاية. ربنا يوفقك ❤️'},
  nurture:{n:'دافي: سؤال خفيف (رحلة المتابعة)',t:'السلام عليكم ورحمة الله وبركاته، أستاذ/ة {الاسم} 🌷\nمعاك إيثار من فريق خدمة العملاء في Mind Up.\n\n{الفهم}\n\nحبيت أطمّن عليك وعلى شغلك. لو قدرت تقول لي في سطر: الموضوع ده لسه هو الواقف قدامك ولا اتغير؟ عشان نرسل ليك الحاجة اللي بتفيدك فيها بالظبط.\n\nربنا يوفقك ❤️'}};
 /* the intro that shows we understood them, from their own data (diagnosis constraint, business, problem they told us) */
 var CKEY=[['leads',/جلب|ليد|عملاء جدد|leads/i],['conversion',/تحويل|مبيع|بيع|إغلاق|اغلاق|conversion/i],['retention',/رجوع|احتفاظ|تكرار|retention/i],['offer',/تسعير|سعر|عرض|offer/i],['start',/بداية|أول عملاء|اول عملاء|إثبات|start/i],['delivery',/تشغيل|أنظمة|انظمة|تسليم|delivery|ops/i],['profit',/ربح|أرباح|هامش|profit/i],['data',/بيانات|قياس|أرقام|data/i],['brand',/براند|ثقة|brand/i]];
@@ -378,10 +379,32 @@ function cLink(k,c,s){var L=jLinks(),src='?src=closer-'+(c.segment||'x');
   if(k=='bundle')return (cGrowth(s.con)?L.growth:L.start)+'&src=closer-'+(c.segment||'x');
   if(k=='free')return L.free+src+'#get';
   if(k=='pack')return cSite()+'academy/'+src+(c.segment=='small'?'#growth':'#start');
+  if(k=='tool')return cTool(c,s);
   return ''}
 function cNoData(c,s){return !isDx(c)&&!s.con&&!cProblem(c)}
 function cPack(c){return c.segment=='small'?'عندنا «حزمة جذب العملاء وزيادة المبيعات»، معمولة لصاحب المشروع الشغّال الداير يجيب عملاء أكتر ويقفل بيعات أكتر، ويطبّق بنفسو خطوة بخطوة.':'عندنا «حزمة البداية»: 15 كتيب وورشتين مسجّلتين، بتوديك من «ما عارف أبيع لمنو» لحدي أول عملاء بيدفعوا.'}
+/* founder 2 Dec: messages chosen for the client, not by me. Budget from the diagnosis (الاستعداد للاستثمار + الدخل الشهري). */
+function cBudget(c){var inv=dg(c,'الاستعداد للاستثمار'),inc=dg(c,'الدخل الشهري');
+  if(/محدود|بسيط|صغيرة|مجانية|بتعلم|ما في ميزانية/.test(inv)||/لسه ما في دخل|أقل من 100\$|100\$ – 300\$|أقل من 500\$/.test(inc))return 'low';
+  if(/أيوه|مقنع|عرض|الإدارة|\$/.test(inv)||/500\$|1,000|10,000|50,000/.test(inc))return 'ok';return ''}
+function cTool(c,s){var k=cKey(s.con||cProblem(c)||''),co=c.segment=='medium'||c.segment=='classA',t=k=='conversion'?'conversion-rate':k=='leads'?(c.segment=='small'||co?'cac':'lead-value'):co?'growth-constraint':c.segment=='small'?'cac':'lead-value';
+  return cSite().replace(/site\/$/,'')+'tools/'+t+'/?src=closer-'+(c.segment||'x')}
+function cPickWhy(k,c,s){var b=cBudget(c),con=s.con||cProblem(c);
+  return {order:'عندو طلب ما اكتمل، فأقرب حاجة يكمّلو.',nego:'في مرحلة القرار، محتاج سؤال يزيل التردد.',call:(L.seg[c.segment]||'شركة')+': الخطوة الصح جلسة مع المؤسس.',
+    small:'صاحب مشروع '+(s.p>=50||c.temperature=='hot'?'حار':'')+(b=='ok'?' وعندو استعداد يستثمر':'')+'، فالأنسب جلسة '+(s.p>=45?'CGB':'BDB')+'.',
+    bundle:(b=='low'?'ميزانيتو محدودة حسب التشخيص':'فريلانسر/بادئ')+'، فالأنسب الحزمة بـ9$ بدون ضغط.',
+    tool:'مشكلتو «'+(con||'—')+'»، والحاسبة بتوريهو الرقم قبل أي عرض.',free:'لسه بارد، نبدأ بقيمة مجانية.',pack:'ما عندو داتا، نوريهو الحزمة والأكاديمية يختار.',
+    late:'متابعتو متأخرة، نطمّن ونرجع.',fu:'جوه رحلة المتابعة، ودي رسالتو الجاية.',nurture:'دافي، سؤال يفتح الكلام.'}[k]||''}
 function cPick(c,s,of){if(of.k=='order')return 'order';if(c.stage=='negotiation'||c.stage=='proposal')return 'nego';
+  if(c.segment=='medium'||c.segment=='classA')return 'call';
+  var b=cBudget(c),hot=s.p>=50||c.temperature=='hot';
+  if(cNoData(c,s))return 'pack';
+  if(c.segment=='small'&&hot&&b!='low')return 'small';
+  if(b=='low')return 'bundle';
+  if(!hot&&(s.con||cProblem(c)))return 'tool';
+  if(c.segment=='small')return 'small';
+  return s.p>=30?'bundle':'free'}
+function cPickOld(c,s,of){if(of.k=='order')return 'order';if(c.stage=='negotiation'||c.stage=='proposal')return 'nego';
   if(c.segment!='medium'&&c.segment!='classA'&&cNoData(c,s))return 'pack';
   if(s.p>=25&&s.p<50)return 'nurture';
   if(c.segment=='medium'||c.segment=='classA')return 'call';
@@ -435,12 +458,13 @@ function fuEnroll(list,btn,redraw,load,quiet){if(!list.length){if(!quiet)toast('
     return Promise.all([DB.insert('activities',{contact_id:c.id,entity:'contact',entity_id:c.id,action:'note',summary:'🔁 دخل رحلة المتابعة [FU:0:'+tr+'] (مسار '+FUTN[tr]+'، '+x.s.p+'%'+(quiet?'، أوتوماتيك':'')+')',actor:USER&&USER.email||'demo'}),DB.update('contacts',c.id,up)])
       .then(function(){Object.assign(c,up);x.fu={n:0,next:1,tr:tr,start:new Date().toISOString(),due:up.next_follow_up<=today()};if(btn&&list.length>3)btn.textContent='بدخّلهم… '+i+' من '+list.length}).catch(function(){}).then(one)}
   return one()}
-function cOpen(x,redraw,next){var c=x.c,s=x.s,of=x.of,fu=x.fu,ck=fu&&fu.due?fuKey(fu.next,c,s):(!fu&&c.next_follow_up&&c.next_follow_up<today()&&!s.o?'late':cPick(c,s,of)),msg=cFill(ck,c,s,fu),warm=!s.o,noMail=s.em48||s.fu,big=c.segment=='medium'||c.segment=='classA';
+function cOpen(x,redraw,next){var c=x.c,s=x.s,of=x.of,fu=x.fu,ck=fu&&fu.due?fuKey(fu.next,c,s):(!fu&&c.next_follow_up&&c.next_follow_up<today()&&!s.o&&cNoData(c,s)?'late':cPick(c,s,of)),msg=cFill(ck,c,s,fu),warm=!s.o,noMail=s.em48||s.fu,big=c.segment=='medium'||c.segment=='classA';
   modal(esc(c.name)+' · <span class="num">'+s.p+'%</span>','<p><b>العرض الجاي:</b> '+esc(of.t)+' · القيمة المتوقعة <span class="num">'+money(Math.round(s.ev))+'</span></p>'+
     '<div class="card" style="margin:8px 0;padding:10px 12px;font-size:13px"><b>ليه '+s.p+'%؟</b><ul style="margin:4px 18px 8px 0;padding:0">'+s.why.map(function(w){return '<li>'+esc(w)+'</li>'}).join('')+'</ul><b>معلومات العميل</b><div style="display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin-top:4px">'+cInfo(c,s,x.X).map(function(r){return '<span class="dim">'+esc(r[0])+'</span><span>'+esc(String(r[1]))+'</span>'}).join('')+'</div></div>'+(s.v?'<p style="font-size:13px">🧭 في الموقع: '+esc(s.v.stage)+' · '+s.v.views+' صفحة · '+dur(s.v.dur)+'</p>':'')+
     (big?'<p class="chip a" style="margin:6px 0">شركة '+esc(L.seg[c.segment])+': راجع الرسالة بنفسك قبل ما تمشي</p>':'')+
     (fu?'<p class="chip b" style="margin:6px 0">في رحلة المتابعة (مسار '+FUTN[fu.tr||'warm']+') · '+(fu.next>5?'خلصت كل اللمسات':'الرسالة الجاية '+fu.next+' من 5'+(fu.due?' (النهارده)':''))+'</p>':'')+
-    '<div class="ctabs" id="cks" style="margin-top:8px">'+Object.keys(CT).filter(function(k){return !CT[k].fu||fu}).map(function(k){return '<button class="ctab'+(k==ck?' on':'')+'" data-k="'+k+'">'+CT[k].n+'</button>'}).join('')+'</div>'+
+    '<div class="card" style="margin-top:10px;padding:10px 12px;border-color:var(--acc,#2bd67b);box-shadow:0 0 0 1px var(--acc,#2bd67b) inset"><b>⭐ الأنسب ليهو: '+esc(CT[ck].n)+'</b><div class="dim" style="font-size:13px;margin-top:2px">'+esc(cPickWhy(ck,c,s))+'</div></div>'+
+    '<div class="ctabs" id="cks" style="margin-top:8px">'+Object.keys(CT).filter(function(k){return !CT[k].fu||fu}).map(function(k){return '<button class="ctab'+(k==ck?' on':'')+'" data-k="'+k+'">'+(k==ck?'⭐ ':'')+CT[k].n+'</button>'}).join('')+'</div>'+
     '<label class="fld" style="margin-top:8px">السكربت من إيثار (عدّلو قبل ما ترسل)<textarea class="in" id="cm" rows="10">'+esc(msg)+'</textarea></label>'+
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn sm" id="csv" type="button">احفظ كقالب للنوع ده</button><button class="btn sm" id="crs" type="button">رجّع الأصلي</button></div>'+
     (cFounder(c,s)?'<div class="card" style="margin-top:10px;padding:12px"><b>📅 العميل أكّد موعد؟</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><select class="in" id="cbk" style="flex:1;min-width:180px">'+cSlots(10).map(function(t){return '<option value="'+t+'">'+esc(cSlotLabel(t))+'</option>'}).join('')+'</select><button class="btn sm pri" id="cbb" type="button">ثبّت الموعد</button></div><p class="dim" style="font-size:12px;margin-top:6px">بيتسجّل في سجل العميل، وبيختفي من المواعيد في الرسايل الجاية، وبيفتح ليك الكالندر عشان تحفظو.</p></div>':'')+
@@ -910,7 +934,7 @@ function pContact(m,id){return Promise.all([DB.get('contacts',id),DB.list('activ
   var c=r[0];if(!c){m.innerHTML='<div class="card empty">العميل ده ما موجود.</div>';return}
   if(c.phone)DB.list('contacts',{eq:[['phone',c.phone]],select:'id,name,code'}).then(function(dup){dup=dup.filter(function(x){return x.id!=c.id});var w=$('#dupw');if(w&&dup.length)w.innerHTML='<div class="demo" style="margin:0 0 12px">⚠️ رقم الواتساب ده مكرر مع: '+dup.map(function(x){return '<a href="#/contact/'+x.id+'">'+esc(x.name)+(x.code?' ('+esc(x.code)+')':'')+'</a>'}).join('، ')+'</div>'}).catch(function(){});
   var paid=r[3].filter(function(p){return p.status=='confirmed'}).reduce(function(s,p){return s+Number(p.amount_usd)},0);
-  m.innerHTML=head(esc(c.name),esc([c.company,L.seg[c.segment]].filter(Boolean).join(' · ')),(c.phone&&!c.do_not_contact?'<a class="btn wa" target="_blank" rel="noopener" href="'+wa(c.phone,'السلام عليكم '+c.name.split(' ')[0]+'، معاك Mind Up.')+'">واتساب</a>':'')+(/^free-booklet/.test(c.source||'')&&c.email&&!c.do_not_contact?'<button class="btn" id="fbk">ابعت الكتيب المجاني ✉️</button>':'')+'<button class="btn" id="ed">تعديل</button><button class="btn" id="nd">+ صفقة</button><button class="btn" id="np">+ دفعة</button>')+
+  m.innerHTML=head(esc(c.name),esc([c.company,L.seg[c.segment]].filter(Boolean).join(' · ')),(c.phone&&!c.do_not_contact?'<button class="btn wa" id="cwa">واتساب: الرسالة الأنسب ⭐</button>':'')+(/^free-booklet/.test(c.source||'')&&c.email&&!c.do_not_contact?'<button class="btn" id="fbk">ابعت الكتيب المجاني ✉️</button>':'')+'<button class="btn" id="ed">تعديل</button><button class="btn" id="nd">+ صفقة</button><button class="btn" id="np">+ دفعة</button>')+
   '<div id="dupw"></div>'+cGauges(c,r,paid)+'<div class="prof"><div class="grid"><div class="card"><dl class="kv"><dt>المرحلة</dt><dd><select class="in" id="stg">'+opts(L.stage,c.stage)+'</select></dd><dt>واتساب</dt><dd class="num">'+esc(c.phone||'—')+'</dd><dt>الإيميل</dt><dd>'+esc(c.email||'—')+'</dd><dt>المصدر</dt><dd>'+esc(L.src[c.source]||c.source||'—')+'</dd><dt>الحرارة</dt><dd>'+esc(L.temp[c.temperature]||'—')+'</dd><dt>القطاع</dt><dd>'+esc(c.sector||'—')+'</dd><dt>المسؤول</dt><dd>'+esc(c.owner||'—')+'</dd><dt>المتابعة</dt><dd><input type="date" class="in" id="fu" value="'+esc(c.next_follow_up)+'"></dd><dt>دفع لحدي هسي</dt><dd class="num"><b>'+money(paid)+'</b></dd><dt>اتسجّل</dt><dd>'+ftime(c.created_at)+'</dd></dl>'+(c.do_not_contact?'<p class="chip r" style="margin-top:10px">ما نتواصل معاهو</p>':'')+(c.notes?'<p class="muted" style="margin-top:12px;white-space:pre-wrap">'+esc(c.notes)+'</p>':'')+'</div>'+
    (dpairs(c).length?'<div class="card"><h3>كل بيانات الشيت</h3><dl class="kv" style="margin-top:8px">'+dpairs(c).map(function(x){return '<dt>'+esc(x[0])+'</dt><dd>'+dval(x[1])+'</dd>'}).join('')+'</dl></div>':'')+
    '<div class="card"><h3>ملفات العميل</h3><p class="dim" style="font-size:12px;margin:4px 0 10px">بتتحفظ في الدرايف في فولدر باسم العميل.</p><label class="btn file">📎 ارفع ملف<input type="file" id="cfile"></label></div></div>'+
@@ -919,6 +943,10 @@ function pContact(m,id){return Promise.all([DB.get('contacts',id),DB.list('activ
    (r[2].length?'<div class="card"><h2>الطلبات</h2><div class="list">'+r[2].map(function(o){return '<div class="row"><div class="grow"><div class="t">'+esc(o.product_name)+'</div><div class="sub">'+ftime(o.created_at)+' · '+esc(o.method||'')+'</div></div><span class="num">'+money(o.amount_usd)+'</span><span class="chip '+OCHIP[o.status]+'">'+L.ostatus[o.status]+'</span></div>'}).join('')+'</div></div>':'')+
    (r[5].length?'<div class="card"><h2>المهام</h2><div class="list">'+r[5].map(function(x){return '<div class="row"><div class="grow"><div class="t" style="'+(x.done?'text-decoration:line-through;opacity:.6':'')+'">'+esc(x.title)+'</div><div class="sub">'+(x.due?fdate(x.due):'')+'</div></div></div>'}).join('')+'</div></div>':'')+
    '<div class="card"><h2>التايملاين</h2><div class="tl" style="margin-top:10px">'+(r[1].length?r[1].map(function(a){return '<div class="e"><div>'+esc(a.summary)+'</div><small>'+ftime(a.created_at)+' · '+esc(a.actor||'')+'</small></div>'}).join(''):'<p class="dim" style="padding:0 16px">لسه ما في حركة.</p>')+'</div></div></div></div>';
+  var cw=$('#cwa');if(cw)cw.onclick=function(){busy(cw,true);cBusyLoad().catch(function(){}).then(function(){busy(cw,false);var X={ord:{},paid:{},deal:{},act:{},vis:{},fu:{}};
+    r[2].forEach(function(o){if(/^pending/.test(o.status)&&!X.ord[c.id])X.ord[c.id]=o;if(o.status=='confirmed'||o.status=='delivered')X.paid[c.id]=1});
+    r[4].forEach(function(d){if(['won','lost'].indexOf(d.stage)<0)X.deal[c.id]=d});if(r[1][0])X.act[c.id]={last:r[1][0].created_at,email48:r[1].some(function(a){return a.action=='email'&&Date.now()-new Date(a.created_at)<48*36e5})};
+    var s=cScore(c,X);cOpen({c:c,s:s,of:cOffer(c,s),fu:null,X:X},route)})};
   $('#ed').onclick=function(){openContact(c,route)};
   if($('#fbk'))$('#fbk').onclick=function(){deliver({id:'free:'+c.id,request_id:'FREE-'+c.id.slice(0,8),product_id:'free-booklet',product_name:'دليل أصحاب المشاريع (كتيب مجاني)',customer_name:c.name,customer_email:c.email})};
   $('#stg').onchange=function(){DB.update('contacts',c.id,{stage:this.value}).then(function(){toast('المرحلة اتغيرت ✓');route()},fail)};
