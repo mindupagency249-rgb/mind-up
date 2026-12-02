@@ -151,12 +151,20 @@
       tags:(R.tags||[]).join(", "), page:"tool-"+T.id+"-v2", submitted_at:new Date().toISOString()
     };
     card.innerHTML='<h2 class="q">ثواني، بنحسب النتيجة...</h2>';
-    var show=function(){card.innerHTML=T.result(A,R)+nextStep(L);window.scrollTo({top:0,behavior:"smooth"});};
+    var mailed=resultMail({name:A.name,email:A.email,segment:L.seg,tier:L.tier,score:L.score,constraint:R.constraint,invest:L.budget_l,business:A.business},T.id);
+    var show=function(){card.innerHTML=(mailed?mailNote({email:A.email}):'')+T.result(A,R)+nextStep(L);window.scrollTo({top:0,behavior:"smooth"});};
     if(!test){try{fetch(SB_URL+"/rest/v1/rpc/intake_lead",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY},
       body:JSON.stringify({p:{name:A.name,phone:A.whatsapp,email:A.email||"",company:A.business,segment:L.seg,source:("tool:"+T.id+(SRC?":"+SRC:"")).slice(0,40),
       notes:"أداة «"+T.name+"» · Lead Score "+L.score+"/100 ("+L.tier+") · القيد: "+(R.constraint||"-")+" · الخطوة: "+(NEXT_AR[A.next]||A.next||"-")+(A.pain_text?" · الألم: "+A.pain_text:"")}})}).catch(function(){})}catch(x){}}
     fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)}).then(show,show);
   }
+
+  // ===== founder 2 Dec: one email from وليد right after the result, with the next step for this person (written by the Apps Script, Code.gs result_mail) =====
+  var MAIL_URL="";   // the /exec URL of the Mind Up Orders Apps Script; empty = off
+  function resultMail(a,src){try{if(!MAIL_URL||!a.email||/[?&]test=1/.test(location.search))return false;
+    fetch(MAIL_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"result_mail",src:src,
+      name:a.name||"",email:a.email,seg:a.segment||"",tier:a.tier||"",score:a.score||"",constraint:a.constraint||"",invest:a.invest||"",business:a.business||""})}).catch(function(){});return true}catch(e){return false}}
+  function mailNote(a){return (MAIL_URL&&a.email)?'<div class="mail-note" style="margin:0 0 16px;padding:12px 14px;border-radius:14px;border:1px solid rgba(94,235,168,.35);background:rgba(35,183,116,.10);line-height:1.7">📩 <b>رسلنا ليك إيميل هسه</b> على <span dir="ltr">'+String(a.email).replace(/[<>&"]/g,"")+'</span> فيهو نتيجتك والخطوة الجاية الأنسب ليك. لو ما لقيتو خلال دقايق، شوف فولدر Spam.</div>':''}
   function nextStep(L){ // founder 30 Nov: the next step opens the Mind Up website (not WhatsApp). No promises, no prices.
     var R=T._last||{}, big=(L.seg==="medium"||L.seg==="classA"), cls=L.seg==="classA";
     var KM={leads:"leads",conv:"conversion",deliv:"delivery",ret:"retention",prof:"profit"};
