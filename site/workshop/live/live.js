@@ -22,13 +22,9 @@
   // prefill from registration / earlier visits
   try{var L=JSON.parse(localStorage.getItem('mu_dx')||'{}')||{};if(L.name)$('jname').value=L.name;if(L.phone)$('jphone').value=L.phone;if(L.email)$('jemail').value=L.email;}catch(e){}
 
-  function enter(){
-    $('joinBox').classList.add('hide'); $('room').classList.remove('hide');
-    stream(); poll(); feed(); setInterval(feed,15000);
-    setInterval(function(){if(SID)rpc('ws_ping',{session_id:SID})},60000);
-    offer(); setInterval(offer,60000);
-  }
-  $('joinForm').addEventListener('submit',function(e){e.preventDefault();
+  function enter(){ $('joinBox').classList.add('hide'); var n=$('handNote'); if(n&&!n.textContent)n.textContent='تم تسجيل حضورك ✓'; }
+  $('joinForm').addEventListener('submit',function(e){e.preventDefault();joinNow(false)});
+  function joinNow(silent){
     var nm=$('jname').value.trim(), ph=$('jphone').value.trim(), em=$('jemail').value.trim().toLowerCase();
     if(nm.length<2){$('jerr').textContent='اكتب اسمك';return}
     if(ph.replace(/\D/g,'').length<9){$('jerr').textContent='رقم الواتساب ما مكتمل';return}
@@ -41,15 +37,26 @@
         else if(r&&r.code){ // tracking SQL not installed yet: still count attendance through the registration RPC
           rpc('intake_registration',{event_id:W.id,event_name:W.name,name:nm,phone:ph,email:em||null,attend:true,source:'live-room'});}
         clearTimeout(t); if(!done++)enter();});
-  });
-  try{var s=sessionStorage.getItem(KEY);if(s){SID=s;enter();}}catch(e){}
+  }
+  try{var s=sessionStorage.getItem(KEY);if(s){SID=s;}}catch(e){}
+  /* founder 2 Dec: people go straight into the room. Name/phone is optional (card inside the room);
+     if we already know them from the diagnosis/registration, attendance is recorded silently. */
+  (function(){var jb=$('joinBox'),slot=$('joinSlot');if(jb&&slot){slot.appendChild(jb);jb.classList.remove('hide');jb.style.maxWidth='none';
+      var h=jb.querySelector('h2');if(h)h.textContent='سجّل حضورك (اختياري)';var pm=jb.querySelector('p.muted');if(pm)pm.textContent='اكتب اسمك ورقمك عشان نرسل ليك هدية الورشة وعروض الحضور.';
+      $('jbtn').innerHTML='سجّل حضوري ✓';}
+    $('room').classList.remove('hide');
+    stream(); poll(); feed(); setInterval(feed,15000);
+    setInterval(function(){if(SID)rpc('ws_ping',{session_id:SID})},60000);
+    setTimeout(offer,0); setInterval(offer,30000);
+    if(!SID&&$('jname').value.trim().length>1&&$('jphone').value.replace(/\D/g,'').length>=9)joinNow(true);
+    else if(SID&&jb)jb.classList.add('hide');})();
 
   function ytId(u){var m=String(u).match(/(?:v=|youtu\.be\/|live\/|embed\/)([\w-]{11})/);return m?m[1]:(/^[\w-]{11}$/.test(u)?u:'')}
   function stream(){
     var u=W.stream, box=$('stream'), id=ytId(u);
     if(id){box.innerHTML='<iframe src="https://www.youtube.com/embed/'+id+'?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="البث المباشر"></iframe>';
       $('streamNote').textContent='اكتب أسئلتك في الشات هنا، أ. محمد بيقراها ويرد عليها في الورشة.'; return;}
-    if(/^https:\/\//.test(u)){box.innerHTML='<div style="padding:20px"><p style="margin:0 0 12px">الورشة شغالة في Google Meet.</p><a class="btn primary" target="_blank" rel="noopener" href="'+esc(u)+'">ادخل الورشة ←</a></div>';
+    if(/^https:\/\//.test(u)){box.innerHTML='<div style="padding:20px;width:100%"><p style="margin:0 0 14px;font-size:17px">🔴 الورشة شغالة هسه في Google Meet</p><a class="btn primary" id="meetBtn" target="_blank" rel="noopener" href="'+esc(u)+'" style="font-size:20px;padding:16px 30px">ادخل الورشة ←</a><p style="margin:12px 0 0;font-size:13px;opacity:.8">بيفتح في تطبيق Meet. ارجع للصفحة دي بعد الورشة عشان العروض.</p></div>';var mb=$('meetBtn');if(mb)mb.addEventListener('click',function(){ev('meet_click','join meet')});
       $('streamNote').textContent='خلي الصفحة دي فاتحة جنب الورشة: الشات والهدايا والعروض هنا.'; return;}
     // no link yet: refresh config every minute until the founder adds it
     if(Date.now()<W.date.getTime()+3*36e5) setTimeout(function(){fetch('../../config.js?'+Date.now()).then(function(r){return r.text()}).then(function(t){
@@ -70,7 +77,21 @@
     ev('comment',v).then(function(){setTimeout(feed,800)})});
   $('reacts').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;b.style.transform='scale(1.3)';setTimeout(function(){b.style.transform=''},200);ev('reaction',b.dataset.r)});
   $('hand').addEventListener('click',function(){ev('hand','عايز مساعدة');this.disabled=true;$('handNote').textContent='وصلنا ✓ فريق Mind Up بيتواصل معاك بعد الورشة.'});
-  function offer(){var o=M.workshopOffers||{};if(!W.course&&o.opens&&Date.now()>=new Date(o.opens).getTime()&&Date.now()<=new Date(o.until).getTime())$('offerBtn').classList.remove('hide')}
+  /* offers: button from the start time; the moment the workshop ends (config academy.workshops[].ended=true, or 85 min after start)
+     a full offer panel opens by itself, once per person. */
+  var OFF_AT=W.date.getTime()+85*6e4, shown=false;
+  function offer(){var o=M.workshopOffers||{};if(W.course||!o.opens)return;var t=Date.now();
+    if(t<new Date(o.opens).getTime()||t>new Date(o.until).getTime())return;
+    $('offerBtn').classList.remove('hide');
+    if(t>=OFF_AT||W.ended)endOffer();
+    else if(!W.ended)fetch('../../config.js?'+t).then(function(r){return r.text()}).then(function(s){
+      var m=s.match(new RegExp('date:\\s*"'+W.raw.replace(/[+]/g,'\\+')+'"[^}]*?ended:\\s*true'));if(m){W.ended=1;endOffer()}}).catch(function(){})}
+  function endOffer(){if(shown)return;shown=true;var b=$('offerBtn');b.classList.remove('ghost');b.classList.add('primary');b.textContent='🎁 الورشة خلصت: افتح عروض الحضور الخاصة ←';
+    var k='mu_lv_off_'+W.id;try{if(localStorage.getItem(k))return;localStorage.setItem(k,'1')}catch(e){}
+    var ov=d.createElement('div');ov.className='lv-ov';ov.innerHTML='<div class="lv-ovc" role="dialog" aria-modal="true" aria-label="عروض الحضور"><button type="button" class="lv-x" aria-label="قفل">×</button><span class="label">شكراً إنك حضرت 🙏</span><h2>عروضك الخاصة كحاضر فتحت هسه</h2><p>خصم على حزم الكتيبات، استشارة بسعر الحضور، وباقات للشركات. العروض دي للحاضرين بس ولحدي يوم الجمعة.</p><a class="btn primary" href="../offer/?src=live-end" style="width:100%;justify-content:center;font-size:18px;padding:15px">شوف العروض ←</a></div>';
+    d.body.appendChild(ov);ev('offer_shown','end popup');
+    ov.addEventListener('click',function(e){if(e.target===ov||e.target.className==='lv-x')ov.remove();});
+    ov.querySelector('a').addEventListener('click',function(){ev('offer_click','end popup')});}
   $('offerBtn').addEventListener('click',function(){ev('offer_click','offer page')});
   // leaving: keepalive request (the heartbeat gap also shows when someone left)
   var left=0;function bye(){if(left++||!SID||!M.supabaseUrl||test)return;

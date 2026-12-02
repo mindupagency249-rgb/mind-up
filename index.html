@@ -131,7 +131,11 @@ textarea{min-height:110px;resize:vertical}
 .dx-opt a span{font-weight:400;font-size:13px;opacity:.85}
 @media (prefers-color-scheme: dark){.dx-tiles b{color:#9AA5F0}}
 @media (max-width:420px){.dx-tiles{grid-template-columns:1fr 1fr}.dx-tiles div:last-child{grid-column:1/-1}}
-@media print{.hero .stages,.mu-fab,#dxPrint,.dx-opt a{display:none}.card{border:0}body{background:#fff}}
+@media print{.hero .stages,.mu-fab,#dxPrint,.dx-save,.dx-opt a{display:none!important}.card{border:0}body{background:#fff}}
+.dx-save{width:100%;justify-content:center;flex-wrap:wrap;gap:6px 10px;font-size:18px!important;padding:16px 18px!important;border-radius:16px!important;box-shadow:0 10px 30px rgba(35,183,116,.35);animation:dxSave 2.4s ease-in-out 1.2s 3}
+.dx-save small{flex-basis:100%;font-size:12.5px;font-weight:400;opacity:.85}.dx-save-i{font-size:22px}
+@keyframes dxSave{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+@media (prefers-reduced-motion: reduce){.dx-save{animation:none}}
 .dx-ph{display:none}
 @media print{
   @page{size:A4;margin:14mm 12mm}
@@ -621,6 +625,7 @@ window.MU_Q = {
     var sc=+p.score||0,lv=sc>=65?['جاهز للخطوة الجاية','#23B774']:sc>=40?['الأساس موجود','#E8A33D']:['محتاج أساس أول','#E26D5A'];
     h+='<div class="dx-tag">نتيجة التشخيص · '+esc(p.name||"")+(p.business&&p.business!==p.name?' · '+esc(p.business):'')+'</div>';
     h+='<div class="dx-hero"><div class="dx-ring" style="--v:'+sc+';--rc:'+lv[1]+'" role="img" aria-label="نتيجتك '+sc+' من 100"><i>'+sc+'<small>من 100</small></i></div><div><span class="dx-lvl" style="background:'+lv[1]+'22;color:'+lv[1]+'">'+lv[0]+'</span><h2>'+esc(D.head)+'</h2></div></div>';
+    h+='<button type="button" class="btn primary dx-save" data-print="1"><span class="dx-save-i">📄</span> احفظ تقريرك PDF</button>';
     var PIL=[['leads','جلب العملاء',/leads|start/],['conversion','التحويل والبيع',/conversion|offer|brand/],['delivery','التسليم والتشغيل',/delivery/],['retention','رجوع العملاء',/retention/],['profit','الربح والقياس',/profit|data/]];
     h+='<div class="dx-sum"><div><i style="background:#E26D5A22;color:#E26D5A">المشكلة</i><span>'+esc(C[D.key].ar)+'</span></div><div><i style="background:#23B77422;color:#23B774">أول خطوة</i><span>'+esc(D.actions[0])+'</span></div></div>';
     h+='<div class="dx-sec"><h3>سلسلة النمو عندك</h3><div class="dx-chain" role="img" aria-label="سلسلة النمو: الاختناق في '+esc(C[D.key].ar)+'">'+PIL.map(function(x,n){var bad=x[2].test(D.key),warn=!bad&&D.second&&x[2].test(D.second);return '<div class="'+(bad?'bad':warn?'warn':'')+'"><s style="--h:'+(bad?28:warn?44:58)+'px;--d:'+(n*.12)+'s"></s>'+x[1]+(bad?'<em>هنا الاختناق</em>':warn?'<em>انتبه ليها</em>':'')+'</div>';}).join('')+'</div><p class="hint" style="margin:0">البزنس زي السلسلة: بيقوى بقدر أضعف حلقة فيها. الحلقة الحمراء هي البتوقف نموك هسي.</p></div>';
@@ -640,10 +645,10 @@ window.MU_Q = {
       h+='<div class="dx-opt'+(isRec?' rec':'')+'" data-k="'+o.k+'" data-href="'+esc(String(o.href).split('?')[0])+'">'+(badge?'<em>'+badge+'</em>':'')+'<b>'+esc(o.t)+'</b><p>'+esc(o.d)+'</p><a href="'+o.href+'">'+esc(o.cta)+' <span>←</span></a></div>';
     });
     h+='</div>'+(p.email?mailNote(p):'');
-    h+='<button type="button" class="btn ghost" id="dxPrint">احفظ التشخيص (PDF)</button></div>';
+    h+='<button type="button" class="btn primary dx-save" data-print="1"><span class="dx-save-i">📄</span> احفظ تقريرك PDF</button>'+'</div>';
     card.innerHTML=h; window.scrollTo({top:card.offsetTop-10,behavior:"smooth"});
     try{var ri=card.querySelector('.dx-ring i');if(ri&&!matchMedia('(prefers-reduced-motion: reduce)').matches){var t0=performance.now(),tn=ri.firstChild;(function tick(t){var k=Math.min(1,(t-t0)/1400),e=1-Math.pow(1-k,3);tn.nodeValue=String(Math.round(sc*e));if(k<1)requestAnimationFrame(tick);})(t0);}}catch(e){}
-    var pb=document.getElementById("dxPrint"); if(pb) pb.onclick=function(){window.print();};
+    Array.prototype.forEach.call(card.querySelectorAll("[data-print]"),function(b){b.onclick=function(){try{if(window.MUPromo&&MUPromo.close)MUPromo.close()}catch(e){}window.print();};});
     // founder 30 Nov: booklet for their constraint + first-purchase / Thursday / Friday offer with a countdown
     if(window.MUPromo) setTimeout(function(){MUPromo.popup({key:D.key,seg:p.segment,root:"site/",src:"dx"});},2500);
     // founder 27 Nov: record which paid option was clicked (Apps Script writes column AA, no new row, no email)
