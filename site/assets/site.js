@@ -145,7 +145,11 @@
   /* medium + Class A: Growth Constraint Diagnostic and the growth tools */
   d.querySelectorAll('[data-gc]').forEach(function(a){var s=a.getAttribute('data-gc');a.href=M.constraintUrl+'?src='+encodeURIComponent(s);a.addEventListener('click',function(){log(s)})});
   d.querySelectorAll('[data-tool]').forEach(function(a){var t=a.getAttribute('data-tool'),s='site-'+page+'-tool-'+t;a.href=M.toolsBase+t+'/?src='+encodeURIComponent(s);a.addEventListener('click',function(){log(s)})});
-  d.querySelectorAll('[data-buy]').forEach(function(a){var id=a.getAttribute('data-buy');a.href=root+'pay/?item='+id;a.addEventListener('click',function(){log('BUY-'+id)})});
+  /* workshop attendees (joined the live room, opened the offers page, or came with ?ws=CODE) see their promised offers on every page until the deadline */
+  var WSO=M.workshopOffers,WSA=null;try{if(WSO&&new RegExp('[?&]ws='+WSO.code+'\\b','i').test(location.search))localStorage.setItem('mu_ws_att',JSON.stringify({e:'link',n:'',t:Date.now()}));WSA=JSON.parse(localStorage.getItem('mu_ws_att')||'null')}catch(e){}
+  if(WSA&&WSO&&!/workshop\/offer/.test(location.pathname)&&Date.now()>=new Date(WSO.opens||0)&&Date.now()<new Date(WSO.until)){var hl=Math.max(1,Math.round((new Date(WSO.until)-Date.now())/36e5)),nm0='';try{nm0=((JSON.parse(localStorage.getItem('mu_dx')||'{}')||{}).name||WSA.n||'').split(' ')[0]}catch(e){}
+    d.body.insertAdjacentHTML('afterbegin','<a class="ws-rib" href="'+root+'workshop/offer/?src=rib">🎁 '+(nm0?nm0+'، ':'')+'عروض حضور الورشة ليك: خصم '+WSO.bundles+'% على الحزم وأكتر · باقي '+(hl>48?Math.round(hl/24)+' يوم':hl+' ساعة')+' ←</a>')}
+  d.querySelectorAll('[data-buy]').forEach(function(a){var id=a.getAttribute('data-buy');a.href=root+'pay/?item='+id+(WSA&&WSO&&Date.now()<new Date(WSO.until)&&Date.now()>=new Date(WSO.opens||0)?'&coupon='+WSO.code:'');a.addEventListener('click',function(){log('BUY-'+id)})});
   /* founder 2 Dec: people got lost buying the bundles. Every page with a buy button gets a visual «how to buy from the Bankak app» strip,
      and a hint under each buy button that jumps to it. The pay page shows the same strip on top. */
   (function(){var buys=d.querySelectorAll('[data-buy]'),onPay=page=='pay';if(!buys.length&&!onPay)return;

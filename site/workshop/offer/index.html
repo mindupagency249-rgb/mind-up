@@ -45,7 +45,7 @@
   var end=new Date(O.until), now=new Date(), KH={timeZone:'Africa/Khartoum'};
   $('until').textContent=end.toLocaleDateString('ar-EG-u-nu-latn',Object.assign({weekday:'long',day:'numeric',month:'long'},KH))+' الساعة 11:59 بالليل';
   $('code').textContent=O.code;
-  var L={};try{L=JSON.parse(localStorage.getItem('mu_dx')||'{}')||{}}catch(e){}
+  var L={};try{L=JSON.parse(localStorage.getItem('mu_dx')||'{}')||{};if(!localStorage.getItem('mu_ws_att'))localStorage.setItem('mu_ws_att',JSON.stringify({e:'offer',n:L.name||'',t:Date.now()}))}catch(e){}
   var nm=L.name?L.name.split(' ')[0]:'';
   function wa(t){return 'https://wa.me/'+M.whatsapp+'?text='+encodeURIComponent(t)}
   if(now>end){$('offers').innerHTML='<div class="card"><h3 style="margin:0">العروض دي انتهت</h3><p class="muted" style="margin:0">لكن الأكاديمي والكتيبات موجودة بسعرها العادي.</p><div class="btns"><a class="btn primary" href="../../academy/">شوف الأكاديمي</a></div></div>';$('left').textContent='';return}

@@ -33,7 +33,7 @@
     if(nm.length<2){$('jerr').textContent='اكتب اسمك';return}
     if(ph.replace(/\D/g,'').length<9){$('jerr').textContent='رقم الواتساب ما مكتمل';return}
     $('jerr').textContent=''; $('jbtn').disabled=true;
-    try{var L=JSON.parse(localStorage.getItem('mu_dx')||'{}')||{};L.name=nm;L.phone=ph;if(em)L.email=em;localStorage.setItem('mu_dx',JSON.stringify(L))}catch(e){}
+    try{var L=JSON.parse(localStorage.getItem('mu_dx')||'{}')||{};L.name=nm;L.phone=ph;if(em)L.email=em;localStorage.setItem('mu_dx',JSON.stringify(L));localStorage.setItem('mu_ws_att',JSON.stringify({e:W.id,n:nm,t:Date.now()}))}catch(e){}
     var src=(q.get('src')||'').replace(/[^a-z0-9_-]/gi,'').slice(0,20);
     var t=setTimeout(enter,5000), done=0;
     rpc('ws_join',{event_id:W.id,event_name:W.name,name:(test?'اختبار – ':'')+nm,phone:ph,email:em||null,device:/Mobi/i.test(navigator.userAgent)?'mobile':'desktop',source:('live'+(src?':'+src:'')).slice(0,40)})
