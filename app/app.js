@@ -810,7 +810,7 @@ function wsOffer(seg,A){var M=window.MU||{},O=M.workshopOffers||null,live=O&&new
   if(seg=='medium'||seg=='classA')return{k:'co',t:'جلسة 15 دقيقة مع أستاذ محمد'+(live?' + خصم '+O.packages+'% على الأنظمة':''),pct:live?O.packages:0,until:until,link:S+'companies/?src=ws-ty'+(A.key?'&dx='+A.key+'&open=call':'')+(seg=='classA'?'#large':'#medium')};
   if(seg=='small'){var pk=A.temp=='hot'||A.click||A.buy;return{k:pk?'cgb':'bdb',t:pk?'Client Growth Blueprint (شريك نمو شهري)':'Business Direction Blueprint (اتجاه وخطة 90 يوم)',pct:live?(pk?O.packages:O.consulting):0,until:until,link:live?S+'workshop/offer/?src=ws-ty':S+'small/?src=ws-ty'+(pk?'#cgb':'#bdb')}}
   var g=/leads|conversion|retention|profit|data/.test(A.key||'')&&seg!='starter';
-  return{k:g?'growth':'start',t:g?'حزمة جذب العملاء وزيادة المبيعات':'حزمة البداية (15 كتيب وورشتين مسجّلتين)',pct:live?O.bundles:0,until:until,link:S+'pay/?item=bundle-'+(g?'growth':'start')+(live?'&coupon='+C:'')+'&src=ws-ty'}}
+  return{k:g?'growth':'start',t:g?'حزمة جذب العملاء وزيادة المبيعات':'حزمة البداية (15 كتيب وورشتين مسجّلتين)',pct:live?O.bundles:0,until:until,link:S+'books/'+(g?'growth':'start')+'/?src=ws-ty'+(live?'&ws='+C:'')}}
 function wsMsg(r,c,A,of,evn){var seg=(c&&c.segment)||r.segment||'',co=seg=='medium'||seg=='classA',nm=co?((c&&(c.name||c.company))||r.name||''):String((c&&c.name)||r.name||'').split(' ')[0],
   wn=String(evn||'').split(' · ')[0],q=A.q[0]||A.com[0]||'',why=A.key?CWHY[A.key][co?1:0]:'';
   var t='السلام عليكم ورحمة الله وبركاته، أستاذ/ة '+nm+' 🌷\nمعاك إيثار من فريق خدمة العملاء في Mind Up.\n\n'+
