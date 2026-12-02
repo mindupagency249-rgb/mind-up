@@ -146,6 +146,22 @@
   d.querySelectorAll('[data-gc]').forEach(function(a){var s=a.getAttribute('data-gc');a.href=M.constraintUrl+'?src='+encodeURIComponent(s);a.addEventListener('click',function(){log(s)})});
   d.querySelectorAll('[data-tool]').forEach(function(a){var t=a.getAttribute('data-tool'),s='site-'+page+'-tool-'+t;a.href=M.toolsBase+t+'/?src='+encodeURIComponent(s);a.addEventListener('click',function(){log(s)})});
   d.querySelectorAll('[data-buy]').forEach(function(a){var id=a.getAttribute('data-buy');a.href=root+'pay/?item='+id;a.addEventListener('click',function(){log('BUY-'+id)})});
+  /* founder 2 Dec: people got lost buying the bundles. Every page with a buy button gets a visual «how to buy from the Bankak app» strip,
+     and a hint under each buy button that jumps to it. The pay page shows the same strip on top. */
+  (function(){var buys=d.querySelectorAll('[data-buy]'),onPay=page=='pay';if(!buys.length&&!onPay)return;
+    var bk=((M.payments||{}).sudan||[]).filter(function(x){return x.account})[0]||{name:'بنكك',account:'',holder:''};
+    function ph(inner,cls){return '<div class="hb-ph '+(cls||'')+'"><i class="hb-notch"></i>'+inner+'</div>'}
+    var S=[['اضغط «اشتري»','اختار الحزمة واضغط الزرار الأخضر. بتفتح ليك صفحة الدفع وفيها المبلغ بالجنيه.',ph('<b class="hb-t">حزمة جذب العملاء</b><span class="hb-pr">$9</span><span class="hb-btn">اشتري الحزمة ←</span><span class="hb-tap"></span>')],
+      ['حوّل من تطبيق '+bk.name,'افتح تطبيق '+bk.name+' في موبايلك ← تحويل ← رقم الحساب'+(bk.account?' <b dir="ltr">'+bk.account+'</b>':'')+(bk.holder?' باسم '+bk.holder:'')+'، واكتب المبلغ الظاهر في صفحة الدفع.',ph('<span class="hb-app" style="background:'+(bk.color||'#C8102E')+'">'+bk.name+'</span><span class="hb-row"><small>إلى حساب</small><b dir="ltr">'+(bk.account||'••••')+'</b></span><span class="hb-row"><small>المبلغ</small><b>بالجنيه</b></span><span class="hb-btn">تحويل</span>','red')],
+      ['صوّر الإيصال وارفعو','خد سكرين شوت لإيصال التحويل، وارجع لصفحة الدفع، اكتب اسمك وإيميلك وارفع الصورة.',ph('<span class="hb-ok">✓</span><b class="hb-t">تم التحويل</b><span class="hb-row"><small>الإيصال</small><b>📸</b></span><span class="hb-btn">ارفع الإيصال</span>')],
+      ['استلم في إيميلك','أول ما نتأكد من التحويل، الكتيبات وروابط الورش بتوصلك في الإيميل. لو ما لقيتها شوف فولدر Spam.',ph('<span class="hb-mail">✉️</span><b class="hb-t">طلبك جاهز</b><span class="hb-row"><small>15 كتيب PDF</small><b>⬇</b></span><span class="hb-row"><small>ورشتين مسجّلتين</small><b>▶</b></span>')]];
+    var html='<section class="howbuy" id="howbuy"><div class="wrap"><span class="label">الشراء · 4 خطوات بسيطة</span><h2>كيف تشتري من موبايلك؟</h2><p class="muted">ما محتاج كرت ولا حساب برا. بتدفع من تطبيق البنك العادي في موبايلك، والطلب بيوصلك في الإيميل.</p>'+
+      '<ol class="hb-steps">'+S.map(function(x,i){return '<li class="hb-st"><div class="hb-n">'+(i+1)+'</div>'+x[2]+'<h3>'+x[0]+'</h3><p>'+x[1]+'</p></li>'}).join('')+'</ol>'+
+      '<p class="muted hb-foot">برا السودان؟ في صفحة الدفع اختار «برا السودان». ولو وقفت في أي خطوة <a href="'+(M.whatsappUrl||('https://wa.me/'+(M.whatsapp||'249119744949')))+'" target="_blank" rel="noopener">كلّمنا في الواتساب</a> ونكمّلها معاك.</p></div></section>';
+    if(onPay){var h=d.querySelector('.hero');if(h)h.insertAdjacentHTML('afterend',html.replace('class="howbuy"','class="howbuy compact"'))}
+    else{var f=d.querySelector('footer');(f?f:d.body.lastElementChild).insertAdjacentHTML('beforebegin',html);
+      buys.forEach(function(a){var box=a.closest('.btns')||a;if(box.nextElementSibling&&box.nextElementSibling.classList.contains('hb-hint'))return;
+        box.insertAdjacentHTML('afterend','<a class="hb-hint" href="#howbuy">📱 الدفع من تطبيق '+bk.name+' في موبايلك. شوف الخطوات بالصور ↓</a>')})}})();
 
   /* money */
   d.querySelectorAll('[data-sdg]').forEach(function(e){e.textContent=fmt(e.getAttribute('data-sdg')*M.sdgPerUsd)+' جنيه'});
