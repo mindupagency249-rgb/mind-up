@@ -66,7 +66,7 @@ window.MU = {
   academy: {
     /* stream: YouTube Live link (embedded in the live room site/workshop/live/) or a Meet link (button). Empty = room waits and checks every minute. */
     workshops: [
-      { date: "2026-12-02T20:00:00+02:00", name: "نظام جذب العملاء", price: 0, stream: "" },
+      { date: "2026-12-02T20:00:00+02:00", name: "نظام جذب العملاء", price: 0, stream: "https://meet.google.com/fkk-cpmd-bzx" },
       { date: "2026-12-09T20:00:00+02:00", name: "المبيعات والإغلاق", price: 10, stream: "" },
       { date: "2026-12-16T20:00:00+02:00", name: "التسويق بالذكاء الاصطناعي", price: 10, stream: "" },
       { date: "2026-12-23T20:00:00+02:00", name: "خريطة نمو البيزنس", price: 10, stream: "" }
