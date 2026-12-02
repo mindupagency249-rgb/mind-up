@@ -790,26 +790,26 @@ function vKey(v){var F=vFacts(v);return F.pay?'pay':F.wa?'wa':F.off.length&&v.se
 var VKN={pay:'وصلوا الدفع وما كمّلوا',wa:'ضغطوا واتساب',back:'رجعوا للعرض أكتر من مرة',offer:'شافوا عرض وما اتحركوا',dx:'عملوا التشخيص',look:'بيتفرجوا بس'};
 function vWho(v){var c=v.contact||{},l=v.lead||{};return{id:c.id||null,name:c.name||l.name||'',phone:c.phone||l.phone||'',email:String(c.email||l.email||'').trim().toLowerCase(),seg:c.segment||'',dnc:!!c.do_not_contact}}
 function vMsg(v){var W=vWho(v),F=vFacts(v),k=vKey(v),co=W.seg=='medium'||W.seg=='classA',S=cSite(),T=function(a,b){return co?b:a};
-  var nm=(W.name||'').trim().split(/\s+/)[0]||'',o=F.pay||F.off[0]||null,u=o?S+o.u:S+(F.dx?'books/free/':'books/free/'),src='?src=vb-'+k;u+=src;
-  var hi='السلام عليكم'+(nm?' '+nm:'')+' 🌷\n',L=[],q='';
-  if(k=='pay'){L.push(T('شفت إنك وصلت لخطوة الطلب في «'+o.n+'» وما كمّلت.','شفنا إنكم وصلتوا لخطوة الطلب في «'+o.n+'» وما كمّلتوا.'));
-    L.push(T('غالباً في حاجة واحدة واقفة: طريقة التحويل، أو سؤال عن المحتوى، أو إنك ما متأكد إنو بيناسب شغلك.','غالباً في حاجة واحدة واقفة: طريقة الدفع، أو سؤال عن التفاصيل، أو التأكد إنو بيناسب شغلكم.'));
-    q=T('رد عليّ بكلمة وحدة: «تحويل» ولا «سؤال» ولا «ما متأكد»، وأنا بكمّل معاك في دقيقتين.','ردوا بكلمة وحدة: «دفع» ولا «سؤال» ولا «ما متأكدين»، ونكمّل معاكم في دقايق.')}
-  else if(k=='wa'){L.push(T('شفت إنك ضغطت تكلّمنا في الواتساب من الموقع، وحبيت أتأكد إنو سؤالك اتردّ عليه.','شفنا إنكم ضغطتوا تكلّمونا من الموقع، وحبينا نتأكد إنو سؤالكم اتردّ عليه.'));
-    if(o)L.push(T('وكنت بتشوف «'+o.n+'».','وكنتوا بتشوفوا «'+o.n+'».'));q=T('شنو السؤال الواقف قدامك هسه؟ اكتبو لي هنا وبرد عليك طوالي.','شنو السؤال الواقف قدامكم هسه؟ اكتبوه هنا ونرد عليكم طوالي.')}
-  else if(k=='back'){L.push(T('شفت إنك رجعت لـ«'+o.n+'» '+(v.sessions>2?v.sessions+' مرات':'مرتين')+'. ده معناهو إنو في حاجة شدّتك، وفي حاجة لسه واقفة.','شفنا إنكم رجعتوا لـ«'+o.n+'» أكتر من مرة. ده معناهو إنو في اهتمام حقيقي، وفي سؤال لسه ما اتجاوب.'));
-    q=T('سؤال واحد بس، أيوه ولا لا: الواقف قدامك هو إنك ما متأكد إنو حيجيب ليك نتيجة؟','سؤال واحد: الواقف قدامكم هو التأكد من النتيجة ولا التوقيت؟')}
-  else if(k=='offer'){L.push(T('شفت إنك فتحت «'+o.n+'»'+(o.sc>=75?' وقريتو لحدي الآخر':'')+'.','شفنا إنكم فتحتوا «'+o.n+'»'+(o.sc>=75?' وقريتوه لحدي الآخر':'')+'.'));
-    L.push(T('عشان تعرف الطريقة دي بتعمل شنو على أرض الواقع: مصنع ديبلي طبّقها وجاب 1.8 مليون مشاهدة و90+ عميل محتمل في 14 يوم.','للتوضيح بمثال حقيقي: مصنع ديبلي طبّق نفس النظام وجاب 1.8 مليون مشاهدة و90+ عميل محتمل في 14 يوم.'));
-    q=T('لو عايز تعرف بيناسب شغلك ولا لا، رد عليّ بنوع شغلك وبقول ليك بصراحة.','لو حابين تعرفوا بيناسب شغلكم ولا لا، ردوا بنوع النشاط ونقول ليكم بصراحة.')}
-  else if(k=='dx'){L.push(T('شفت إنك عملت التشخيص المجاني في الموقع. الخطوة الجاية بعدو بسيطة وبتفرق.','شفنا إنكم عملتوا التشخيص المجاني. الخطوة الجاية بعدو بسيطة وبتفرق.'));
-    q=T('حابب أرسل ليك الخطوة الأولى المناسبة لنتيجتك؟ رد بـ«أيوه».','حابين نرسل ليكم الخطوة الأولى المناسبة لنتيجتكم؟ ردوا بـ«أيوه».')}
-  else{L.push(T('شكراً إنك زرت موقع Mind Up. عملنا ليك كتيب مجاني فيه أول خطوات جذب العملاء، بتقراهو في 10 دقايق.','شكراً على زيارتكم لموقع Mind Up. عندنا دليل مجاني فيه أول خطوات جذب العملاء، بيتقرا في 10 دقايق.'));
-    q=T('لو عايزو، ده اللينك:','ده اللينك:')}
-  var wa=hi+'معاك إيثار من Mind Up.\n\n'+L.join('\n')+'\n\n'+q+(k=='look'||k=='dx'||k=='offer'?'\n'+u:'')+'\n\nإيثار · خدمة العملاء، Mind Up';
-  var em=(nm?'سلام '+nm+'،':'السلام عليكم،')+'\n\n'+L.join('\n')+'\n\n'+q+'\n\n'+(k=='pay'||k=='back'||k=='offer'?'التفاصيل هنا: ':'')+u+'\n\nوليد\nمدير المبيعات، Mind Up\nواتساب: wa.me/'+(C.whatsapp||'249119744949');
-  var su={pay:T('طلبك في «'+(o&&o.n)+'» ما كمل','طلبكم في «'+(o&&o.n)+'» ما كمل'),wa:'سؤالك اتردّ عليه؟',back:T('رجعت لـ«'+(o&&o.n)+'» أكتر من مرة','بخصوص «'+(o&&o.n)+'»'),offer:'مثال حقيقي على «'+(o&&o.n)+'»',dx:'الخطوة الجاية بعد التشخيص',look:'دليل مجاني: أول خطوات جذب العملاء'}[k];
-  return{k:k,g:k+'|'+(o?o.n:''),gl:VKN[k]+(o?' · '+o.n:''),wa:wa,su:(nm?nm+'، ':'')+su,body:em,W:W}}
+  /* founder 2 Dec 22:34: the client must feel a human is talking. No «شفت إنك ضغطت»: speak like a person checking in, one easy question, one link */
+  var nm=(W.name||'').trim().split(/\s+/)[0]||'',o=F.pay||F.off[0]||null,on=o?o.n:'',u=(o?S+o.u:S+'books/free/')+'?src=vb-'+k,L=[],q='',link=false;
+  if(k=='pay'){L.push(T('طلبك في «'+on+'» لسه ما اكتمل، وقلت أطمّن عليك بنفسي.','طلبكم في «'+on+'» لسه ما اكتمل، وحبينا نطمّن عليكم بنفسنا.'));
+    L.push(T('أحياناً التحويل بيعلّق، أو بيكون في سؤال صغير ما لقى إجابة، وده عادي جداً.','أحياناً الدفع بيعلّق، أو بيكون في سؤال صغير محتاج إجابة، وده عادي جداً.'));
+    q=T('لو في أي حاجة وقفتك، قول لي بكلمة وأنا معاك لحدي ما تكمّل.','لو في أي حاجة وقفتكم، قولوا لينا بكلمة ونحن معاكم لحدي ما تكمّلوا.')}
+  else if(k=='wa'){L.push(T('كنت عايز أتأكد إنو سؤالك لقى رد لما كلمتنا.','حبينا نتأكد إنو سؤالكم لقى رد لما كلمتونا.'));
+    q=T('لو لسه في حاجة ما واضحة'+(on?' في «'+on+'»':'')+'، اكتبها لي هنا وبرد عليك بنفسي.','لو لسه في حاجة ما واضحة'+(on?' في «'+on+'»':'')+'، اكتبوها هنا ونرد عليكم بنفسنا.')}
+  else if(k=='back'){L.push(T('واضح إنو «'+on+'» شدّ انتباهك، وده بيفرحنا. بس ما بنحب زول يدخل في حاجة وهو متردد.','واضح إنو «'+on+'» شدّ انتباهكم، وده بيفرحنا. بس ما بنحب نبدأ مع زول وهو متردد.'));
+    q=T('ممكن أسألك: الواقف قدامك إنك ما متأكد من النتيجة، ولا التوقيت ما مناسب هسه؟ أي إجابة بتساعدني أوجهك صاح.','ممكن نسألكم: الواقف قدامكم التأكد من النتيجة، ولا التوقيت؟ أي إجابة بتساعدنا نوجهكم صاح.')}
+  else if(k=='offer'){L.push(T('حبيت أشاركك قصة قصيرة: مصنع ديبلي طبّق نفس الطريقة اللي في «'+on+'»، وجاب 1.8 مليون مشاهدة وأكتر من 90 عميل محتمل في 14 يوم.','حبينا نشارككم مثال حقيقي: مصنع ديبلي طبّق نفس النظام اللي في «'+on+'»، وجاب 1.8 مليون مشاهدة وأكتر من 90 عميل محتمل في 14 يوم.'));
+    q=T('ما كل بزنس زي التاني، فلو كتبت لي نوع شغلك بقول ليك بصراحة إذا بيناسبك ولا لا.','ما كل شركة زي التانية، فلو كتبتوا لينا نوع نشاطكم بنقول ليكم بصراحة إذا بيناسبكم ولا لا.')}
+  else if(k=='dx'){L.push(T('شكراً إنك أخدت وقتك وعملت التشخيص. الخطوة الجاية بعدو بسيطة، وبتفرق كتير لو بديتها صاح.','شكراً إنكم أخدتوا وقتكم وعملتوا التشخيص. الخطوة الجاية بعدو بسيطة، وبتفرق كتير لو بديتوها صاح.'));
+    q=T('تحب أرسل ليك الخطوة الأولى المناسبة لنتيجتك؟ رد بـ«أيوه» بس.','تحبوا نرسل ليكم الخطوة الأولى المناسبة لنتيجتكم؟ ردوا بـ«أيوه» بس.')}
+  else{L.push(T('شكراً على زيارتك لموقعنا 🙏 جهّزنا كتيب صغير مجاني فيه أول خطوات جذب العملاء، بيتقرا في 10 دقايق، وحابين نهديهو ليك.','شكراً على زيارتكم لموقعنا 🙏 جهّزنا دليل مجاني قصير فيه أول خطوات جذب العملاء، بيتقرا في 10 دقايق، وحابين نهديهو ليكم.'));
+    q=T('ده اللينك:','ده اللينك:');link=true}
+  var hi=(nm?'سلام '+nm:'السلام عليكم')+'،\n',body=L.join('\n')+'\n\n'+q;
+  var wa=hi+'أنا إيثار من Mind Up 🌷\n\n'+body+(link?'\n'+u:'')+'\n\nإيثار';
+  var em=hi+'أنا وليد من فريق Mind Up.\n\n'+body+'\n'+(link?u:(k=='pay'||k=='offer'||k=='back'?'\nالتفاصيل هنا لو حابب ترجع ليها: '+u:''))+'\n\nتحياتي،\nوليد\nMind Up · واتساب: wa.me/'+(C.whatsapp||'249119744949');
+  var su={pay:T('طلبك في «'+on+'»','طلبكم في «'+on+'»'),wa:T('سؤالك لقى رد؟','سؤالكم لقى رد؟'),back:'بخصوص «'+on+'»',offer:'قصة قصيرة عن «'+on+'»',dx:'الخطوة الجاية بعد التشخيص',look:'هدية صغيرة: أول خطوات جذب العملاء'}[k];
+  return{k:k,g:k+'|'+on,gl:VKN[k]+(on?' · '+on:''),wa:wa,su:(nm?nm+'، ':'')+su,body:em,W:W}}
 /* today's emails already sent (shared 80/day cap) */
 var VCAP=80;function vSentToday(){var t0=today();return DB.list('activities',{select:'action,created_at',eq:['action','email'],gte:['created_at',new Date(Date.now()-30*36e5).toISOString()],limit:2000}).then(function(A){return A.filter(function(a){return kday(a.created_at)==t0}).length}).catch(function(){return 0})}
 function vLog(W,kind,txt,tag){if(!W.id)return Promise.resolve();return DB.insert('activities',{contact_id:W.id,entity:'contact',entity_id:W.id,action:kind,summary:(kind=='email'?'✉️ ':'💬 ')+'سلوك الموقع ['+tag+']: '+String(txt).slice(0,280),actor:USER&&USER.email||'demo'}).catch(function(){})}
@@ -877,8 +877,8 @@ function cMail(c,con,vis){if(vis&&vis.score>=30){var M=vMsg(vis);M.W.id=c.id;M.W
   else{u=(big?J.co:c.segment=='freelancer'?S+'books/start/':S+'small/')+'?src=vb-'+k;su='بخصوص «'+String(con).slice(0,40)+'»';
     body=(big?'من تشخيصكم، أكبر حاجة واقفة قدامكم هي «':'من تشخيصك، أكبر حاجة واقفة قدامك هي «')+con+'».\n'+CWHY[k][b]+'\n'+CSTEP[k][b]+'\n\n'+(big?'ده الطريق اللي بنمشي فيه مع الشركات: ':'دي الخطوة المناسبة ليك: ')+u+'\n\n'+(big?'لو حابين نتكلم 30 دقيقة نوريكم الخطة على أرقامكم، ردوا على الرسالة دي.':'لو عندك سؤال قبل ما تبدأ، رد على الرسالة دي.')}
   var hi=nm?'سلام '+nm+'،':'السلام عليكم،';
-  return{k:'p:'+k,g:'p:'+k+'|'+(con||''),gl:(con?'الاختناق: '+String(con).slice(0,50):PKN.nodx),su:(nm?nm+'، ':'')+su,body:hi+'\n\n'+body+'\n\nوليد\nمدير المبيعات، Mind Up\nواتساب: wa.me/'+(C.whatsapp||'249119744949'),
-    wa:hi+' 🌷\nمعاك إيثار من Mind Up.\n\n'+body+'\n\nإيثار · خدمة العملاء، Mind Up',
+  return{k:'p:'+k,g:'p:'+k+'|'+(con||''),gl:(con?'الاختناق: '+String(con).slice(0,50):PKN.nodx),su:(nm?nm+'، ':'')+su,body:hi+'\nأنا وليد من فريق Mind Up.\n\n'+body+'\n\nتحياتي،\nوليد\nMind Up · واتساب: wa.me/'+(C.whatsapp||'249119744949'),
+    wa:hi+'\nأنا إيثار من Mind Up 🌷\n\n'+body+'\n\nإيثار',
     W:{id:c.id,name:c.name,phone:c.phone,email:String(c.email||'').trim().toLowerCase(),seg:c.segment,dnc:!!c.do_not_contact}}}
 
 /* ───────── quick capture: write anything, turn it into a lead or a task */
@@ -1154,7 +1154,10 @@ function pPipeline(m){var ST=['new','contacted','diagnosis','proposal','negotiat
 
 /* ───────── receipts preview, edit/delete, product delivery by email */
 function driveId(u){var m=/\/d\/([\w-]{20,})|[?&]id=([\w-]{20,})/.exec(u||'');return m&&(m[1]||m[2])}
-function rcView(u){if(!u)return '<div class="empty">ما في إيصال مرفوع</div>';var id=driveId(u);
+function rcView(u){if(!u)return '<div class="empty">ما في إيصال مرفوع</div>';if(/^db:/.test(u)){var rid=u.slice(3);setTimeout(function(){var el=d.querySelector('[data-rcdb="'+rid+'"]');if(!el)return;
+    DB.list('order_receipts',{eq:['request_id',rid],limit:1}).then(function(r){var x=r&&r[0];if(!x){el.innerHTML='<div class="empty">الإيصال ما لقيناهو</div>';return}
+      el.innerHTML=/^data:application\/pdf/.test(x.data)?'<iframe src="'+x.data+'" style="width:100%;height:min(60vh,520px);border:0;border-radius:12px;background:#fff"></iframe>':'<img src="'+x.data+'" alt="الإيصال" style="width:100%;max-height:70vh;object-fit:contain;border-radius:12px;background:#fff"><p style="margin-top:8px"><a class="btn sm" download="receipt-'+esc(rid)+'.jpg" href="'+x.data+'">نزّل الإيصال</a></p>'},function(){el.innerHTML='<div class="empty">ما قدرنا نجيب الإيصال</div>'})},0);
+    return '<div data-rcdb="'+esc(rid)+'"><div class="empty">بنجيب الإيصال…</div></div>'}var id=driveId(u);
   return (id?'<iframe src="https://drive.google.com/file/d/'+id+'/preview" style="width:100%;height:min(60vh,520px);border:0;border-radius:12px;background:#fff" allow="autoplay"></iframe>':
     /\.pdf(\?|$)/i.test(u)?'<iframe src="'+esc(u)+'" style="width:100%;height:min(60vh,520px);border:0;border-radius:12px;background:#fff"></iframe>':'<img src="'+esc(u)+'" alt="الإيصال" style="width:100%;max-height:60vh;object-fit:contain;border-radius:12px;background:#fff">')+
     '<p class="dim" style="font-size:12px;margin-top:6px">ما ظاهر؟ <a href="'+esc(u)+'" target="_blank" rel="noopener">افتحه في تاب جديد ↗</a> (لازم تكون فاتح حساب جوجل بتاع Mind Up).</p>'}
