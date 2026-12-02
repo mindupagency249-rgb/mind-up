@@ -569,3 +569,5 @@ section:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 800px}
 .hb-hint{display:inline-block;margin-top:10px;font-size:14px;color:var(--green-l);text-decoration:underline;text-underline-offset:4px}
 .btns.center+.hb-hint{display:block;text-align:center}
 [data-theme=light] .hb-st{border-color:rgba(20,28,70,.12);background:rgba(255,255,255,.7)}
+
+.ws-rib{display:block;position:relative;z-index:60;padding:10px 16px;text-align:center;font-size:14px;font-weight:600;color:#04120b;background-color:#5EEBA8;text-decoration:none}
