@@ -152,7 +152,7 @@
     };
     card.innerHTML='<h2 class="q">ثواني، بنحسب النتيجة...</h2>';
     var mailed=!!A.email;resultMail({name:A.name,email:A.email,segment:L.seg,tier:L.tier,score:L.score,constraint:R.constraint,invest:L.budget_l,business:A.business},T.id);
-    var show=function(){card.innerHTML=(mailed?mailNote({email:A.email}):'')+T.result(A,R)+nextStep(L);window.scrollTo({top:0,behavior:"smooth"});};
+    var show=function(){card.innerHTML=T.result(A,R)+nextStep(L)+(mailed?mailNote({email:A.email}):'');window.scrollTo({top:0,behavior:"smooth"});};
     if(!test){try{fetch(SB_URL+"/rest/v1/rpc/intake_lead",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY},
       body:JSON.stringify({p:{name:A.name,phone:A.whatsapp,email:A.email||"",company:A.business,segment:L.seg,source:("tool:"+T.id+(SRC?":"+SRC:"")).slice(0,40),
       notes:"أداة «"+T.name+"» · Lead Score "+L.score+"/100 ("+L.tier+") · القيد: "+(R.constraint||"-")+" · الخطوة: "+(NEXT_AR[A.next]||A.next||"-")+(A.pain_text?" · الألم: "+A.pain_text:"")}})}).catch(function(){})}catch(x){}}
