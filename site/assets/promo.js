@@ -66,7 +66,8 @@
     var seen="mu_pop_"+(of?of.code:"none")+"_"+k;if(ls(seen)&&!o.force)return;ls(seen,"1");
     style();var ov=document.createElement("div");ov.className="mup-ov";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");
     var big=o.seg==="medium"||o.seg==="classA";
-    var href=root+"pay/?item="+item+(of?"&coupon="+of.code:"")+"&src="+encodeURIComponent((o.src||"dx")+"-book-"+k);
+    /* founder 2 Dec: open the bundle page first (cover, booklets, what is inside); its buy buttons carry the coupon to the pay page */
+    var href=root+"books/"+bk.b+"/?src="+encodeURIComponent((o.src||"dx")+"-book-"+k)+(of?"&coupon="+of.code:"");
     ov.innerHTML='<div class="mup"><button class="x" aria-label="اقفل">×</button>'+
       (of?'<span class="tag">'+esc(of.label)+'</span><div class="pct">−'+of.pct+'%</div>':'<span class="tag">كتيبك المقترح</span>')+
       '<h3>«'+esc(bk.t)+'»</h3><p>'+esc(bk.why)+(big?' مفيد لفريقكم قبل أي خطوة أكبر.':'')+'</p>'+
