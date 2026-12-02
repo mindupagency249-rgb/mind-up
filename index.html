@@ -341,7 +341,7 @@ window.MU_Q = {
   function resultMail(a,src){try{if(!MAIL_URL||!a.email||/[?&]test=1/.test(location.search))return false;
     fetch(MAIL_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"result_mail",src:src,
       name:a.name||"",email:a.email,seg:a.segment||"",tier:a.tier||"",score:a.score||"",constraint:a.constraint||"",invest:a.invest||"",business:a.business||""})}).catch(function(){});return true}catch(e){return false}}
-  function mailNote(a){return (MAIL_URL&&a.email)?'<div class="mail-note" style="margin:0 0 16px;padding:12px 14px;border-radius:14px;border:1px solid rgba(94,235,168,.35);background:rgba(35,183,116,.10);line-height:1.7">📩 <b>رسلنا ليك إيميل هسه</b> على <span dir="ltr">'+esc(a.email)+'</span> فيهو نتيجتك والخطوة الجاية الأنسب ليك. لو ما لقيتو خلال دقايق، شوف فولدر Spam.</div>':''}
+  function mailNote(a){return a.email?'<div class="mail-note" style="margin:0 0 16px;padding:12px 14px;border-radius:14px;border:1px solid rgba(94,235,168,.35);background:rgba(35,183,116,.10);line-height:1.7">📩 <b>بيوصلك إيميل من وليد، مدير المبيعات عندنا</b> على <span dir="ltr">'+esc(a.email)+'</span> فيهو نتيجتك والخطوة الجاية الأنسب ليك (خلال ساعات). لو ما لقيتو، شوف فولدر Spam.</div>':''}
   // ===== founder 29 Nov: every diagnosis also lands in the Mind Up dashboard (the sheet above stays as is) =====
   var SB_URL="https://owvqqozvqutlolcguxyd.supabase.co", SB_KEY="sb_publishable_toavUqXyGEMZ41KVp9byHQ_M0u36g1p";
   function toDashboard(a){

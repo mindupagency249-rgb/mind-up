@@ -151,7 +151,7 @@
       tags:(R.tags||[]).join(", "), page:"tool-"+T.id+"-v2", submitted_at:new Date().toISOString()
     };
     card.innerHTML='<h2 class="q">ثواني، بنحسب النتيجة...</h2>';
-    var mailed=resultMail({name:A.name,email:A.email,segment:L.seg,tier:L.tier,score:L.score,constraint:R.constraint,invest:L.budget_l,business:A.business},T.id);
+    var mailed=!!A.email;resultMail({name:A.name,email:A.email,segment:L.seg,tier:L.tier,score:L.score,constraint:R.constraint,invest:L.budget_l,business:A.business},T.id);
     var show=function(){card.innerHTML=(mailed?mailNote({email:A.email}):'')+T.result(A,R)+nextStep(L);window.scrollTo({top:0,behavior:"smooth"});};
     if(!test){try{fetch(SB_URL+"/rest/v1/rpc/intake_lead",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY},
       body:JSON.stringify({p:{name:A.name,phone:A.whatsapp,email:A.email||"",company:A.business,segment:L.seg,source:("tool:"+T.id+(SRC?":"+SRC:"")).slice(0,40),
@@ -164,7 +164,7 @@
   function resultMail(a,src){try{if(!MAIL_URL||!a.email||/[?&]test=1/.test(location.search))return false;
     fetch(MAIL_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"result_mail",src:src,
       name:a.name||"",email:a.email,seg:a.segment||"",tier:a.tier||"",score:a.score||"",constraint:a.constraint||"",invest:a.invest||"",business:a.business||""})}).catch(function(){});return true}catch(e){return false}}
-  function mailNote(a){return (MAIL_URL&&a.email)?'<div class="mail-note" style="margin:0 0 16px;padding:12px 14px;border-radius:14px;border:1px solid rgba(94,235,168,.35);background:rgba(35,183,116,.10);line-height:1.7">📩 <b>رسلنا ليك إيميل هسه</b> على <span dir="ltr">'+String(a.email).replace(/[<>&"]/g,"")+'</span> فيهو نتيجتك والخطوة الجاية الأنسب ليك. لو ما لقيتو خلال دقايق، شوف فولدر Spam.</div>':''}
+  function mailNote(a){return a.email?'<div class="mail-note" style="margin:0 0 16px;padding:12px 14px;border-radius:14px;border:1px solid rgba(94,235,168,.35);background:rgba(35,183,116,.10);line-height:1.7">📩 <b>بيوصلك إيميل من وليد، مدير المبيعات عندنا</b> على <span dir="ltr">'+String(a.email).replace(/[<>&"]/g,"")+'</span> فيهو نتيجتك والخطوة الجاية الأنسب ليك (خلال ساعات). لو ما لقيتو، شوف فولدر Spam.</div>':''}
   function nextStep(L){ // founder 30 Nov: the next step opens the Mind Up website (not WhatsApp). No promises, no prices.
     var R=T._last||{}, big=(L.seg==="medium"||L.seg==="classA"), cls=L.seg==="classA";
     var KM={leads:"leads",conv:"conversion",deliv:"delivery",ret:"retention",prof:"profit"};
