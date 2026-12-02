@@ -1042,7 +1042,7 @@ var DELIVER={'bundle-start':{lib:1},'bundle-growth':{lib:1},'free-booklet':{name
 function isBundle(o){return !!(DELIVER[o.product_id]&&DELIVER[o.product_id].lib)||/حزمة|كتيب/.test(o.product_name||'')}
 function mailText(o){var D=DELIVER[o.product_id]||{},nm=(o.customer_name||'').split(' ')[0],pn=D.name||o.product_name||'';
   var b='سلام '+nm+'،\n\n'+(D.free?'ده الكتيب المجاني اللي طلبتو: '+pn+'\n'+D.link:'اتأكدنا من التحويل، شكراً ليك. طلبك جاهز: '+pn+'\n\n'+
-    (isBundle(o)?'كل الكتيبات هنا (اضغط وافتح أو نزّل):\nhttps://drive.google.com/drive/folders/1qYsKRGYGIkYfte5PKuCVqA7jIDnjW9qt\n\nوأي كتيب جديد بنكتبو بيوصلك كتحديث مجاني.':
+    (isBundle(o)?'كل الكتيبات هنا (اضغط وافتح أو نزّل):\nhttps://drive.google.com/drive/folders/1qYsKRGYGIkYfte5PKuCVqA7jIDnjW9qt\n\nوالورشتين المسجّلتين (هدية مع الحزمة): https://drive.google.com/drive/folders/12pCtI0Lk-fycvK_2PTpyHfRAvf1WWiVs\n\nوأي كتيب جديد بنكتبو بيوصلك كتحديث مجاني.':
      D.link?D.link:'تفاصيل الموعد والرابط بتوصلك في الواتساب والإيميل قبل الموعد.'))+'\n\nلو عندك أي سؤال كلّمنا في الواتساب: https://wa.me/249119744949\n\nMind Up Growth Systems';
   return {to:o.customer_email,su:(D.free?'الكتيب المجاني: ':'طلبك جاهز: ')+pn,body:b}}
 var MOB=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
