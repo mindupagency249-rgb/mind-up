@@ -395,6 +395,7 @@ window.MU_Q = {
       submitted_at:new Date().toISOString(), page:"diagnosis-v2-instant"
     });
     Object.keys(payload).forEach(function(k){if(Array.isArray(payload[k]))payload[k]=payload[k].join("، ");});
+    try{var ref=window.MUref&&MUref();if(ref){payload.ref=ref;payload.source=(payload.source?payload.source+" · ":"")+"ref:"+ref;payload.page+=" · ref:"+ref;}}catch(e){}
     card.innerHTML='<h2 class="q">ثواني بس، بنحلل إجاباتك...</h2>';
     var fail=function(){card.innerHTML='<h2 class="q">حصلت مشكلة في الإرسال</h2><p>جرّب تاني بعد شوية، أو راسلنا واتساب على <span class="num">0119744949</span> وقول "تشخيص".</p><button class="btn primary" id="retry">جرّب تاني</button>';document.getElementById("retry").onclick=submit;};
     toDashboard(payload); resultMail(payload,'dx');

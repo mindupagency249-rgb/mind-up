@@ -82,14 +82,15 @@
     if(needReceipt&&!file){note('err','ارفع صورة الإيصال أول.');return}
     var p=items[id],usd=price(p),cpx=cpFor(id),pn=p.name+(cpx?' (كوبون '+cpx.code+' −'+cpx.pct+'%)':''),order={request_id:rid(),item:id,product:pn,coupon:cpx?cpx.code:'',usd:usd,sdg:usd*M.sdgPerUsd,region:region,method:method?method.name:'',name:name,phone:phone,email:email,page:location.href,
       file:file?file.data.split(',')[1]:'',fileName:file?file.name:'',mime:file?file.type:'',ts:new Date().toISOString()};
+    var ref=(window.MUref&&MUref())||'';if(ref){order.ref=ref;order.page=location.href+' · ref:'+ref}
     if(P)P.markBought(id);
     try{localStorage.setItem('mu_last_order',JSON.stringify({id:order.request_id,item:id,email:email}))}catch(e){}
     var waText='سلام، طلب '+pn+' ($'+usd+')\nالاسم: '+name+'\nالإيميل: '+email+'\nطريقة الدفع: '+order.method+'\nرقم الطلب: '+order.request_id+(needReceipt?'\nدي صورة الإيصال':'');
-    var dash=MUdash('intake_order',{request_id:order.request_id,item:id,product:pn,usd:usd,sdg:order.sdg,region:region,method:order.method,name:name,phone:phone,email:email,page:location.href,fileName:order.fileName})
+    var dash=MUdash('intake_order',{request_id:order.request_id,item:id,product:pn,usd:usd,sdg:order.sdg,region:region,method:order.method,name:name,phone:phone,email:email,page:order.page,ref:ref,fileName:order.fileName})
       .then(function(r){return file&&file.data?MUdash('intake_receipt',{request_id:order.request_id,data:file.data}).then(function(){return r}):r});
     /* founder 30 Nov: post-purchase emails run automatically. Copy the order (no receipt) to the live Diagnosis Inbox sheet; the daily post-purchase task reads it. */
-    if(!/[?&]test=1/.test(location.search)){try{var ob=JSON.stringify({name:name,whatsapp:phone,email:email,business:'🛒 طلب شراء – '+pn,source:'🛒 طلب شراء: '+id+(order.coupon?' · '+order.coupon:''),segment_ar:'🛒 طلب شراء',segment:'order',
-      constraint:id,score:usd,tier:'Order',next:'',pain_text:'',order_id:order.request_id,item:id,product:pn,coupon:order.coupon,usd:usd,method:order.method,region:region,page:'pay-order',submitted_at:order.ts});
+    if(!/[?&]test=1/.test(location.search)){try{var ob=JSON.stringify({name:name,whatsapp:phone,email:email,business:'🛒 طلب شراء – '+pn,source:'🛒 طلب شراء: '+id+(order.coupon?' · '+order.coupon:'')+(ref?' · ref:'+ref:''),segment_ar:'🛒 طلب شراء',segment:'order',
+      constraint:id,score:usd,tier:'Order',next:'',pain_text:'',order_id:order.request_id,item:id,product:pn,coupon:order.coupon,usd:usd,method:order.method,region:region,ref:ref,page:'pay-order'+(ref?' · ref:'+ref:''),submitted_at:order.ts});
       if(!(navigator.sendBeacon&&navigator.sendBeacon(INBOX,new Blob([ob],{type:'text/plain;charset=utf-8'}))))fetch(INBOX,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:ob})}catch(e){}}
     if(!M.ordersEndpoint){var go1=function(){location.href='../thanks/?o='+order.request_id+'&wa='+encodeURIComponent(MUwa(waText,'S-PAY-'+id.toUpperCase()))};$('send').disabled=true;$('send').innerHTML='<span class="spin"></span> بنرسل الإيصال…';Promise.race([dash,new Promise(function(r){setTimeout(r,15000)})]).then(go1,go1);return}
     var btn=$('send');btn.disabled=true;btn.innerHTML='<span class="spin"></span> بنرسل…';
