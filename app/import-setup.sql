@@ -347,6 +347,54 @@ end $$;
 revoke execute on function public.intake_receipt(jsonb) from public;
 grant execute on function public.intake_receipt(jsonb) to anon, authenticated;
 
+-- ───────── founder 3 Dec 2026: hot close-opportunity emails to Ahmed and Ethar (daily task reads this with a key; only its sha256 is here)
+insert into public.app_keys(name, sha256) values ('hot', 'd36e0c064245fc43ed0323380f9463e823477b330b9babd4704d219baeb6357c') on conflict (name) do update set sha256 = excluded.sha256;
+
+create or replace function public.hot_leads(p jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare t0 timestamptz := now() - make_interval(hours => least(greatest(coalesce((p->>'hours')::int, 72), 12), 168)); out jsonb;
+begin
+  if not exists (select 1 from app_keys where name = 'hot' and sha256 = encode(sha256(convert_to(coalesce(p->>'key',''),'UTF8')),'hex')) then
+    raise exception 'not allowed'; end if;
+  with ev as (select * from site_events where ts >= t0),
+  known as (select vid, (array_agg(meta order by ts desc))[1] lead from ev where type = 'lead' group by vid),
+  vis as (
+    select k.vid, k.lead,
+      (select c.id from contacts c where c.deleted_at is null and (
+          (nullif(lower(trim(k.lead->>'email')),'') is not null and lower(trim(c.email)) = lower(trim(k.lead->>'email')))
+       or (length(regexp_replace(coalesce(k.lead->>'phone',''),'\D','','g')) >= 9 and right(regexp_replace(coalesce(c.phone,''),'\D','','g'),9) = right(regexp_replace(k.lead->>'phone','\D','','g'),9)))
+        order by c.updated_at desc limit 1) contact_id,
+      (select count(distinct sid) from ev e where e.vid = k.vid) sessions,
+      (select min(ts) from ev e where e.vid = k.vid) first_ts, (select max(ts) from ev e where e.vid = k.vid) last_ts,
+      (select coalesce(jsonb_agg(jsonb_build_object('path', path, 'views', v, 'dur', d, 'scroll', sc) order by v desc), '[]') from (
+          select path, count(*) filter (where type = 'view') v, max(dur) filter (where type in ('leave','hb')) d, max(scroll) sc
+            from ev e where e.vid = k.vid group by path) x) pages,
+      (select coalesce(jsonb_agg(jsonb_build_object('label', left(label,60), 'k', meta->>'k', 'to', left(meta->>'to',120), 'ts', ts) order by ts), '[]')
+         from ev e where e.vid = k.vid and type = 'click' and coalesce(meta->>'k','') <> 'tap') clicks
+    from known k)
+  select jsonb_build_object(
+    'since', t0,
+    'visitors', (select coalesce(jsonb_agg(jsonb_build_object('vid', v.vid, 'lead', v.lead, 'sessions', v.sessions, 'first', v.first_ts, 'last', v.last_ts,
+        'pages', v.pages, 'clicks', v.clicks,
+        'contact', (select jsonb_build_object('id', c.id, 'name', c.name, 'company', c.company, 'phone', c.phone, 'email', c.email, 'segment', c.segment,
+                    'stage', c.stage, 'temperature', c.temperature, 'dnc', c.do_not_contact, 'details', c.details) from contacts c where c.id = v.contact_id))
+        order by v.last_ts desc), '[]') from vis v),
+    'hot_contacts', (select coalesce(jsonb_agg(jsonb_build_object('id', c.id, 'name', c.name, 'company', c.company, 'phone', c.phone, 'email', c.email,
+        'segment', c.segment, 'stage', c.stage, 'temperature', c.temperature, 'source', c.source, 'next_follow_up', c.next_follow_up, 'created_at', c.created_at,
+        'details', c.details) order by c.updated_at desc), '[]') from (
+        select * from contacts c where c.deleted_at is null and not c.do_not_contact and c.stage not in ('lost','client')
+          and (c.temperature = 'hot' or c.stage in ('proposal','negotiation') or exists (select 1 from orders o where o.contact_id = c.id and o.status in ('pending_receipt','pending_confirm')))
+        order by c.updated_at desc limit 60) c),
+    'open_orders', (select coalesce(jsonb_agg(jsonb_build_object('contact_id', o.contact_id, 'product', o.product_name, 'amount_usd', o.amount_usd, 'status', o.status,
+        'name', o.customer_name, 'phone', o.customer_phone, 'email', o.customer_email, 'created_at', o.created_at) order by o.created_at desc), '[]')
+        from orders o where o.status in ('pending_receipt','pending_confirm') and o.created_at >= now() - interval '14 days'),
+    'contacted_48h', (select coalesce(jsonb_agg(distinct a.contact_id), '[]') from activities a where a.contact_id is not null and a.action in ('email','whatsapp','call') and a.created_at >= now() - interval '48 hours')
+  ) into out;
+  return out;
+end $$;
+revoke execute on function public.hot_leads(jsonb) from public;
+grant execute on function public.hot_leads(jsonb) to anon, authenticated;
+
 
 notify pgrst, 'reload schema';
 select 'CRM import ready ✓' as result;
