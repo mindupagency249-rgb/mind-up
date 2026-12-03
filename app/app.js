@@ -305,7 +305,9 @@ function cSlotLabel(t){var x=new Date(t),day=x.toLocaleDateString('ar-EG-u-nu-la
   return day+'، الساعة '+h12+(H<12?' الصباح':H<16?' الضهر':' العصر')}
 function cSlotsText(c,s){if(!cFounder(c,s))return '';var L=cSlots(4,2);if(!L.length)return '';
   return 'المواعيد المتاحة مع أستاذ محمد (بتوقيت السودان):\n'+L.map(function(t){return '• '+cSlotLabel(t)}).join('\n')+'\n'}
-function cFounder(c,s){return (c.segment=='medium'||c.segment=='classA')||(c.segment=='small'&&(s.p>=50||c.temperature=='hot')&&isDx(c))}
+/* founder 3 Dec 06:20Z: the founder only takes medium / Class A, or a small business with monthly income over $2,000 AND score 80+ (very hot) */
+function cIncome(c){var t=String(dg(c||{},'الدخل الشهري')||''),n=(t.replace(/,/g,'').match(/\d+(\.\d+)?/g)||[]).map(Number);if(!n.length)return 0;var lo=Math.min.apply(null,n);return /أقل|less|under/i.test(t)?lo-1:lo}
+function cFounder(c,s){var dx=parseInt(dg(c,'Score'),10)||0;return (c.segment=='medium'||c.segment=='classA')||(c.segment=='small'&&cIncome(c)>=2000&&Math.max(dx,(s&&s.v&&s.v.score)||0)>=80)}
 /* رحلة المتابعة (WhatsApp from Ethar, founder 30 Nov): warm leads get value first, then the offer, then a last message. Tracked with [FU:n] tags in activities. */
 /* founder 30 Nov 19:25Z: the journey depends on the client: segment (company / small / freelancer) x state (hot / warm / cold) x diagnosis (yes / no). Track picked at enrollment, tagged [FU:0:track]. */
 var FUD=[0,3,7,14,30],FUDT={hot:[0,1,3,5,7],warm:[0,3,7,14,30],cold:[0,4,10,20,35]},FUTN={hot:'حار',warm:'دافي',cold:'بارد'};
@@ -863,7 +865,21 @@ function vGuess(v,W){var P={};v.S.forEach(function(s){Object.keys(s.pages).forEa
   else if(/academy|workshop/.test(ps))g='إنت جاد في إنك تتعلم النظام صاح، ما عايز حلول مؤقتة.';
   else if(/\/tools\//.test(ps))g='إنت زول بيحب يشوف الأرقام قبل ما يقرر، ودي حاجة نادرة.';
   if(!g)return '';return (co?'خلونا نخمّن: ':'خليني أخمّن: ')+g+(co?' صاح كلامنا؟':' صاح كلامي؟')}
-function hOwner(W,hotDx){return (W.seg=='medium'||W.seg=='classA'||(W.seg=='small'&&hotDx))?'founder':W.email?'ahmed':'ethar'}
+/* founder 3 Dec 06:20Z: المؤسس = medium/Class A, or small with income > $2,000 and score 80+. أحمد = every other hot lead + anyone fit for a consultation
+   (diagnosed small business, income $2,000+, or asked for a session). إيثار = booklet level: freelancers, income under $2,000, warm and below. */
+function hOwner(W,c,sc,hot){c=c||{};var seg=W.seg||c.segment||'',inc=cIncome(c),dx=parseInt(dg(c,'Score'),10)||0;sc=Math.max(sc||0,dx);
+  if(seg=='medium'||seg=='classA'||(seg=='small'&&inc>=2000&&sc>=80))return 'founder';
+  if(hot||sc>=60||c.temperature=='hot')return 'ahmed';
+  if((seg=='small'&&isDx(c))||inc>=2000||/جلسة|استشار|مكالمة/.test(dg(c,'الخطوة المطلوبة')||''))return 'ahmed';
+  return 'ethar'}
+/* the next step matches the tier: Ahmed offers a consultation, Ethar offers the booklets */
+function hTierMsg(M,own){if(own=='founder'||M.k=='order'||M.k=='pay')return M;var S=cSite(),wa,em;
+  if(own=='ahmed'){wa='ولو حابب نرتّبها مع بعض، أستاذ أحمد حسن، مدير المبيعات عندنا، ممكن يقعد معاك 20 دقيقة ويطلع معاك بخطة لمشروعك إنت. رد بكلمة «جلسة» وبنحدد الموعد.';em=wa}
+  else{wa='ولو حابب تبدأ براك من النهارده، الكتيبات مكتوبة للسوق السوداني، كل واحد بيتقرا في قعدة وفيهو تمرين تطبّقو نفس اليوم:\n'+S+'academy/?src=hot-ethar';em=wa}
+  function add(t,x,sig){var i=t.lastIndexOf(sig);return i>0?t.slice(0,i)+'\n\n'+x+t.slice(i):t+'\n\n'+x}
+  var m3=own=='ahmed'?'3️⃣ أو رد بكلمة «جلسة»، وأستاذ أحمد حسن، مدير المبيعات، بيقعد معاك 20 دقيقة ويطلع معاك بخطة لمشروعك.':'3️⃣ أو ابدأ بالكتيبات: مكتوبة للسوق السوداني، وكل واحد بيتقرا في قعدة: '+S+'academy/?src=hot-ethar';
+  if(/\n3️⃣[^\n]*/.test(M.wa)){if(own=='ethar'){M.wa=M.wa.replace(' (كلو مجاني)','');M.body=M.body.replace(' (كلو مجاني)','')}M.wa=M.wa.replace(/\n3️⃣[^\n]*/,'\n'+m3);M.body=M.body.replace(/\n3️⃣[^\n]*/,'\n'+m3);return M}
+  M.wa=add(M.wa,wa,'\n\nإيثار');M.body=add(M.body,em,'\n\nتحياتي');return M}
 var HOWN={founder:['المؤسس','g'],ahmed:['أحمد','a'],ethar:['إيثار','']};
 /* one click: email if we have it (and nothing sent in the last 48h), else WhatsApp */
 function oneClick(M,btn,c48,done){var W=M.W;if(W.dnc){toast('الزول ده في قائمة ممنوع التواصل',true);return}
@@ -886,14 +902,14 @@ function pHot(m){var since=new Date(Date.now()-3*864e5).toISOString(),own='all';
     var MV=vModel(E,CS);
     Object.keys(MV.V).forEach(function(k){var v=MV.V[k],W=vWho(v);if(!(W.email||W.phone)||W.dnc)return;
       if(!(v.temp=='hot'||v.score>=45||v.pay||v.wa))return;if(W.id)seen[W.id]=1;
-      var hotDx=v.contact&&isDx(v.contact)&&v.temp=='hot';HL.push({sc:v.score,W:W,M:vMsg(v),why:v.why,own:hOwner(W,hotDx),last:v.last,ord:W.id&&ord[W.id]})});
+      var ow=hOwner(W,v.contact,v.score,v.temp=='hot'||v.pay||v.wa);HL.push({sc:v.score,W:W,M:hTierMsg(vMsg(v),ow),why:v.why,own:ow,last:v.last,ord:W.id&&ord[W.id]})});
     CS.forEach(function(c){if(seen[c.id]||c.do_not_contact||c.stage=='lost'||c.stage=='client'||!(c.email||c.phone))return;var o=ord[c.id];
       if(!(o||c.temperature=='hot'||c.stage=='negotiation'||c.stage=='proposal'))return;
       var x=cMail(c,dg(c,'الاختناق (Constraint)')||cProblem(c),null),why=[];if(o)why.push('طلب ما اكتمل: '+(o.product_name||''));if(c.temperature=='hot')why.push('مصنّف حار 🔥');if(c.stage=='negotiation'||c.stage=='proposal')why.push('في مرحلة '+((L.stage||{})[c.stage]||c.stage));
       if(o){var nm=(c.name||'').trim().split(/\s+/)[0];x.k='order';x.su=(nm?nm+'، ':'')+'طلبك في «'+(o.product_name||'')+'»';
         x.wa='سلام '+nm+' 🌷\nمعاك إيثار من Mind Up.\n\nطلبك في «'+(o.product_name||'')+'» لسه مفتوح، وقلت أطمّن عليك بنفسي. لو التحويل علّق أو عندك سؤال صغير، رد عليّ بكلمة وبحلّها معاك هسه.\n\nإيثار';
         x.body='سلام '+nm+'،\nأنا وليد من فريق Mind Up.\n\nطلبك في «'+(o.product_name||'')+'» لسه مفتوح، وحبيت أطمّن عليك بنفسي. أحياناً التحويل بيعلّق أو بيكون في سؤال صغير، وده عادي جداً.\n\nلو في أي حاجة وقفتك، رد على الإيميل ده بسطر وبنحلّها معاك النهارده.\n\nتحياتي،\nوليد\nMind Up · واتساب: wa.me/'+(C.whatsapp||'249119744949')}
-      HL.push({sc:o?90:c.temperature=='hot'?70:60,W:x.W,M:x,why:why,own:hOwner(x.W,isDx(c)&&c.temperature=='hot'),last:c.created_at,ord:o})});
+      var sc0=parseInt(dg(c,'Score'),10)||(o?90:c.temperature=='hot'?70:60),ow=hOwner(x.W,c,sc0,!!o||c.temperature=='hot'||c.stage=='negotiation');HL.push({sc:sc0,W:x.W,M:hTierMsg(x,ow),why:why,own:ow,last:c.created_at,ord:o})});
     HL.sort(function(a,b){return (b.ord?1:0)-(a.ord?1:0)||b.sc-a.sc});
     function draw(){var V=HL.filter(function(x){return own=='all'||x.own==own}),cnt=function(o){return HL.filter(function(x){return x.own==o}).length};
       m.innerHTML=head('🔥 فرص ساخنة','الناس الأقرب للشراء من سلوكهم في الموقع وبياناتهم (آخر 3 أيام). كل واحد عندو رسالة جاهزة من سلوكو، وزرار واحد: إيميل لو عندو، واتساب لو ما عندو.')+
@@ -901,7 +917,7 @@ function pHot(m){var since=new Date(Date.now()-3*864e5).toISOString(),own='all';
         '<div class="card"><div class="list">'+(V.map(function(x,i){var W=x.W,cc=W.id&&c48[W.id],em=W.email&&!cc,fo=x.own=='founder';
           return '<div class="row" style="align-items:flex-start;flex-wrap:wrap"><span class="chip '+(x.sc>=60?'g':'a')+' num">'+x.sc+'</span><div class="grow"><div class="t">'+esc(W.name||'زائر')+' <span class="chip '+HOWN[x.own][1]+'" style="font-size:11px">'+HOWN[x.own][0]+'</span> <span class="dim" style="font-size:12px">'+esc((L.seg||{})[W.seg]||'')+'</span></div>'+
             '<div class="sub">'+esc((x.why||[]).slice(0,4).join('، '))+(x.last?' · '+ago(x.last):'')+'</div>'+(cc?'<div class="sub dim" style="font-size:11px">اتواصلنا معاهو آخر 48 ساعة، فالزرار بيفتح واتساب بدل الإيميل.</div>':'')+
-            (fo?'<div class="sub dim" style="font-size:11px">شركة أو حار جداً بعد التشخيص: المؤسس بيتواصل بنفسو.</div>':'')+'</div>'+
+            (fo?'<div class="sub dim" style="font-size:11px">شركة، أو مشروع دخلو فوق $2,000 وحار جداً (80+): المؤسس بيتواصل بنفسو.</div>':x.own=='ahmed'?'<div class="sub dim" style="font-size:11px">أحمد: حار أو مناسب لجلسة استشارة.</div>':'<div class="sub dim" style="font-size:11px">إيثار: مستوى الكتيبات.</div>')+'</div>'+
             '<button class="btn sm pri'+(em?'':' wa')+'" data-one="'+i+'">⚡ '+(em?'إيميل':'واتساب')+'</button><button class="btn sm" data-ed="'+i+'" title="شوف الرسالة وعدّلها">✏️</button>'+(W.id?'<a class="btn sm" href="#/contact/'+W.id+'">العميل</a>':'')+'</div>'}).join('')||'<div class="empty">ما في فرص ساخنة في آخر 3 أيام.</div>')+'</div></div>'+
         '<p class="dim" style="font-size:11px;margin-top:8px">⚡ = ضغطة وحدة: الإيميل بيتبعت طوالي لو «الإرسال المباشر» مفعّل في الإعدادات (وإلا بيفتح Gmail جاهز)، والواتساب بيفتح بالرسالة. كل إرسال بيتسجّل في سجل العميل. الممنوعين من التواصل ما بيظهروا، والإيميل جوه حد الـ80 المشترك. وكل صباح أحمد وإيثار بيجيهم إيميل بقائمتهم.</p>';
       $$('.ctab[data-o]',m).forEach(function(b){b.onclick=function(){own=b.dataset.o;try{localStorage.setItem('mu_hown',own)}catch(x){}draw()}});
