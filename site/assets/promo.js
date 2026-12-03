@@ -79,7 +79,7 @@
       '<p>بتلقاهو أول كتيب في حزمة 15 كتيب + ورشتين مسجلتين، بنفس سعر كتيب واحد.</p>'+
       (of?'<div class="cd" id="mupCd">--:--:--</div><small>العرض بينتهي بعد العداد ده</small>':'')+
       '<a class="go" href="'+href+'">'+(of?'خدها بخصم '+of.pct+'% ←':'شوف الحزمة ←')+'</a>'+
-      (flash()?'<div style="margin-top:14px;padding:12px;border-radius:14px;border:1px dashed rgba(124,245,181,.6);text-align:right"><b style="color:#7CF5B5">وكمان: '+esc(FLASH.t)+'</b><p style="margin:4px 0 8px">'+esc(FLASH.d)+'</p><a style="color:#fff;font-weight:800" href="'+root+'pay/?item=course&coupon='+FLASH.code+'&src='+encodeURIComponent((o.src||"dx")+'-flash')+'">احجز بخصم 50% (24 ساعة بس) ←</a></div>':'')+
+      (flash()?'<div style="margin-top:14px;padding:12px;border-radius:14px;border:1px dashed rgba(124,245,181,.6);text-align:right"><b style="color:#7CF5B5">وكمان: '+esc(FLASH.t)+'</b><p style="margin:4px 0 8px">'+esc(FLASH.d)+'</p><a style="color:#fff;font-weight:800" href="'+root+'workshop/nizam/?src='+encodeURIComponent((o.src||"dx")+'-flash')+'">احجز بخصم 50% (24 ساعة بس) ←</a></div>':'')+
       '<a class="no" href="#">بعدين</a></div>';
     document.body.appendChild(ov);requestAnimationFrame(function(){ov.classList.add("on")});
     if(of)tick(ov.querySelector("#mupCd"),of.end);
@@ -92,7 +92,7 @@
     var f=o[0],items=f.items,mx=Math.max.apply(0,Object.keys(items).map(function(k){return items[k]}).concat(0));
     var txt=f.code===FLASH.code?FLASH.t+": خصم 50% لمدة 24 ساعة بس":f.code==="JUMAA"?"عرض الجمعة: 50% على الحزم، 30% على باقات المشاريع الصغيرة (BDB و CGB)":f.code==="KHAMIS"?"عرض الخميس: 30% على الحزم و20% على الكورس والورش":f.code==="UP30"?"خصم خطوتك الجاية: 30% على الكورس والورش والاستشارة":"هدية أول شراء: خصم "+mx+"%";
     style();var b=document.createElement("div");b.className="mup-bar";
-    b.innerHTML='<span>'+esc(txt)+' · كود <b>'+f.code+'</b></span><span>بينتهي بعد <b class="cd">--:--:--</b></span><a href="'+root+(f.code===FLASH.code?'pay/?item=course&coupon='+FLASH.code:'books/growth/')+'">'+(f.code===FLASH.code?'احجز ←':'شوف الحزم ←')+'</a>';
+    b.innerHTML='<span>'+esc(txt)+' · كود <b>'+f.code+'</b></span><span>بينتهي بعد <b class="cd">--:--:--</b></span><a href="'+root+(f.code===FLASH.code?'workshop/nizam/?src=banner':'books/growth/')+'">'+(f.code===FLASH.code?'احجز ←':'شوف الحزم ←')+'</a>';
     document.body.insertBefore(b,document.body.firstChild);tick(b.querySelector(".cd"),f.end)}
 
   /* next rung of the ladder after a purchase: free → booklet/bundle → course → BDB → CGB → company systems */
