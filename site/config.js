@@ -52,13 +52,15 @@ window.MU = {
     "bundle-growth": { name: "حزمة جذب العملاء وزيادة المبيعات", price: 9, value: 105, kind: "15 كتيب + ورشتين مسجّلتين" },
     "ws-sales":      { name: "ورشة أساسيات التسويق والمبيعات", price: 10, kind: "ورشة" },
     "ws-ai":         { name: "ورشة التسويق بالذكاء الاصطناعي", price: 10, kind: "ورشة" },
-    "course":        { name: "كورس ماكينة جذب العملاء", price: 27, early: 12, earlyUntil: "2026-12-03T23:59:00+02:00", kind: "كورس" }
+    "course":        { name: "ورشة «نظام جذب العملاء والإيراد» (3 أيام)", price: 26, kind: "ورشة 3 أيام" }
   },
 
   /* Automatic offers (first-purchase 30% for 48h, Thursday KHAMIS, Friday JUMAA, 7-day upgrade UP30) live in assets/promo.js. */
   /* Coupons (?coupon=CODE on pay/). Founder 30 Nov: workshop attendees get 50% off booklets/bundles, for 48h after the workshop. */
   coupons: {
-    "WS0212": { pct: 50, items: ["bundle-start", "bundle-growth"], until: "2026-12-04T23:59:00+02:00", label: "خصم حضور الورشة" }
+    "WS0212": { pct: 50, items: ["bundle-start", "bundle-growth"], until: "2026-12-04T23:59:00+02:00", label: "خصم حضور الورشة" },
+    /* founder 3 Dec 07:20: 3-day workshop, 50% for 24h (also automatic for everyone via promo.js FLASH) */
+    "NIZAM50": { pct: 50, items: ["course"], until: "2026-12-04T09:00:00+02:00", label: "خصم حضور الورشة المجانية" }
   },
   /* Attendee offers shown on site/workshop/offer/ (percent only, no prices on the page). */
   workshopOffers: { code: "WS0212", opens: "2026-12-02T20:00:00+02:00", until: "2026-12-04T23:59:00+02:00", bundles: 50, consulting: 30, packages: 20 },
@@ -71,7 +73,7 @@ window.MU = {
       { date: "2026-12-16T20:00:00+02:00", name: "التسويق بالذكاء الاصطناعي", price: 10, stream: "" },
       { date: "2026-12-23T20:00:00+02:00", name: "خريطة نمو البيزنس", price: 10, stream: "" }
     ],
-    course: { name: "ماكينة جذب العملاء", date: "2026-12-05T18:00:00+02:00", price: 27, early: 12, earlyUntil: "2026-12-03T23:59:00+02:00", stream: "" }
+    course: { name: "نظام جذب العملاء والإيراد", date: "2026-12-05T20:00:00+02:00", days: ["2026-12-05", "2026-12-06", "2026-12-07"], hours: "8 لحدي 10 بالليل", price: 26, stream: "" }
   },
 
   /* Real proof only, with written client permission. Empty = the proof section stays hidden. */
