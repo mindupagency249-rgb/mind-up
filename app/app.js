@@ -1113,6 +1113,7 @@ function shell(){app.innerHTML='<div class="shell"><aside class="side"><div clas
 function route(){var h=location.hash.replace(/^#\/?/,'').split('?')[0].split('/'),p=h[0]||'';
   $$('.side a.nav').forEach(function(a){var r=a.getAttribute('data-r'),on=r==p||(p=='contact'&&r=='contacts')||((p=='workshop'||p=='event')&&r=='workshops');a.classList.toggle('on',on);if(on&&$('#mtt'))$('#mtt').textContent=a.textContent.replace(/\d+$/,'').trim()});if(p==''&&$('#mtt'))$('#mtt').textContent='الرئيسية';
   var m=$('#main');m.innerHTML='<div class="empty"><span class="spin"></span></div>';scrollTo(0,0);
+  if(p=='setlib'&&h[1]){var L1=LIB();L1.lib='https://drive.google.com/drive/folders/'+h[1].replace(/[^\w-]/g,'');try{localStorage.setItem('mu_lib',JSON.stringify(L1))}catch(x){}location.replace('#/orders');setTimeout(function(){toast('رابط المكتبة اتحفظ ✓ إيميل «طلبك جاهز» بقى بيمشي ومعاهو الرابط')},600);return}
   var fn={'':pDash,contacts:pContacts,contact:pContact,pipeline:pPipeline,orders:pOrders,payments:pPayments,workshops:pWorkshops,workshop:pWorkshop,tasks:pTasks,reports:pReports,settings:pSettings,event:pEvent,diagnosis:pDiagnosis,activity:pActivity,capture:pCapture,visitors:pVisitors,closer:pCloser,hot:pHot,journey:pJourney}[p]||pDash;
   Promise.resolve().then(function(){return fn(m,h[1])}).catch(function(e){console.error(e);m.innerHTML='<div class="card empty">حصلت مشكلة في التحميل: '+esc(e.message||e)+'<br><br><button class="btn" onclick="location.reload()">إعادة المحاولة</button></div>'});
   badge()}
@@ -1261,7 +1262,7 @@ function isBundle(o){return !!(DELIVER[o.product_id]&&DELIVER[o.product_id].lib)
 function LIB(){try{return JSON.parse(localStorage.getItem('mu_lib')||'{}')}catch(x){return {}}}
 function mailText(o){var L=LIB(),D=DELIVER[o.product_id]||{},nm=(o.customer_name||'').split(' ')[0],pn=D.name||o.product_name||'';
   var b='سلام '+nm+'،\n\n'+(D.free?'ده الكتيب المجاني اللي طلبتو: '+pn+'\n'+D.link:'اتأكدنا من التحويل، شكراً ليك. طلبك جاهز: '+pn+'\n\n'+
-    (isBundle(o)?(L.lib?'كل الكتيبات هنا (اضغط وافتح أو نزّل):\n'+L.lib+(L.ws?'\n\nوالورشتين المسجّلتين (هدية مع الحزمة): '+L.ws:''):'رابط مكتبتك الخاص (كل الكتيبات، والورشتين المسجّلتين هدية مع الحزمة) بيوصلك في إيميل منفصل خلال ساعات قليلة، عشان يكون خاص بيك إنت.')+'\n\nوأي كتيب جديد بنكتبو بيوصلك كتحديث مجاني.':
+    (isBundle(o)?(L.lib?'كل الكتيبات هنا (اضغط وافتح أو نزّل):\n'+L.lib+(L.ws?'\n\nوالورشتين المسجّلتين (هدية مع الحزمة): '+L.ws:''):'رابط مكتبتك (كل الكتيبات، والورشتين المسجّلتين هدية مع الحزمة) بيوصلك في الواتساب هسه.')+'\n\nوأي كتيب جديد بنكتبو بيوصلك كتحديث مجاني.':
      D.link?D.link:'تفاصيل الموعد والرابط بتوصلك في الواتساب والإيميل قبل الموعد.'))+'\n\nلو عندك أي سؤال كلّمنا في الواتساب: https://wa.me/249119744949\n\nMind Up Growth Systems';
   return {to:o.customer_email,su:(D.free?'الكتيب المجاني: ':'طلبك جاهز: ')+pn,body:b}}
 var MOB=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
@@ -1269,6 +1270,8 @@ function mailtoUrl(x){return 'mailto:'+encodeURIComponent(x.to||'').replace(/%40
 function gmailUrl(x){return 'https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(x.to||'')+'&su='+encodeURIComponent(x.su)+'&body='+encodeURIComponent(x.body)}
 /* send the product: automatic through the Drive/Gmail link when it is connected, otherwise a ready Gmail draft (one press on Send) */
 function deliver(o,after){if(!o.customer_email){toast('العميل ده ما عندو إيميل. ابعت ليهو في الواتساب.',true);return Promise.resolve(false)}
+  /* founder 3 Dec: a paid bundle email must carry the library link in the SAME email. No link saved on this device → ask for it once, then continue */
+  if(isBundle(o)&&!LIB().lib)return new Promise(function(res){modal('رابط المكتبة محتاجو مرة وحدة','<p style="font-size:14px">عشان إيميل «طلبك جاهز» يمشي ومعاهو رابط الكتيبات طوالي، الصق رابط مجلد المكتبة هنا (بيتحفظ في الجهاز ده بس، ما في كود الموقع).</p><input class="in" id="libQ" dir="ltr" placeholder="https://drive.google.com/drive/folders/..." style="margin-top:8px"><button class="btn pri" id="libQs" style="width:100%;justify-content:center;margin-top:10px">احفظ وكمّل</button>',function(mm,close){$('#libQs',mm).onclick=function(){var v=($('#libQ',mm).value||'').trim();if(!/^https:\/\/drive\.google\.com\//.test(v)){toast('الصق رابط درايف صحيح',true);return}var L0=LIB();L0.lib=v;try{localStorage.setItem('mu_lib',JSON.stringify(L0))}catch(x){}close();res(deliver(o,after))}})});
   var mark=function(){return o.id&&!/^free:/.test(o.id)?DB.update('orders',o.id,{status:'delivered',delivered_at:new Date().toISOString()}).catch(function(){}):Promise.resolve()};
   if(DB.mode=='live'&&C.mirrorEndpoint)return tok().then(function(tk){return fetch(C.mirrorEndpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'app_deliver',access_token:tk,request_id:o.request_id,item:o.product_id,product_name:o.product_name,name:o.customer_name,email:o.customer_email})})})
     .then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.error||'ما اتبعت');return mark().then(function(){toast('اتبعت في الإيميل ✓ لـ '+o.customer_email);after&&after();return true})})
