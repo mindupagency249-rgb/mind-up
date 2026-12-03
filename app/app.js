@@ -1262,7 +1262,7 @@ function isBundle(o){return !!(DELIVER[o.product_id]&&DELIVER[o.product_id].lib)
 function LIB(){try{return JSON.parse(localStorage.getItem('mu_lib')||'{}')}catch(x){return {}}}
 function mailText(o){var L=LIB(),D=DELIVER[o.product_id]||{},nm=(o.customer_name||'').split(' ')[0],pn=D.name||o.product_name||'';
   var b='سلام '+nm+'،\n\n'+(D.free?'ده الكتيب المجاني اللي طلبتو: '+pn+'\n'+D.link:'اتأكدنا من التحويل، شكراً ليك. طلبك جاهز: '+pn+'\n\n'+
-    (isBundle(o)?(L.lib?'كل الكتيبات هنا (اضغط وافتح أو نزّل):\n'+L.lib+(L.ws?'\n\nوالورشتين المسجّلتين (هدية مع الحزمة): '+L.ws:''):'رابط مكتبتك (كل الكتيبات، والورشتين المسجّلتين هدية مع الحزمة) بيوصلك في الواتساب هسه.')+'\n\nوأي كتيب جديد بنكتبو بيوصلك كتحديث مجاني.':
+    (isBundle(o)?(L.lib?'ده رابط مكتبتك الخاص: كل الكتيبات، والورشتين المسجّلتين هدية مع الحزمة (اضغط وافتح أو نزّل):\n'+L.lib+(L.ws?'\n\nوالورشتين المسجّلتين (هدية مع الحزمة): '+L.ws:''):'رابط مكتبتك (كل الكتيبات، والورشتين المسجّلتين هدية مع الحزمة) بيوصلك في الواتساب هسه.')+'\n\nوأي كتيب جديد بنكتبو بيوصلك كتحديث مجاني.':
      D.link?D.link:'تفاصيل الموعد والرابط بتوصلك في الواتساب والإيميل قبل الموعد.'))+'\n\nلو عندك أي سؤال كلّمنا في الواتساب: https://wa.me/249119744949\n\nMind Up Growth Systems';
   return {to:o.customer_email,su:(D.free?'الكتيب المجاني: ':'طلبك جاهز: ')+pn,body:b}}
 var MOB=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
