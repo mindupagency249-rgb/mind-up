@@ -87,13 +87,20 @@
     ov.querySelector(".x").onclick=close;ov.querySelector(".no").onclick=close;ov.addEventListener("click",function(e){if(e.target===ov)close()})}
 
   /* thin bar on every site page while an offer is live */
-  function banner(root){root=root||"";if(document.querySelector(".mup-bar"))return;var o=offers();if(!o.length)return;
+  function banner(root){root=root||"";if(document.querySelector(".mup-bar"))return;var o=offers();if(!o.length){nzBar(root);return}
     o.sort(function(a,b){return Math.max.apply(0,Object.keys(b.items).map(function(k){return b.items[k]}).concat(0))-Math.max.apply(0,Object.keys(a.items).map(function(k){return a.items[k]}).concat(0))});
     var f=o[0],items=f.items,mx=Math.max.apply(0,Object.keys(items).map(function(k){return items[k]}).concat(0));
     var txt=f.code===FLASH.code?FLASH.t+": خصم 50% لمدة 24 ساعة بس":f.code==="JUMAA"?"عرض الجمعة: 50% على الحزم، 30% على باقات المشاريع الصغيرة (BDB و CGB)":f.code==="KHAMIS"?"عرض الخميس: 30% على الحزم و20% على الكورس والورش":f.code==="UP30"?"خصم خطوتك الجاية: 30% على الكورس والورش والاستشارة":"هدية أول شراء: خصم "+mx+"%";
     style();var b=document.createElement("div");b.className="mup-bar";
     b.innerHTML='<span>'+esc(txt)+' · كود <b>'+f.code+'</b></span><span>بينتهي بعد <b class="cd">--:--:--</b></span><a href="'+root+(f.code===FLASH.code?'workshop/nizam/?src=banner':'books/growth/')+'">'+(f.code===FLASH.code?'احجز ←':'شوف الحزم ←')+'</a>';
     document.body.insertBefore(b,document.body.firstChild);tick(b.querySelector(".cd"),f.end)}
+
+  /* founder 3 Dec 11:47Z campaign: after NIZAM50 ends (Fri 9 AM) and no other offer is live, an honest info bar (no discount, no fake timer):
+     counts down to the real start, then «live now, missed nights are recorded» until Mon 7 Dec 22:00 Khartoum. */
+  function nzBar(root){var t=now(),st=Date.parse("2026-12-05T20:00:00+02:00"),en=Date.parse("2026-12-07T22:00:00+02:00");if(t<FLASH.end||t>=en)return;
+    if(/workshop\/nizam/.test(location.pathname))return;style();var b=document.createElement("div");b.className="mup-bar";
+    b.innerHTML=(t<st?'<span>ورشة «نظام جذب العملاء والإيراد» · 3 ليالي · السبت 8 مساءً</span><span>بتبدأ بعد <b class="cd">--:--:--</b></span>':'<span>ورشة «نظام» شغالة الأسبوع ده · 8 مساءً</span><span>فاتتك ليلة؟ التسجيل بيوصلك</span>')+'<a href="'+root+'workshop/nizam/?src=bar">التفاصيل ←</a>';
+    document.body.insertBefore(b,document.body.firstChild);if(t<st)tick(b.querySelector(".cd"),st)}
 
   /* next rung of the ladder after a purchase: free → booklet/bundle → course → BDB → CGB → company systems */
   function nextRung(item){
