@@ -129,6 +129,40 @@ async def grab(ctx, url, outdir):
     json.dump(rep, open(f"{outdir}/scout.json", "w"), ensure_ascii=False, indent=1)
     print(url, "->", rep.get("status"), rep.get("error"))
 
+
+async def harvest(ctx, line, out):
+    # harvest:URL|REGEX  -> visit page, follow same-host links matching REGEX (max 60), collect external links
+    spec = line.split(":", 1)[1]; url, _, rx = spec.partition("|")
+    res = {"src": url, "external": []}
+    page = await ctx.new_page()
+    def ext(links, host):
+        for l in links:
+            h = urlparse(l).netloc.lower()
+            if l.startswith("http") and h and host not in h and not re.search(r'facebook|instagram|linkedin|twitter|x\.com|youtube|tiktok|whatsapp|google|apple\.com|wa\.me|goo\.gl|bit\.ly', h):
+                res["external"].append(l)
+    try:
+        await page.goto(url, wait_until="load", timeout=45000); await page.wait_for_timeout(3000)
+        host = urlparse(page.url).netloc.lower().replace("www.", "")
+        links = await page.evaluate("[...document.querySelectorAll('a[href]')].map(a=>a.href)")
+        ext(links, host)
+        if rx:
+            sub = []
+            for l in links:
+                if host in urlparse(l).netloc.lower() and re.search(rx, l) and l not in sub: sub.append(l)
+            res["followed"] = len(sub)
+            for u in sub[:60]:
+                try:
+                    await page.goto(u, wait_until="domcontentloaded", timeout=25000); await page.wait_for_timeout(800)
+                    ext(await page.evaluate("[...document.querySelectorAll('a[href]')].map(a=>a.href)"), host)
+                except Exception: pass
+    except Exception as e:
+        res["error"] = str(e)[:200]
+    await page.close()
+    res["external"] = sorted(set(res["external"]))
+    os.makedirs(f"{out}/_harvest", exist_ok=True)
+    json.dump(res, open(f"{out}/_harvest/" + hashlib.md5(line.encode()).hexdigest()[:8] + ".json", "w"), indent=1)
+    print("harvest", url, len(res["external"]))
+
 async def main(listfile, out):
     urls = [l.strip() for l in open(listfile) if l.strip() and not l.startswith("#")]
     async with async_playwright() as p:
@@ -137,6 +171,8 @@ async def main(listfile, out):
         sem = asyncio.Semaphore(4)
         async def one(u):
             async with sem:
+                if u.startswith("harvest:"):
+                    return await harvest(ctx, u, out)
                 slug = re.sub(r'[^a-z0-9]+', '-', urlparse(u if '://' in u else 'http://' + u).netloc.lower().replace('www.', '')).strip('-')
                 await grab(ctx, u if '://' in u else 'http://' + u, f"{out}/{slug}")
         await asyncio.gather(*[one(u) for u in urls])
