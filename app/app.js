@@ -253,6 +253,14 @@ function cScore(c,X){var p=SBASE[c.stage]||6,why=[],o=X.ord[c.id],a=X.act[c.id]|
   var en=cEntry(c);if(en&&(Date.now()-new Date(en))/864e5>180){p-=5;why.push('داتا قديمة: دخل '+fdate(en))}else if(!a.last)why.push('ما في تواصل مسجّل معاهو')
   if(v){if(v.temp=='hot'){p+=15;why.push('سلوكو في الموقع حار ('+v.score+')')}else if(v.temp=='warm'){p+=7;why.push('زار الموقع ('+v.score+')')}}
   if(c.next_follow_up&&c.next_follow_up<today())why.push('متابعتو متأخرة من '+fdate(c.next_follow_up));
+  /* founder 3 Dec 11:59 Sudan: strict. Being in the CRM, a visit or one click is NOT an opportunity. Hot needs a hard buying signal; warm needs at least one real signal. */
+  var wk=7*864e5,vr=v&&(Date.now()-new Date(v.last))<wk,dl0=X.deal[c.id],nego=c.stage=='negotiation'||c.stage=='proposal'||(dl0&&/proposal|negotiation/.test(dl0.stage||'')),
+    rdy=!isNaN(dx)&&dx>=75&&(parseInt(dg(c,'الإلحاح 1-10'),10)||0)>=8&&/فور|الأسبوع|الشهر ده/.test(dg(c,'يبدأ متين')||'')&&/نعتمد|أيوه|جاهز|نعم/.test(dg(c,'الاستعداد للاستثمار')||''),
+    hard=!!o||nego||(vr&&v.pay>0),soft=(vr&&v.wa>0)+(vr&&v.sessions>=2&&v.offer&&v.deep)+(rdy?1:0)+(X.paid[c.id]?1:0);
+  if(rdy)why.push('جاهز يبدأ: Score '+dx+' + إلحاح عالي + بيبدأ قريب + مستعد يستثمر');
+  if(vr&&v.pay)why.push('ضغط الدفع آخر 7 أيام');
+  if(!hard&&!soft){p=Math.min(p,15)}else if(!hard&&soft<2){p=Math.min(p,40)}else if(!hard){p=Math.min(p,55)}
+  if(!hard&&a.last&&(Date.now()-new Date(a.last))/864e5>30)p=Math.min(p,15);
   p=Math.max(3,Math.min(95,Math.round(p)));
   var dl=X.deal[c.id],val=dl&&+dl.value_usd||(o&&+o.amount_usd)||DVAL[c.segment]||27;
   return{p:p,why:why,val:val,ev:Math.round(p*val)/100,o:o,dl:dl,v:v,con:dg(c,'الاختناق (Constraint)'),em48:a.email48,fu:isDx(c)}}
@@ -483,7 +491,7 @@ function fuEnroll(list,btn,redraw,load,quiet){if(!list.length){if(!quiet)toast('
    (5 emails from وليد, day 0/1/3/5/7, each logged [EF:hot:n]). Strong = their own words and numbers + the cost of waiting + a clear yes/no + real founder slots.
    No fake scarcity, no invented proof, no prices. Email goes from the Mind Up inbox; max 1 email per person per day, max EFCAP a day from here (hot lane). */
 var EFD=[0,1,3,5,7],EFCAP=10,EFN=['فهمنا وضعك + الخطوة','سؤال أيوه/لا','قصة حقيقية','تكلفة الانتظار','أقفل ملفك؟'];
-function hHot(x){return x.s.p>=50||x.c.temperature=='hot'}
+function hHot(x){return x.s.p>=50}
 function hCtx(c,s,of){var big=c.segment=='medium'||c.segment=='classA',k=cPick(c,s,of);if(k=='nego'||k=='free'||k=='tool'||k=='pack')k=big?'call':c.segment=='small'?'small':'bundle';
   var step={order:'تكمّل طلبك',call:'جلسة 15 دقيقة مع أستاذ محمد مبارك، مؤسس Mind Up',small:'جلسة «'+(s.p>=45?'خطة نمو العملاء':'خريطة اتجاه البيزنس')+'» مع '+cOwner(c,s).replace(/، .*/,''),bundle:'«'+(cGrowth(s.con)?'حزمة جذب العملاء وزيادة المبيعات':'حزمة البداية')+'»، تبدأ بيها الليلة'}[k];
   var con=s.con||cProblem(c)||'';
@@ -672,7 +680,7 @@ function vModel(E,cts){var S={},order=[];
   order.forEach(function(s){var v=V[s.vid]||(V[s.vid]={vid:s.vid,S:[],views:0,dur:0,wa:0,pay:0,lead:null,offer:false,dx:false,deep:false,first:s.start,last:s.end,device:s.device});
     v.S.push(s);v.views+=s.views;v.dur+=s.dur;v.wa+=s.wa;v.pay+=s.pay;v.offer=v.offer||s.offer;v.dx=v.dx||s.dx;v.deep=v.deep||s.deep;v.last=s.end;v.device=s.device;if(s.lead)v.lead=s.lead});
   Object.keys(V).forEach(function(k){var v=V[k];v.sessions=v.S.length;if(v.lead){var p=normPhone(v.lead.phone);v.contact=(p&&byPh[p])||(v.lead.email&&byEm[String(v.lead.email).toLowerCase()])||null}
-    var sc=vScore(v);v.score=sc.n;v.why=sc.why;v.temp=v.score>=60?'hot':v.score>=30?'warm':'cold';v.stage=vStage(v);v.next=vNext(v)});
+    var sc=vScore(v);v.score=sc.n;v.why=sc.why;var hs=(v.pay?1:0)+(v.wa?1:0)+(v.sessions>=2&&v.offer&&v.deep?1:0);v.temp=(v.score>=75&&(v.pay||hs>=2))?'hot':(v.score>=45&&hs>=1)?'warm':'cold';v.stage=vStage(v);v.next=vNext(v)});
   return {S:order,V:V}}
 /* intent score 0–100: what the visitor did, weighted by how close it is to buying */
 function vScore(v){var s=Math.min(20,v.views*2)+Math.min(20,Math.floor(v.dur/30)),w=[];
@@ -901,10 +909,10 @@ function pHot(m){var since=new Date(Date.now()-3*864e5).toISOString(),own='all';
     A.forEach(function(a){if(a.contact_id&&/email|whatsapp|call/.test(a.action))c48[a.contact_id]=1});O.forEach(function(o){if(o.contact_id)ord[o.contact_id]=o});
     var MV=vModel(E,CS);
     Object.keys(MV.V).forEach(function(k){var v=MV.V[k],W=vWho(v);if(!(W.email||W.phone)||W.dnc)return;
-      if(!(v.temp=='hot'||v.score>=45||v.pay||v.wa))return;if(W.id)seen[W.id]=1;
+      if(v.temp!='hot')return;if(W.id)seen[W.id]=1;
       var ow=hOwner(W,v.contact,v.score,v.temp=='hot'||v.pay||v.wa);HL.push({sc:v.score,W:W,M:hTierMsg(vMsg(v),ow),why:v.why,own:ow,last:v.last,ord:W.id&&ord[W.id]})});
     CS.forEach(function(c){if(seen[c.id]||c.do_not_contact||c.stage=='lost'||c.stage=='client'||!(c.email||c.phone))return;var o=ord[c.id];
-      if(!(o||c.temperature=='hot'||c.stage=='negotiation'||c.stage=='proposal'))return;
+      if(!(o||c.stage=='negotiation'||c.stage=='proposal'))return;
       var x=cMail(c,dg(c,'الاختناق (Constraint)')||cProblem(c),null),why=[];if(o)why.push('طلب ما اكتمل: '+(o.product_name||''));if(c.temperature=='hot')why.push('مصنّف حار 🔥');if(c.stage=='negotiation'||c.stage=='proposal')why.push('في مرحلة '+((L.stage||{})[c.stage]||c.stage));
       if(o){var nm=(c.name||'').trim().split(/\s+/)[0];x.k='order';x.su=(nm?nm+'، ':'')+'طلبك في «'+(o.product_name||'')+'»';
         x.wa='سلام '+nm+' 🌷\nمعاك إيثار من Mind Up.\n\nطلبك في «'+(o.product_name||'')+'» لسه مفتوح، وقلت أطمّن عليك بنفسي. لو التحويل علّق أو عندك سؤال صغير، رد عليّ بكلمة وبحلّها معاك هسه.\n\nإيثار';
