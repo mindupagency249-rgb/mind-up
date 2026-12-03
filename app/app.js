@@ -793,7 +793,7 @@ function vFacts(v){var F={off:[],pay:null,wa:v.wa,dx:v.dx,ses:v.sessions,dur:v.d
     s.ev.forEach(function(e){if(e.type=='click'&&e.meta&&e.meta.k=='pay'){var to=String(e.meta.to||''),m=VOFF.filter(function(o){return o[0].test(to)})[0];F.pay=m?{n:m[1],u:m[2]}:{n:'الطلب',u:'pay/'}}});F.last=s.exit});
   F.off=F.off.filter(function(o){return o.n!='صفحة الدفع'||!F.pay});return F}
 function vKey(v){var F=vFacts(v);return F.pay?'pay':F.wa?'wa':F.off.length&&v.sessions>1?'back':F.off.length?'offer':F.dx?'dx':'look'}
-var VKN={pay:'وصلوا الدفع وما كمّلوا',wa:'ضغطوا واتساب',back:'رجعوا للعرض أكتر من مرة',offer:'شافوا عرض وما اتحركوا',dx:'عملوا التشخيص',look:'بيتفرجوا بس'};
+var VKN={order:'عندو طلب ما اكتمل',pay:'وصلوا الدفع وما كمّلوا',wa:'ضغطوا واتساب',back:'رجعوا للعرض أكتر من مرة',offer:'شافوا عرض وما اتحركوا',dx:'عملوا التشخيص',look:'بيتفرجوا بس'};
 function vWho(v){var c=v.contact||{},l=v.lead||{};return{id:c.id||null,name:c.name||l.name||'',phone:c.phone||l.phone||'',email:String(c.email||l.email||'').trim().toLowerCase(),seg:c.segment||'',dnc:!!c.do_not_contact}}
 function vMsg(v){var W=vWho(v),F=vFacts(v),k=vKey(v),co=W.seg=='medium'||W.seg=='classA',S=cSite(),T=function(a,b){return co?b:a};
   /* founder 2 Dec 22:34: the client must feel a human is talking. No «شفت إنك ضغطت»: speak like a person checking in, one easy question, one link */
@@ -812,11 +812,15 @@ function vMsg(v){var W=vWho(v),F=vFacts(v),k=vKey(v),co=W.seg=='medium'||W.seg==
   else{L.push(T('شكراً على زيارتك لموقعنا 🙏 جهّزنا كتيب صغير مجاني فيه أول خطوات جذب العملاء، بيتقرا في 10 دقايق، وحابين نهديهو ليك.','شكراً على زيارتكم لموقعنا 🙏 جهّزنا دليل مجاني قصير فيه أول خطوات جذب العملاء، بيتقرا في 10 دقايق، وحابين نهديهو ليكم.'));
     q=T('','');link=true}
 
+  /* founder 3 Dec: a guess from what they read, so they feel understood (no «شفت إنك ضغطت») */
+  var gs=(k!='pay'&&k!='wa')?vGuess(v,W):'';if(gs)L.unshift(gs+'\n');
   /* founder 2 Dec 23:10: every visitor message ends with an easy Grand Slam choice (free, no price, no pressure): diagnosis, free booklet, or a one-word reply */
   var DX=(C.diagUrl||'https://mindupagency249-rgb.github.io/mind-up/')+'?src=vb-'+k,FB=S+'books/free/?src=vb-'+k;
   var menu=(k=='pay'||k=='dx')?'':T('\n\nوعشان أسهّلها عليك، اختار الأريح ليك (كلو مجاني):\n1️⃣ تشخيص لبزنسك في 3 دقايق، بيوريك وين بيضيع منك العملاء بالضبط: '+DX+'\n2️⃣ كتيب «أول خطوات جذب العملاء»، بيتقرا في 10 دقايق: '+FB+'\n3️⃣ أو رد عليّ بكلمة «خطة»، وبرسل ليك خطوة واحدة مناسبة لشغلك إنت.',
     '\n\nوعشان نسهّلها عليكم، اختاروا الأريح ليكم (كلو مجاني):\n1️⃣ تشخيص لنمو شركتكم في 3 دقايق، بيوريكم وين بيتسرّب النمو: '+DX+'\n2️⃣ دليل «أول خطوات جذب العملاء» للشركات: '+FB+'\n3️⃣ أو ردوا بكلمة «مكالمة»، ونحدد معاكم 20 دقيقة مع فريقنا تطلعوا منها بخطة واضحة.');
   if(menu){q=q.replace(/\s*ده اللينك:$/,'');link=false}
+  /* founder 3 Dec: freelancer → ONE action, the diagnosis; people we already know (dx done) keep the soft «أيوه» */
+  if(W.seg=='freelancer'&&k!='pay'&&k!='dx'){q='';link=false;menu='\n\nالخطوة الأسهل ليك: تشخيص مجاني في 3 دقايق، بيوريك وين بيضيع منك العملاء بالظبط:\n'+DX+'\nخلّصو ورد عليّ بكلمة «تم»، وبقرا ليك النتيجة بنفسي.'}
   var hi=(nm?'سلام '+nm:'السلام عليكم')+'،\n',body=L.join('\n')+(q?'\n\n'+q:'')+menu;
   var wa=hi+'أنا إيثار من Mind Up 🌷\n\n'+body+(link?'\n'+u:'')+'\n\nإيثار';
   var em=hi+'أنا وليد من فريق Mind Up.\n\n'+body+(link?'\n'+u:(k=='pay'||(!menu&&(k=='offer'||k=='back'))?'\n\nالتفاصيل هنا لو حابب ترجع ليها: '+u:''))+'\n\nتحياتي،\nوليد\nMind Up · واتساب: wa.me/'+(C.whatsapp||'249119744949');
@@ -845,6 +849,65 @@ function mAct(M,mode,next,why){var W=M.W;if(W.dnc){toast('الزول ده في �
         ed.onclick=function(){var y={to:W.email,su:$('#vsu',mm).value,body:$('#vbd',mm).value};ed.disabled=true;ed.innerHTML='<span class="spin"></span> بنبعت…';
           mSendDirect([y]).then(function(j){var r=(j.results||[])[0]||{};if(!r.sent){ed.textContent='ما اتبعت: '+(r.why||'—');toast('ما اتبعت: '+(r.why||'—'),true);return}ed.textContent='اتبعت ✓';vLog(W,'email',y.su,'VB:'+M.k+':direct');toast('الإيميل اتبعت ✓ · الباقي النهارده '+j.left);after()},function(e){ed.disabled=false;ed.textContent='✉️ جرّب تاني';toast('ما اتبعت: '+e.message,true)})}}
       var fu=$('#vfu',mm);if(fu)fu.onclick=function(){vFollow([W],fu)}})}
+
+/* founder 3 Dec: «فرص ساخنة». Hot people (site behavior + CRM) in one list, each with an owner (المؤسس / أحمد / إيثار), WHY they are hot,
+   a guess that shows we understood them, and ONE click: email when we have it (direct send if set up, otherwise Gmail opens ready),
+   otherwise WhatsApp opens with the message. Freelancers get the diagnosis, people we already know get a soft yes/no.
+   Rules kept: do-not-contact hidden, contacted in the last 48h → WhatsApp not email, shared 80/day email cap, medium/Class A only for the founder. */
+function vGuess(v,W){var P={};v.S.forEach(function(s){Object.keys(s.pages).forEach(function(p){P[p]=1})});var ps=Object.keys(P).join(' '),co=W.seg=='medium'||W.seg=='classA',g='';
+  if(/companies/.test(ps)||co)g='عندكم منتج أو خدمة قوية، بس النمو ما ماشي بنفس سرعة الصرف على التسويق، والأرقام بتطلع وتنزل من شهر لشهر.';
+  else if(/sales-closing|\/pay\//.test(ps))g='عندك ناس بتسأل وبتهتم، بس كتير منهم بيختفوا أول ما تقول السعر.';
+  else if(/books\/growth|bundle-growth/.test(ps))g='شغلك نفسو كويس، بس العملاء الجداد ما جايين بانتظام: شهر زحمة وشهر فاضي.';
+  else if(/books\/start|bundle-start/.test(ps)||W.seg=='freelancer'||W.seg=='starter')g='لسه في مرحلة البناء، وأصعب حاجة هسه أول عملاء يدفعوا ويثقوا فيك.';
+  else if(/\/small\//.test(ps))g='مشروعك شغال، بس إنت شايل كل حاجة براك: التسويق والرد والبيع، والوقت ما بيكفي.';
+  else if(/academy|workshop/.test(ps))g='إنت جاد في إنك تتعلم النظام صاح، ما عايز حلول مؤقتة.';
+  else if(/\/tools\//.test(ps))g='إنت زول بيحب يشوف الأرقام قبل ما يقرر، ودي حاجة نادرة.';
+  if(!g)return '';return (co?'خلونا نخمّن: ':'خليني أخمّن: ')+g+(co?' صاح كلامنا؟':' صاح كلامي؟')}
+function hOwner(W,hotDx){return (W.seg=='medium'||W.seg=='classA'||(W.seg=='small'&&hotDx))?'founder':W.email?'ahmed':'ethar'}
+var HOWN={founder:['المؤسس','g'],ahmed:['أحمد','a'],ethar:['إيثار','']};
+/* one click: email if we have it (and nothing sent in the last 48h), else WhatsApp */
+function oneClick(M,btn,c48,done){var W=M.W;if(W.dnc){toast('الزول ده في قائمة ممنوع التواصل',true);return}
+  var useEm=W.email&&!c48,y={to:W.email,su:M.su,body:M.body};
+  function mark(t){if(btn){btn.textContent=t;btn.disabled=true}toast(t+' ✓');if(done)done()}
+  function waGo(){if(!W.phone){toast('ما عندو رقم واتساب',true);return}window.open(wa(W.phone,M.wa),'_blank');vLog(W,'whatsapp',M.wa,'HOT1:'+M.k);mark('💬 اتفتح')}
+  if(!useEm)return waGo();
+  if(!MAILD().url){window.open(MOB?mailtoUrl(y):jGmail(y),'_blank');vLog(W,'email',y.su,'HOT1:'+M.k);return mark('✉️ جاهز في Gmail')}
+  if(btn){btn.disabled=true;btn.innerHTML='<span class="spin"></span>'}
+  vSentToday().then(function(n){if(n>=VCAP){M.W=Object.assign({},W,{email:''});if(btn){btn.disabled=false;btn.textContent='💬 واتساب'}toast('وصلنا حد الـ'+VCAP+' إيميل النهارده. اضغط تاني يفتح واتساب.',true);return}
+    return mSendDirect([y]).then(function(j){var r=(j.results||[])[0]||{};if(!r.sent){if(btn){btn.disabled=false;btn.textContent='⚡ جرّب تاني'}toast('ما اتبعت: '+(r.why||'—'),true);return}vLog(W,'email',y.su,'HOT1:'+M.k+':direct');mark('✉️ اتبعت')})})
+  .catch(function(e){if(btn){btn.disabled=false;btn.textContent='⚡ جرّب تاني'}toast('ما اتبعت: '+e.message,true)})}
+function pHot(m){var since=new Date(Date.now()-3*864e5).toISOString(),own='all';try{own=localStorage.getItem('mu_hown')||'all'}catch(x){}
+  return Promise.all([DB.mode=='demo'?Promise.resolve(demoEvents()):DB.list('site_events',{gte:['ts',since],order:['ts',true],limit:40000,fresh:true}).catch(function(){return []}),
+    DB.list('contacts',{select:'id,code,source,name,company,phone,email,segment,stage,temperature,do_not_contact,details,created_at',limit:10000}).catch(function(){return []}),
+    DB.list('activities',{select:'contact_id,action,created_at',gte:['created_at',new Date(Date.now()-48*36e5).toISOString()],limit:3000}).catch(function(){return []}),
+    DB.list('orders',{in:['status',['pending_confirm','pending_receipt']],select:'contact_id,product_name,amount_usd,status'}).catch(function(){return []})]).then(function(r){
+    var E=r[0],CS=r[1],A=r[2],O=r[3],c48={},ord={},seen={},HL=[];
+    A.forEach(function(a){if(a.contact_id&&/email|whatsapp|call/.test(a.action))c48[a.contact_id]=1});O.forEach(function(o){if(o.contact_id)ord[o.contact_id]=o});
+    var MV=vModel(E,CS);
+    Object.keys(MV.V).forEach(function(k){var v=MV.V[k],W=vWho(v);if(!(W.email||W.phone)||W.dnc)return;
+      if(!(v.temp=='hot'||v.score>=45||v.pay||v.wa))return;if(W.id)seen[W.id]=1;
+      var hotDx=v.contact&&isDx(v.contact)&&v.temp=='hot';HL.push({sc:v.score,W:W,M:vMsg(v),why:v.why,own:hOwner(W,hotDx),last:v.last,ord:W.id&&ord[W.id]})});
+    CS.forEach(function(c){if(seen[c.id]||c.do_not_contact||c.stage=='lost'||c.stage=='client'||!(c.email||c.phone))return;var o=ord[c.id];
+      if(!(o||c.temperature=='hot'||c.stage=='negotiation'||c.stage=='proposal'))return;
+      var x=cMail(c,dg(c,'الاختناق (Constraint)')||cProblem(c),null),why=[];if(o)why.push('طلب ما اكتمل: '+(o.product_name||''));if(c.temperature=='hot')why.push('مصنّف حار 🔥');if(c.stage=='negotiation'||c.stage=='proposal')why.push('في مرحلة '+((L.stage||{})[c.stage]||c.stage));
+      if(o){var nm=(c.name||'').trim().split(/\s+/)[0];x.k='order';x.su=(nm?nm+'، ':'')+'طلبك في «'+(o.product_name||'')+'»';
+        x.wa='سلام '+nm+' 🌷\nمعاك إيثار من Mind Up.\n\nطلبك في «'+(o.product_name||'')+'» لسه مفتوح، وقلت أطمّن عليك بنفسي. لو التحويل علّق أو عندك سؤال صغير، رد عليّ بكلمة وبحلّها معاك هسه.\n\nإيثار';
+        x.body='سلام '+nm+'،\nأنا وليد من فريق Mind Up.\n\nطلبك في «'+(o.product_name||'')+'» لسه مفتوح، وحبيت أطمّن عليك بنفسي. أحياناً التحويل بيعلّق أو بيكون في سؤال صغير، وده عادي جداً.\n\nلو في أي حاجة وقفتك، رد على الإيميل ده بسطر وبنحلّها معاك النهارده.\n\nتحياتي،\nوليد\nMind Up · واتساب: wa.me/'+(C.whatsapp||'249119744949')}
+      HL.push({sc:o?90:c.temperature=='hot'?70:60,W:x.W,M:x,why:why,own:hOwner(x.W,isDx(c)&&c.temperature=='hot'),last:c.created_at,ord:o})});
+    HL.sort(function(a,b){return (b.ord?1:0)-(a.ord?1:0)||b.sc-a.sc});
+    function draw(){var V=HL.filter(function(x){return own=='all'||x.own==own}),cnt=function(o){return HL.filter(function(x){return x.own==o}).length};
+      m.innerHTML=head('🔥 فرص ساخنة','الناس الأقرب للشراء من سلوكهم في الموقع وبياناتهم (آخر 3 أيام). كل واحد عندو رسالة جاهزة من سلوكو، وزرار واحد: إيميل لو عندو، واتساب لو ما عندو.')+
+        '<div class="ctabs">'+[['all','الكل',HL.length],['ahmed','أحمد',cnt('ahmed')],['ethar','إيثار',cnt('ethar')],['founder','المؤسس',cnt('founder')]].map(function(t){return '<button class="ctab'+(t[0]==own?' on':'')+'" data-o="'+t[0]+'">'+t[1]+' <b>'+t[2]+'</b></button>'}).join('')+'</div>'+
+        '<div class="card"><div class="list">'+(V.map(function(x,i){var W=x.W,cc=W.id&&c48[W.id],em=W.email&&!cc,fo=x.own=='founder';
+          return '<div class="row" style="align-items:flex-start;flex-wrap:wrap"><span class="chip '+(x.sc>=60?'g':'a')+' num">'+x.sc+'</span><div class="grow"><div class="t">'+esc(W.name||'زائر')+' <span class="chip '+HOWN[x.own][1]+'" style="font-size:11px">'+HOWN[x.own][0]+'</span> <span class="dim" style="font-size:12px">'+esc((L.seg||{})[W.seg]||'')+'</span></div>'+
+            '<div class="sub">'+esc((x.why||[]).slice(0,4).join('، '))+(x.last?' · '+ago(x.last):'')+'</div>'+(cc?'<div class="sub dim" style="font-size:11px">اتواصلنا معاهو آخر 48 ساعة، فالزرار بيفتح واتساب بدل الإيميل.</div>':'')+
+            (fo?'<div class="sub dim" style="font-size:11px">شركة أو حار جداً بعد التشخيص: المؤسس بيتواصل بنفسو.</div>':'')+'</div>'+
+            '<button class="btn sm pri'+(em?'':' wa')+'" data-one="'+i+'">⚡ '+(em?'إيميل':'واتساب')+'</button><button class="btn sm" data-ed="'+i+'" title="شوف الرسالة وعدّلها">✏️</button>'+(W.id?'<a class="btn sm" href="#/contact/'+W.id+'">العميل</a>':'')+'</div>'}).join('')||'<div class="empty">ما في فرص ساخنة في آخر 3 أيام.</div>')+'</div></div>'+
+        '<p class="dim" style="font-size:11px;margin-top:8px">⚡ = ضغطة وحدة: الإيميل بيتبعت طوالي لو «الإرسال المباشر» مفعّل في الإعدادات (وإلا بيفتح Gmail جاهز)، والواتساب بيفتح بالرسالة. كل إرسال بيتسجّل في سجل العميل. الممنوعين من التواصل ما بيظهروا، والإيميل جوه حد الـ80 المشترك. وكل صباح أحمد وإيثار بيجيهم إيميل بقائمتهم.</p>';
+      $$('.ctab[data-o]',m).forEach(function(b){b.onclick=function(){own=b.dataset.o;try{localStorage.setItem('mu_hown',own)}catch(x){}draw()}});
+      $$('[data-one]',m).forEach(function(b){b.onclick=function(){var x=V[+b.dataset.one];oneClick(x.M,b,x.W.id&&c48[x.W.id])}});
+      $$('[data-ed]',m).forEach(function(b){b.onclick=function(){var x=V[+b.dataset.ed];mAct(x.M,x.W.email&&!(x.W.id&&c48[x.W.id])?'em':'wa',null,x.why)}})}
+    draw()})}
 
 /* founder 2 Dec 23:10: «بضغط في الإيميل بوديني جيميل… خليني أرسل الرسالة مباشرة».
    Direct send = a tiny Apps Script web app on mindupagency249 (GmailApp). URL + token saved on this device only (never in code). */
@@ -1036,7 +1099,7 @@ function pEvent(m,id){return Promise.all([evRegs(),DB.list('ws_sessions',{eq:[['
   draw()})}
 
 /* ───────── shell & router */
-var NAV=[['','الرئيسية','home'],['contacts','العملاء','users'],['diagnosis','التشخيص','dx'],['closer','فرص الإغلاق','target'],['journey','رحلة العميل','route'],['pipeline','الصفقات','pipe'],['orders','الطلبات','cart'],['payments','المدفوعات','cash'],['workshops','الورش','cal'],['tasks','المهام','check'],['capture','إدخال سريع','bolt'],['visitors','الزوار','eye'],['activity','سجل النشاط','act'],['reports','التقارير','chart'],['settings','الإعدادات','cog']];
+var NAV=[['','الرئيسية','home'],['contacts','العملاء','users'],['diagnosis','التشخيص','dx'],['closer','فرص الإغلاق','target'],['hot','فرص ساخنة','bolt'],['journey','رحلة العميل','route'],['pipeline','الصفقات','pipe'],['orders','الطلبات','cart'],['payments','المدفوعات','cash'],['workshops','الورش','cal'],['tasks','المهام','check'],['capture','إدخال سريع','bolt'],['visitors','الزوار','eye'],['activity','سجل النشاط','act'],['reports','التقارير','chart'],['settings','الإعدادات','cog']];
 function shell(){app.innerHTML='<div class="shell"><aside class="side"><div class="brand"><div><b>MIND UP</b><small>GROWTH OS</small></div><img src="../site/assets/img/logo-white.png" alt=""></div>'+
   NAV.map(function(n){return '<a class="nav'+(['reports','settings','tasks','capture','activity'].indexOf(n[0])>-1?' more':'')+'" href="#/'+n[0]+'" data-r="'+n[0]+'">'+ic(n[2])+'<span>'+n[1]+'</span>'+(n[0]=='orders'?'<span class="badge hide" id="bOrders"></span>':'')+'</a>'}).join('')+
   '<div class="foot"><span class="dim" id="who"></span><a href="#" id="theme">🌓 فاتح / غامق</a><a href="#" id="out">تسجيل خروج</a></div></aside><div class="mveil" id="mveil"></div><div><div class="mtop"><button class="mb" id="mbtn" aria-label="القائمة">☰</button><span class="mt" id="mtt"></span><span class="mbr">MIND UP</span></div><main id="main"></main></div></div>';
@@ -1050,7 +1113,7 @@ function shell(){app.innerHTML='<div class="shell"><aside class="side"><div clas
 function route(){var h=location.hash.replace(/^#\/?/,'').split('?')[0].split('/'),p=h[0]||'';
   $$('.side a.nav').forEach(function(a){var r=a.getAttribute('data-r'),on=r==p||(p=='contact'&&r=='contacts')||((p=='workshop'||p=='event')&&r=='workshops');a.classList.toggle('on',on);if(on&&$('#mtt'))$('#mtt').textContent=a.textContent.replace(/\d+$/,'').trim()});if(p==''&&$('#mtt'))$('#mtt').textContent='الرئيسية';
   var m=$('#main');m.innerHTML='<div class="empty"><span class="spin"></span></div>';scrollTo(0,0);
-  var fn={'':pDash,contacts:pContacts,contact:pContact,pipeline:pPipeline,orders:pOrders,payments:pPayments,workshops:pWorkshops,workshop:pWorkshop,tasks:pTasks,reports:pReports,settings:pSettings,event:pEvent,diagnosis:pDiagnosis,activity:pActivity,capture:pCapture,visitors:pVisitors,closer:pCloser,journey:pJourney}[p]||pDash;
+  var fn={'':pDash,contacts:pContacts,contact:pContact,pipeline:pPipeline,orders:pOrders,payments:pPayments,workshops:pWorkshops,workshop:pWorkshop,tasks:pTasks,reports:pReports,settings:pSettings,event:pEvent,diagnosis:pDiagnosis,activity:pActivity,capture:pCapture,visitors:pVisitors,closer:pCloser,hot:pHot,journey:pJourney}[p]||pDash;
   Promise.resolve().then(function(){return fn(m,h[1])}).catch(function(e){console.error(e);m.innerHTML='<div class="card empty">حصلت مشكلة في التحميل: '+esc(e.message||e)+'<br><br><button class="btn" onclick="location.reload()">إعادة المحاولة</button></div>'});
   badge()}
 function badge(){DB.list('orders',{in:['status',['pending_confirm','pending_receipt']],select:'id'}).then(function(r){var b=$('#bOrders');if(!b)return;b.textContent=r.length;b.classList.toggle('hide',!r.length)}).catch(function(){})}
