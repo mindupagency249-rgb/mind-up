@@ -1,5 +1,12 @@
 /* Mind Up site analytics: pages, clicks, time on page, scroll depth, path → dashboard «الزوار» (Supabase rpc track).
    No cookies, no third parties. Off for team members (set by the dashboard), test runs (?test=1) and until the setup SQL is run. */
+/* Referral links (founder 3 Dec): ?r=CODE on any page keeps the referrer's code for 30 days (first referrer wins).
+   Pay page and diagnosis add «ref:CODE» to the order/lead source so the post-purchase task can credit the commission. */
+(function(){try{var w=window,ls=w.localStorage,c=(new URLSearchParams(location.search).get('r')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12),now=Date.now(),o=null,D=30*864e5;
+  try{o=JSON.parse(ls.getItem('mu_ref')||'null')}catch(e){}
+  if(o&&now-o.t>D){o=null;ls.removeItem('mu_ref')}
+  if(c.length>=4&&!o){o={c:c,t:now};ls.setItem('mu_ref',JSON.stringify(o))}
+  w.MUref=function(){try{var x=JSON.parse(ls.getItem('mu_ref')||'null');return x&&Date.now()-x.t<=D?x.c:''}catch(e){return ''}}}catch(e){window.MUref=function(){return ''}}})();
 (function(){
   try{
     var U='https://owvqqozvqutlolcguxyd.supabase.co/rest/v1/rpc/track', K='sb_publishable_toavUqXyGEMZ41KVp9byHQ_M0u36g1p';
@@ -9,7 +16,7 @@
     var vid=ls.getItem('mu_vid');if(!vid){vid=id();ls.setItem('mu_vid',vid)}
     var now=Date.now(),last=+ss.getItem('mu_sid_t')||0,sid=ss.getItem('mu_sid');
     if(!sid||now-last>30*60e3){sid=id();ss.setItem('mu_sid',sid)}ss.setItem('mu_sid_t',now);
-    var q=new URLSearchParams(L.search),src=q.get('src')||q.get('utm_source')||q.get('s')||'';
+    var q=new URLSearchParams(L.search),src=q.get('src')||q.get('utm_source')||q.get('s')||(q.get('r')?'ref-'+q.get('r').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12):'');
     var ref='';try{ref=d.referrer&&new URL(d.referrer).host!=L.host?new URL(d.referrer).host:''}catch(e){}
     var dev=/iPad|Tablet/i.test(navigator.userAgent)?'tablet':/Mobi|Android|iPhone/i.test(navigator.userAgent)?'mobile':'desktop';
     var path=L.pathname.replace(/^\/mind-up/,'')||'/', Q=[], active=0, since=d.hidden?0:Date.now(), maxs=0, hb=0, dead=false;
