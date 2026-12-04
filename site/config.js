@@ -52,7 +52,9 @@ window.MU = {
     "bundle-growth": { name: "حزمة جذب العملاء وزيادة المبيعات", price: 9, value: 105, kind: "15 كتيب + ورشتين مسجّلتين" },
     "ws-sales":      { name: "ورشة أساسيات التسويق والمبيعات", price: 10, kind: "ورشة" },
     "ws-ai":         { name: "ورشة التسويق بالذكاء الاصطناعي", price: 10, kind: "ورشة" },
-    "course":        { name: "ورشة «نظام جذب العملاء والإيراد» (3 أيام)", price: 26, kind: "ورشة 3 أيام" }
+    "course":        { name: "ورشة «نظام جذب العملاء والإيراد» (3 أيام)", price: 26, kind: "ورشة 3 أيام" },
+    /* founder 4 Dec 16:07: blog premium membership, $1/month (12,000 SDG), same checkout as the site */
+    "pulse-premium": { name: "بريميوم «مجلس نبض السوق» (شهر)", price: 1, kind: "اشتراك شهري" }
   },
 
   /* Automatic offers (first-purchase 30% for 48h, Thursday KHAMIS, Friday JUMAA, 7-day upgrade UP30) live in assets/promo.js. */

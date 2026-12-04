@@ -17,7 +17,7 @@ BASE = "https://mindupagency249-rgb.github.io/mind-up/site/"
 SEC = {s["id"]: s for s in SECTORS}
 SUBNAME = {(s["id"], k): v for s in SECTORS for k, v in s["subs"]}
 MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
-V = "b1"  # cache-buster for blog.css / blog.js
+V = "b2"  # cache-buster for blog.css / blog.js
 
 e = lambda s: html.escape(str(s), quote=True)
 
@@ -217,7 +217,7 @@ def signup(root, pre=None, compact=False, where="hub"):
     <label><span>الشركة أو النشاط <small>(اختياري)</small></span><input name="company" autocomplete="organization"></label></div>
     <div class="row2 more"><label><span>المنصب <small>(اختياري)</small></span><input name="role" autocomplete="organization-title"></label>
     <label><span>البلد أو المدينة <small>(اختياري)</small></span><input name="city"></label></div>
-    <div class="row2"><label>المستوى<select name="tier"><option value="free" selected>قارئ: النشرة المجانية</option><option value="council">عضو المجلس: طلب انضمام</option><option value="executive">المجلس التنفيذي: طلب انضمام</option></select></label>
+    <div class="row2"><label>المستوى<select name="tier"><option value="free" selected>قارئ: النشرة المجانية</option><option value="council">بريميوم: 12,000 جنيه في الشهر</option><option value="executive">المجلس التنفيذي: طلب انضمام</option></select></label>
     <label class="tier-x"><span>الإيراد الشهري التقريبي <small>(للفلترة فقط)</small></span><select name="revenue"><option value="">اختر</option><option value="lt10k">أقل من 10,000$</option><option value="10-50k">10,000$ إلى 50,000$</option><option value="gt50k">أكثر من 50,000$</option><option value="na">لا أملك نشاطاً تجارياً</option></select></label></div>
     <label class="more"><span>ما الذي تريد أن نكتب عنه؟ <small>(اختياري)</small></span><input name="topic" placeholder="مثلاً: أسعار الاستيراد، الطاقة الشمسية للمصانع"></label>
     <button class="btn primary" type="submit">اشترك في نشرة قطاعي <span class="ar">←</span></button>
@@ -232,12 +232,12 @@ def membership():
         ("free", "مجاني · مفتوح للجميع", "قارئ نبض السوق", "لكل من يريد أن يفهم السوق: صاحب شركة، أو مدير، أو فريلانسر، أو قارئ فضولي.",
          ["نشرة أسبوعية لقطاعك في بريدك", "كل المقالات والتحليلات، بلا قيود", "قناة واتساب لقطاعك (قريباً)", "أدوات التشخيص والحاسبات المجانية"],
          "اشترك مجاناً", "", ""),
-        ("council", "بطلب انضمام · قائمة انتظار", "مجلس نبض السوق", "لأصحاب ومديري المشاريع والشركات الذين يريدون نقاشاً أعمق مع أقرانهم في القطاع نفسه.",
-         ["قروب واتساب مغلق لكل قطاع، بأعضاء مُفلترين", "ملخص شهري معمّق لقطاعك بالأرقام", "جلسة نقاش شهرية أونلاين مع محمد مبارك", "أولوية في الورش والفعاليات"],
-         "قدّم طلب الانضمام", " hot", "يُفتح بعد اكتمال أول دفعة من الأعضاء، ونعلن تفاصيله للمقبولين أولاً."),
-        ("executive", "بريميوم · بالترشيح", "المجلس التنفيذي", "لقادة الشركات الكبيرة: مجموعة صغيرة من صنّاع القرار في كل قطاع.",
-         ["تقرير قطاعي ربع سنوي خاص", "لقاءات مائدة مستديرة مغلقة", "تواصل مباشر مع محمد مبارك", "تشخيص على مستوى الشركة بأولوية"],
-         "قدّم طلب الانضمام", "", "المقاعد محدودة، وكل طلب يُراجع قبل القبول."),
+        ("council", "بريميوم · 12,000 جنيه في الشهر", "مجلس نبض السوق", "لأصحاب ومديري المشاريع والشركات الذين يريدون نقاشاً أعمق مع أقرانهم في القطاع نفسه.",
+         ["قروب واتساب مغلق لقطاعك، أعضاؤه مشتركون مثلك", "ملخص شهري معمّق لقطاعك بالأرقام", "جلسة نقاش شهرية أونلاين مع محمد مبارك", "أولوية وخصم في الورش، ونسخة مبكرة من كتاب «نظام النمو» عند إطلاقه"],
+         "اشترك في البريميوم", " hot", "تدفع بنفس طريقة دفع موقعنا: بنكك أو تطبيقات الدفع، وترفع الإيصال، ونضيفك للقروب بعد التأكيد."),
+        ("executive", "بالترشيح · مقاعد محدودة", "المجلس التنفيذي", "لقادة الشركات الكبيرة: مجموعة صغيرة من صنّاع القرار في كل قطاع.",
+         ["كل مزايا البريميوم", "تقرير قطاعي ربع سنوي خاص", "لقاءات مائدة مستديرة مغلقة", "تشخيص على مستوى الشركة بأولوية"],
+         "قدّم طلب الانضمام", "", "كل طلب يُراجع قبل القبول."),
     ]
     cards = "".join(
         f'<article class="b-tier{hot}" data-tier-card="{k}"><span class="tag{" green" if k == "free" else ""}">{e(tag)}</span><h3>{e(t)}</h3><p class="muted">{e(who)}</p>'
@@ -247,8 +247,13 @@ def membership():
         for k, tag, t, who, li, cta, hot, note in tiers)
     return (f'<section class="b-sec" id="membership" style="padding-top:0"><div class="wrap">'
             f'<div class="head"><span class="label">عضوية نبض السوق</span><h2>ثلاثة مستويات، والبداية مجانية</h2>'
-            f'<p class="muted">ابدأ قارئاً مجاناً. ومن أراد نقاشاً أعمق مع أقرانه، يقدّم طلباً ونراجعه، حتى يبقى كل مجلس مفيداً لأعضائه.</p></div>'
-            f'<div class="b-tiers">{cards}</div></div></section>')
+            f'<p class="muted">ابدأ قارئاً مجاناً. ومن أراد نقاشاً أعمق مع أقرانه، فالبريميوم بـ12,000 جنيه في الشهر (حوالي دولار واحد). والمجلس التنفيذي بالترشيح.</p></div>'
+            f'<div class="b-tiers">{cards}</div>'
+            f'<div class="b-soon"><span class="label">قريباً</span><ul>'
+            f'<li><b>كتاب «نظام النمو»</b>: الإطلاق قريباً، والمشتركون أول من يعرف.</li>'
+            f'<li><b>قنوات واتساب القطاعات</b>: قناة لكل قطاع تصلك فيها المقالات.</li>'
+            f'<li><b>تقرير رمضان 2027 للسلع الاستهلاكية</b>: تقرير قطاعي معمّق.</li>'
+            f'</ul></div></div></section>')
 
 
 def routes(root, where):

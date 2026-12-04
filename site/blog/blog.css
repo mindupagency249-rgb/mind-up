@@ -145,3 +145,7 @@
 .b-form .tier-x{opacity:.55}
 .b-form.tiered .tier-x{opacity:1}
 [data-theme=light] .b-tier{background:#fff;box-shadow:0 18px 40px -30px rgba(22,27,58,.35)}
+.b-soon{margin-top:18px;padding:16px 18px;border:1px dashed rgba(255,255,255,.18);border-radius:16px}
+.b-soon ul{margin:8px 0 0;padding-inline-start:1.1em;line-height:1.9}
+.b-msg .btn{margin-top:10px;display:inline-flex}
+body.light .b-soon,[data-theme=light] .b-soon{border-color:rgba(0,0,0,.18)}
