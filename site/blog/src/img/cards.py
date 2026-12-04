@@ -19,7 +19,7 @@ html,body{margin:0;width:%(w)dpx;height:%(h)dpx;overflow:hidden}
 .cv:after{content:"";pointer-events:none;position:absolute;inset:0;opacity:.16;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='160' height='160' filter='url(%%23n)' opacity='.55'/></svg>")}
 .orb{position:absolute;border:1.5px solid rgba(245,240,232,.16);border-radius:50%%}
 .logo{position:absolute;top:%(pad)dpx;left:%(pad)dpx;height:%(lh)dpx;direction:ltr}
-.pill{position:absolute;top:%(pad)dpx;right:%(pad)dpx;font-family:SB;font-size:%(ps)dpx;padding:.35em 1em;border-radius:999px;background:rgba(35,183,116,.16);color:#5EEBA8;border:1px solid rgba(94,235,168,.35)}
+.pill{position:absolute;top:%(pad)dpx;right:%(pad)dpx;font-family:SB;font-size:%(ps)dpx;padding:.35em 1em;border-radius:999px;background:rgba(8,30,28,.78);color:#5EEBA8;border:1px solid rgba(94,235,168,.35)}
 .foot{position:absolute;bottom:%(pad)dpx;right:%(pad)dpx;left:%(pad)dpx;display:flex;justify-content:space-between;align-items:center;font-size:%(fs)dpx;color:#A3A9CC}
 .foot b{font-family:SB;color:#EEF0FA}
 .cv div{text-shadow:0 2px 16px rgba(0,0,0,.55)}
