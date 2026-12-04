@@ -17,7 +17,7 @@ BASE = "https://mindupagency249-rgb.github.io/mind-up/site/"
 SEC = {s["id"]: s for s in SECTORS}
 SUBNAME = {(s["id"], k): v for s in SECTORS for k, v in s["subs"]}
 MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
-V = "b2"  # cache-buster for blog.css / blog.js
+V = "b3"  # cache-buster for blog.css / blog.js
 
 e = lambda s: html.escape(str(s), quote=True)
 
@@ -91,6 +91,16 @@ def offer_box(key, a, where, root):
            (f'<aside class="b-offer"><span class="tag">للشركات</span><h3>{e(o["title"])}</h3><p>{e(o["line"])}</p>{btn}</aside>')
 
 
+def with_fig(a, html_body, root):
+    """Put the article's brand figure before its second section heading."""
+    if not has_img(a["slug"], "fig"):
+        return html_body
+    fig = (f'<figure class="b-fig"><img src="{root}blog/img/{a["slug"]}-fig.jpg?v={V}" alt="" loading="lazy" width="1600" height="900"></figure>\n')
+    idx = [m.start() for m in re.finditer(r"<h2", html_body)]
+    at = idx[1] if len(idx) > 1 else (idx[0] if idx else len(html_body))
+    return html_body[:at] + fig + html_body[at:]
+
+
 def body_html(a, root):
     out, lst, para = [], [], []
     lines = a["body_md"].strip().splitlines()
@@ -152,7 +162,7 @@ def body_html(a, root):
 
 
 # ───────────────────────── shared pieces
-def head(title, desc, root, url, kind="website", extra=""):
+def head(title, desc, root, url, kind="website", extra="", img=None):
     return f"""<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -165,7 +175,7 @@ def head(title, desc, root, url, kind="website", extra=""):
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{e(url)}">
-<meta property="og:image" content="https://mindupagency249-rgb.github.io/mind-up/tools/kit/og-center.jpg">
+<meta property="og:image" content="{e(img or "https://mindupagency249-rgb.github.io/mind-up/tools/kit/og-center.jpg")}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#060818">
 <link rel="icon" href="{root}assets/img/logo.png">
@@ -187,12 +197,20 @@ def foot(root):
 """
 
 
+IMGDIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "img")
+
+
+def has_img(slug, kind):
+    return os.path.exists(os.path.join(IMGDIR, f"{slug}-{kind}.jpg"))
+
+
 def card(a, root, big=False):
     s0 = SEC[a["sectors"][0]]
     tags = "".join(f'<span class="tag">{e(SEC[s]["name"])}</span>' for s in a["sectors"][:2])
     subs = " ".join(a.get("subs", []))
     return (f'<article class="b-card rv" data-sec="{e(" ".join(a["sectors"]))}" data-sub="{e(subs)}">'
             f'<a href="{root}blog/{a["slug"]}/" class="b-card-in">'
+            + (f'<img class="b-card-img" src="{root}blog/img/{a["slug"]}-cover.jpg?v={V}" alt="" loading="lazy" width="1600" height="840">' if has_img(a["slug"], "cover") else "") +
             f'<div class="b-card-top"><i data-i="{s0["icon"]}"></i>{tags}</div>'
             f'<h3>{e(a["title"])}</h3><p class="muted">{e(a["dek"])}</p>'
             f'<div class="b-meta"><span>{ardate(a["date"])}</span><span>·</span><span>{a["mins"]} دقائق قراءة</span></div>'
@@ -284,11 +302,14 @@ def build_article(a, arts):
     extra = (f'<meta property="article:published_time" content="{a["date"]}">\n'
              f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n')
     stat = ""
-    if a.get("stat"):
+    if has_img(a["slug"], "cover"):
+        stat = (f'<img class="b-hero" src="{root}blog/img/{a["slug"]}-cover.jpg?v={V}" alt="{e(a.get("stat", ""))}: {e(a.get("statlabel", ""))}" width="1600" height="840">')
+    elif a.get("stat"):
         stat = (f'<div class="b-cover"><i data-i="{s0["icon"]}"></i><b>{e(a["stat"])}</b>'
                 f'<span>{e(a.get("statlabel", ""))}</span></div>')
     share_t = e(a["title"])
-    out = head(f'{a["title"]} | نبض السوق من Mind Up', a["dek"], root, url, "article", extra)
+    out = head(f'{a["title"]} | نبض السوق من Mind Up', a["dek"], root, url, "article", extra,
+               f'{BASE}blog/img/{a["slug"]}-cover.jpg' if has_img(a["slug"], "cover") else None)
     out += f"""<body data-root="{root}" data-page="blog" data-article="{e(a['slug'])}" data-secs="{e(' '.join(a['sectors']))}">
 <div class="b-progress" aria-hidden="true"><i></i></div>
 <article class="b-article">
@@ -301,7 +322,7 @@ def build_article(a, arts):
   {stat}
 </header>
 <div class="b-body wrap">
-{body_html(a, root)}
+{with_fig(a, body_html(a, root), root)}
 <section class="b-end">
   <span class="label">ماذا يعني هذا لشركتك؟</span>
   {offer_box(a['offer'], a, 'end', root)}
