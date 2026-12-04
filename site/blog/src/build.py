@@ -169,7 +169,7 @@ def head(title, desc, root, url, kind="website", extra=""):
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#060818">
 <link rel="icon" href="{root}assets/img/logo.png">
-<link rel="alternate" type="application/rss+xml" title="مدونة Mind Up" href="{root}blog/feed.xml">
+<link rel="alternate" type="application/rss+xml" title="نبض السوق من Mind Up" href="{root}blog/feed.xml">
 <link rel="stylesheet" href="{root}assets/site.css?v=t12">
 <link rel="stylesheet" href="{root}blog/blog.css?v={V}">
 <script>try{{if(localStorage.getItem("mu_theme")==="light")document.documentElement.setAttribute("data-theme","light")}}catch(e){{}}</script>
@@ -205,7 +205,7 @@ def signup(root, pre=None, compact=False, where="hub"):
         f'<label class="chk"><input type="checkbox" name="sec" value="{s["id"]}"{" checked" if s["id"] in pre else ""}>'
         f'<span>{e(s["name"])}</span></label>' for s in SECTORS)
     readers = "".join(f'<option value="{k}">{e(v)}</option>' for k, v in READERS)
-    head_ = ('<span class="label">النشرة القطاعية</span><h2>تحليل واحد كل أسبوع… عن قطاعك أنت</h2>'
+    head_ = ('<span class="label">نشرة نبض السوق · مجانية</span><h2>تحليل واحد كل أسبوع… عن قطاعك أنت</h2>'
              '<p class="muted">اختر قطاعك، وتصلك المقالات التي تخصّه في بريدك، مع ملخص لأهم ما حدث في السودان والعالم وأثره على سوقك. بلا إزعاج، وتلغي الاشتراك متى شئت.</p>')
     return f"""<div class="b-join{' compact' if compact else ''}" id="join">
   <div class="b-join-copy">{head_}</div>
@@ -217,12 +217,38 @@ def signup(root, pre=None, compact=False, where="hub"):
     <label><span>الشركة أو النشاط <small>(اختياري)</small></span><input name="company" autocomplete="organization"></label></div>
     <div class="row2 more"><label><span>المنصب <small>(اختياري)</small></span><input name="role" autocomplete="organization-title"></label>
     <label><span>البلد أو المدينة <small>(اختياري)</small></span><input name="city"></label></div>
+    <div class="row2"><label>المستوى<select name="tier"><option value="free" selected>قارئ: النشرة المجانية</option><option value="council">عضو المجلس: طلب انضمام</option><option value="executive">المجلس التنفيذي: طلب انضمام</option></select></label>
+    <label class="tier-x"><span>الإيراد الشهري التقريبي <small>(للفلترة فقط)</small></span><select name="revenue"><option value="">اختر</option><option value="lt10k">أقل من 10,000$</option><option value="10-50k">10,000$ إلى 50,000$</option><option value="gt50k">أكثر من 50,000$</option><option value="na">لا أملك نشاطاً تجارياً</option></select></label></div>
     <label class="more"><span>ما الذي تريد أن نكتب عنه؟ <small>(اختياري)</small></span><input name="topic" placeholder="مثلاً: أسعار الاستيراد، الطاقة الشمسية للمصانع"></label>
     <button class="btn primary" type="submit">اشترك في نشرة قطاعي <span class="ar">←</span></button>
     <p class="fine muted">نستخدم بريدك لإرسال النشرة فقط، ولا نشاركه مع أي جهة.</p>
     <div class="b-msg" role="status" aria-live="polite"></div>
   </form>
 </div>"""
+
+
+def membership():
+    tiers = [
+        ("free", "مجاني · مفتوح للجميع", "قارئ نبض السوق", "لكل من يريد أن يفهم السوق: صاحب شركة، أو مدير، أو فريلانسر، أو قارئ فضولي.",
+         ["نشرة أسبوعية لقطاعك في بريدك", "كل المقالات والتحليلات، بلا قيود", "قناة واتساب لقطاعك (قريباً)", "أدوات التشخيص والحاسبات المجانية"],
+         "اشترك مجاناً", "", ""),
+        ("council", "بطلب انضمام · قائمة انتظار", "مجلس نبض السوق", "لأصحاب ومديري المشاريع والشركات الذين يريدون نقاشاً أعمق مع أقرانهم في القطاع نفسه.",
+         ["قروب واتساب مغلق لكل قطاع، بأعضاء مُفلترين", "ملخص شهري معمّق لقطاعك بالأرقام", "جلسة نقاش شهرية أونلاين مع محمد مبارك", "أولوية في الورش والفعاليات"],
+         "قدّم طلب الانضمام", " hot", "يُفتح بعد اكتمال أول دفعة من الأعضاء، ونعلن تفاصيله للمقبولين أولاً."),
+        ("executive", "بريميوم · بالترشيح", "المجلس التنفيذي", "لقادة الشركات الكبيرة: مجموعة صغيرة من صنّاع القرار في كل قطاع.",
+         ["تقرير قطاعي ربع سنوي خاص", "لقاءات مائدة مستديرة مغلقة", "تواصل مباشر مع محمد مبارك", "تشخيص على مستوى الشركة بأولوية"],
+         "قدّم طلب الانضمام", "", "المقاعد محدودة، وكل طلب يُراجع قبل القبول."),
+    ]
+    cards = "".join(
+        f'<article class="b-tier{hot}" data-tier-card="{k}"><span class="tag{" green" if k == "free" else ""}">{e(tag)}</span><h3>{e(t)}</h3><p class="muted">{e(who)}</p>'
+        f'<ul>{"".join(f"<li>{e(x)}</li>" for x in li)}</ul>'
+        f'{f"<p class=fine>{e(note)}</p>" if note else ""}'
+        f'<a class="btn {"primary" if k == "free" else "ghost"} wide" href="#join" data-pick-tier="{k}">{e(cta)} <span class="ar">←</span></a></article>'
+        for k, tag, t, who, li, cta, hot, note in tiers)
+    return (f'<section class="b-sec" id="membership" style="padding-top:0"><div class="wrap">'
+            f'<div class="head"><span class="label">عضوية نبض السوق</span><h2>ثلاثة مستويات، والبداية مجانية</h2>'
+            f'<p class="muted">ابدأ قارئاً مجاناً. ومن أراد نقاشاً أعمق مع أقرانه، يقدّم طلباً ونراجعه، حتى يبقى كل مجلس مفيداً لأعضائه.</p></div>'
+            f'<div class="b-tiers">{cards}</div></div></section>')
 
 
 def routes(root, where):
@@ -257,12 +283,12 @@ def build_article(a, arts):
         stat = (f'<div class="b-cover"><i data-i="{s0["icon"]}"></i><b>{e(a["stat"])}</b>'
                 f'<span>{e(a.get("statlabel", ""))}</span></div>')
     share_t = e(a["title"])
-    out = head(f'{a["title"]} | مدونة Mind Up', a["dek"], root, url, "article", extra)
+    out = head(f'{a["title"]} | نبض السوق من Mind Up', a["dek"], root, url, "article", extra)
     out += f"""<body data-root="{root}" data-page="blog" data-article="{e(a['slug'])}" data-secs="{e(' '.join(a['sectors']))}">
 <div class="b-progress" aria-hidden="true"><i></i></div>
 <article class="b-article">
 <header class="b-head wrap">
-  <nav class="b-crumbs"><a href="{root}blog/">المدونة</a><span>/</span><a href="{root}blog/{s0['id']}/">{e(s0['name'])}</a></nav>
+  <nav class="b-crumbs"><a href="{root}blog/">نبض السوق</a><span>/</span><a href="{root}blog/{s0['id']}/">{e(s0['name'])}</a></nav>
   <div class="b-tags">{sec_tags}{sub_tags}</div>
   <h1>{e(a['title'])}</h1>
   <p class="lead">{e(a['dek'])}</p>
@@ -318,12 +344,12 @@ def build_hub(arts):
     url = BASE + "blog/"
     chips = '<button class="on" data-f="all">الكل</button>' + "".join(
         f'<button data-f="{s["id"]}">{e(s["name"])}</button>' for s in SECTORS)
-    out = head("مدونة Mind Up | السوق السوداني والعالم، قطاعاً قطاعاً",
+    out = head("نبض السوق | مدونة Mind Up: السوق السوداني والعالم، قطاعاً قطاعاً",
                "تحليلات بالفصحى يكتبها محمد مبارك عن الاقتصاد والسياسة والقطاعات في السودان والعالم، وما تعنيه لشركتك بالأرقام.", root, url)
     out += f"""<body data-root="{root}" data-page="blog">
 <section class="hero slim b-hero">
   <div class="wrap"><div class="hero-copy">
-    <span class="label">مدونة Mind Up · يكتبها محمد مبارك</span>
+    <span class="label">نبض السوق · مدونة Mind Up يكتبها محمد مبارك</span>
     <h1>اقرأ السوق… <span class="grad">قبل أن يقرأك.</span></h1>
     <p class="lead">ما يحدث في العالم يصل إلى السودان، ثم إلى رفّ متجرك وفاتورة مصنعك. هنا أحكي لك القصة كاملة: الخبر، وسببه، وأثره على قطاعك، وماذا تفعل به شركتك.</p>
     <div class="btns"><a class="btn primary" href="#join">اشترك في نشرة قطاعك <span class="ar">←</span></a><a class="btn ghost" href="#latest">تصفّح كزائر</a></div>
@@ -340,6 +366,7 @@ def build_hub(arts):
   <div class="b-grid" data-list>{''.join(card(a, root) for a in arts)}</div>
   <p class="b-empty muted hide">لا مقالات في هذا القطاع بعد. اشترك، ويصلك أول مقال فور نشره.</p>
 </div></section>
+{membership()}
 <section class="b-sec" style="padding-top:0"><div class="wrap">{signup(root)}</div></section>
 <section class="b-sec" style="padding-top:0"><div class="wrap">{routes(root, 'hub')}</div></section>
 """
@@ -355,11 +382,11 @@ def build_sector(s, arts):
         f'<button data-f="{k}" id="{k}">{e(v)}</button>' for k, v in s["subs"])
     offer_key = "gc"
     listing = "".join(card(a, root) for a in mine)
-    out = head(f'{s["name"]} | مدونة Mind Up', s["desc"], root, url)
+    out = head(f'{s["name"]} | نبض السوق من Mind Up', s["desc"], root, url)
     out += f"""<body data-root="{root}" data-page="blog" data-sector="{s['id']}">
 <section class="hero slim b-hero">
   <div class="wrap"><div class="hero-copy">
-    <nav class="b-crumbs"><a href="{root}blog/">المدونة</a><span>/</span><span>{e(s['name'])}</span></nav>
+    <nav class="b-crumbs"><a href="{root}blog/">نبض السوق</a><span>/</span><span>{e(s['name'])}</span></nav>
     <span class="label"><i data-i="{s['icon']}" class="b-hico"></i> قطاع {e(s['name'])} <bdi>{s['en']}</bdi></span>
     <h1>{e(s['name'])}</h1>
     <p class="lead">{e(s['desc'])}</p>
@@ -387,7 +414,7 @@ def build_feed(arts):
         f"<pubDate>{datetime.datetime.fromisoformat(a['date']).strftime('%a, %d %b %Y 06:00:00 +0000')}</pubDate>"
         f"<description>{e(a['dek'])}</description>"
         + "".join(f"<category>{e(s)}</category>" for s in a["sectors"]) + "</item>" for a in arts)
-    rss = (f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>مدونة Mind Up</title>'
+    rss = (f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>نبض السوق من Mind Up</title>'
            f"<link>{BASE}blog/</link><description>تحليلات قطاعية يكتبها محمد مبارك</description><language>ar</language>{items}</channel></rss>\n")
     open(os.path.join(BLOG, "feed.xml"), "w", encoding="utf-8").write(rss)
     # machine-readable index for the newsletter and the content calendar
@@ -400,7 +427,7 @@ def inject(path, root, arts, where):
     s = open(p, encoding="utf-8").read()
     cards = "".join(card(a, root) for a in arts[:3])
     block = (f'<!--blog:latest-->\n<section class="b-home" id="blog"><div class="wrap">'
-             f'<div class="b-home-head"><div><span class="label rv">مدونة Mind Up</span>'
+             f'<div class="b-home-head"><div><span class="label rv">نبض السوق · مدونة Mind Up</span>'
              f'<h2 class="rv">{"اقرأ السوق قبل أن يقرأك" if where == "home" else "قراءات لقطاعكم"}</h2>'
              f'<p class="muted rv">تحليلات أسبوعية بالفصحى عن السودان والعالم، قطاعاً قطاعاً، بقلم محمد مبارك.</p></div>'
              f'<a class="btn ghost sm rv" href="{root}blog/?src=site-{where}">كل المقالات والقطاعات <span class="ar">←</span></a></div>'

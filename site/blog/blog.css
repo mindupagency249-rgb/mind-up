@@ -134,3 +134,14 @@
 [data-theme=light] .b-card,[data-theme=light] .b-sector,[data-theme=light] .b-join{background:#fff;box-shadow:0 18px 40px -30px rgba(22,27,58,.35)}
 [data-theme=light] .b-filter button.on,[data-theme=light] .chk input:checked+span{color:#147A4C}
 [data-theme=light] .b-offer{background:#fff}
+
+/* membership tiers */
+.b-tiers{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.b-tier{display:flex;flex-direction:column;gap:12px;padding:26px;border-radius:var(--r);border:1px solid var(--line);background:linear-gradient(180deg,rgba(var(--fg),.05),rgba(var(--fg),.02))}
+.b-tier.hot{border-color:rgba(94,235,168,.4);background:linear-gradient(180deg,rgba(35,183,116,.1),rgba(var(--fg),.02))}
+.b-tier h3{font-size:24px}
+.b-tier ul{margin:0;padding-inline-start:1.1em;line-height:1.9;flex:1}
+.b-tier .fine{color:var(--dim)}
+.b-form .tier-x{opacity:.55}
+.b-form.tiered .tier-x{opacity:1}
+[data-theme=light] .b-tier{background:#fff;box-shadow:0 18px 40px -30px rgba(22,27,58,.35)}

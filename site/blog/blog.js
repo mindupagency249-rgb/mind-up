@@ -35,6 +35,10 @@
     var list=d.querySelector('#latest [data-list]');if(list){[].slice.call(list.children).sort(function(a,c){var x=S.sectors.some(function(s){return (' '+a.getAttribute('data-sec')+' ').indexOf(' '+s+' ')>-1})?0:1,y=S.sectors.some(function(s){return (' '+c.getAttribute('data-sec')+' ').indexOf(' '+s+' ')>-1})?0:1;return x-y}).forEach(function(c){list.appendChild(c)})}}
   mine();
 
+  /* membership tier buttons preselect the form */
+  d.querySelectorAll('[data-pick-tier]').forEach(function(a){a.addEventListener('click',function(){var t=a.getAttribute('data-pick-tier'),f=d.querySelector('#join .b-form');if(f&&f.tier){f.tier.value=t;f.tier.dispatchEvent(new Event('change'))}log('BLOG-TIER-'+t)})});
+  d.querySelectorAll('.b-form select[name=tier]').forEach(function(sl){var f=sl.form,upd=function(){f.classList.toggle('tiered',sl.value!='free');var b=f.querySelector('button[type=submit]');if(b)b.firstChild.nodeValue=sl.value=='free'?'اشترك في نشرة قطاعي ':'أرسل طلب الانضمام '};sl.addEventListener('change',upd);upd()});
+
   /* newsletter sign-up → Supabase (blog_subscribe), falls back to intake_lead until blog.sql is installed */
   var em=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   d.querySelectorAll('.b-form').forEach(function(f){
@@ -46,20 +50,22 @@
       if(!v('name')){msg.className='b-msg err';msg.textContent='اكتب اسمك من فضلك.';f.name.focus();return}
       if(!em.test(v('email'))){msg.className='b-msg err';msg.textContent='تأكد من البريد الإلكتروني.';f.email.focus();return}
       if(!sectors.length){msg.className='b-msg err';msg.textContent='اختر قطاعاً واحداً على الأقل.';return}
+      var tier=v('tier')||'free',revenue=v('revenue');
+      if(tier!='free'&&!v('company')){msg.className='b-msg err';msg.textContent='طلب الانضمام يحتاج اسم الشركة أو النشاط.';f.company.focus();return}
       var reader=v('reader')||'other',src=('blog:'+(f.getAttribute('data-where')||'hub')).slice(0,40);
       var rid=(f._rid=f._rid||('blog-'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)));
-      var p={request_id:rid,name:v('name'),email:v('email'),sectors:sectors,reader:reader,company:v('company'),role:v('role'),city:v('city'),topic:v('topic'),source:src,page:location.pathname,ref:(window.MUref?MUref():'')};
+      var p={request_id:rid,name:v('name'),email:v('email'),sectors:sectors,reader:reader,company:v('company'),role:v('role'),city:v('city'),topic:v('topic'),tier:tier,revenue:revenue,source:src,page:location.pathname,ref:(window.MUref?MUref():'')};
       btn.disabled=true;btn.style.opacity=.6;
       var done=function(){btn.disabled=false;btn.style.opacity='';
         try{localStorage.setItem('mu_blog_sub',JSON.stringify({name:p.name,email:p.email,sectors:sectors,t:Date.now()}))}catch(e){}
-        msg.className='b-msg ok';msg.innerHTML='<b>تم الاشتراك.</b> ستصلك نشرة '+sectors.map(function(s){return NAMES[s]}).join(' و')+' في بريدك. وإلى أن تصل، هذه <a href="'+root+'blog/'+sectors[0]+'/">مقالات قطاعك</a>.';
+        var TN={council:'مجلس نبض السوق',executive:'المجلس التنفيذي'};msg.className='b-msg ok';msg.innerHTML=(tier!='free'?'<b>وصل طلبك للانضمام إلى '+TN[tier]+'.</b> نراجع الطلبات ونتواصل مع المقبولين بالبريد. وفي الأثناء، ':'')+'<b>تم الاشتراك.</b> ستصلك نشرة '+sectors.map(function(s){return NAMES[s]}).join(' و')+' في بريدك. وإلى أن تصل، هذه <a href="'+root+'blog/'+sectors[0]+'/">مقالات قطاعك</a>.';
         log('BLOG-SUB-'+sectors.join('-'))};
       var call=window.MUdash||function(){return Promise.resolve(null)};
       call('blog_subscribe',p).then(function(r){
         if(r&&r.ok)return done();
         /* blog.sql not installed yet (or offline): keep the reader in the CRM so nobody is lost */
         return call('intake_lead',{name:p.name,email:p.email,company:p.company,segment:reader,source:src,
-          notes:(p.ref?'ref:'+p.ref+' · ':'')+'اشتراك نشرة المدونة · القطاعات: '+sectors.map(function(s){return NAMES[s]}).join('، ')+(p.role?' · المنصب: '+p.role:'')+(p.city?' · المدينة: '+p.city:'')+(p.topic?' · يريد أن نكتب عن: '+p.topic:'')}).then(done,done)
+          notes:(p.ref?'ref:'+p.ref+' · ':'')+'اشتراك نشرة المدونة · القطاعات: '+sectors.map(function(s){return NAMES[s]}).join('، ')+(p.role?' · المنصب: '+p.role:'')+(p.city?' · المدينة: '+p.city:'')+(p.topic?' · يريد أن نكتب عن: '+p.topic:'')+(tier!='free'?' · طلب عضوية: '+tier+(revenue?' ('+revenue+')':''):'')}).then(done,done)
       },done)});
   });
 })();

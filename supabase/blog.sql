@@ -13,6 +13,9 @@ create table if not exists public.blog_subscribers (
   reader text check (reader in ('starter','freelancer','small','medium','classA','other')),
   sectors text[] not null default '{}',     -- fmcg | mining | energy | telecom | finance | economy
   topic text,                               -- what the reader wants us to write about
+  tier text not null default 'free' check (tier in ('free','council','executive')),  -- membership level asked for
+  tier_status text not null default 'active' check (tier_status in ('active','applied','accepted','declined')),
+  revenue text,                             -- lt10k | 10-50k | gt50k | na (filter for paid tiers)
   source text,                              -- blog:hub | blog:sector-energy | blog:article-<slug> …
   page text,
   ref text,                                 -- buyer referral code (?r=)
@@ -24,6 +27,10 @@ create table if not exists public.blog_subscribers (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+-- columns added after the first version (safe on an existing table)
+alter table public.blog_subscribers add column if not exists tier text not null default 'free';
+alter table public.blog_subscribers add column if not exists tier_status text not null default 'active';
+alter table public.blog_subscribers add column if not exists revenue text;
 create unique index if not exists blog_subscribers_email_uidx on public.blog_subscribers(lower(email));
 create index if not exists blog_subscribers_sectors_idx on public.blog_subscribers using gin(sectors);
 
@@ -43,6 +50,8 @@ declare
   nm text := left(trim(coalesce(p->>'name','')),120);
   secs text[];
   rd text := case when p->>'reader' in ('starter','freelancer','small','medium','classA','other') then p->>'reader' end;
+  tr text := case when p->>'tier' in ('council','executive') then p->>'tier' else 'free' end;
+  rv text := case when p->>'revenue' in ('lt10k','10-50k','gt50k','na') then p->>'revenue' end;
   lead jsonb; cid uuid; sid uuid; existed boolean;
 begin
   if nm = '' or em is null or em !~ '^[^\s@]+@[^\s@]+\.[^\s@]{2,}$' then
@@ -64,7 +73,8 @@ begin
             'notes',left(concat_ws(' · ', case when coalesce(p->>'ref','') <> '' then 'ref:'||(p->>'ref') end,
                     'اشتراك نشرة المدونة', 'القطاعات: '||array_to_string(secs,'، '),
                     nullif('المنصب: '||coalesce(p->>'role',''),'المنصب: '),
-                    nullif('يريد أن نكتب عن: '||coalesce(p->>'topic',''),'يريد أن نكتب عن: ')),1000)));
+                    nullif('يريد أن نكتب عن: '||coalesce(p->>'topic',''),'يريد أن نكتب عن: '),
+                    case when tr <> 'free' then 'طلب عضوية: '||tr||coalesce(' ('||rv||')','') end),1000)));
   cid := nullif(lead->>'contact_id','')::uuid;
 
   if existed then
@@ -73,11 +83,15 @@ begin
       company = coalesce(nullif(p->>'company',''),company), role = coalesce(nullif(p->>'role',''),role),
       city = coalesce(nullif(p->>'city',''),city), reader = coalesce(rd,reader),
       topic = coalesce(nullif(p->>'topic',''),topic), contact_id = coalesce(contact_id,cid),
+      revenue = coalesce(rv,revenue),
+      tier = case when tr <> 'free' then tr else tier end,
+      tier_status = case when tr <> 'free' and tier_status not in ('accepted') then 'applied' else tier_status end,
       status = 'active', unsubscribed_at = null, last_request_id = p->>'request_id'
     where id = sid;
   else
-    insert into blog_subscribers(email,name,company,role,city,reader,sectors,topic,source,page,ref,contact_id,last_request_id)
+    insert into blog_subscribers(email,name,company,role,city,reader,sectors,topic,tier,tier_status,revenue,source,page,ref,contact_id,last_request_id)
     values (em,nm,left(p->>'company',120),left(p->>'role',120),left(p->>'city',120),rd,secs,left(p->>'topic',500),
+            tr,case when tr = 'free' then 'active' else 'applied' end,rv,
             left(p->>'source',60),left(p->>'page',200),left(p->>'ref',20),cid,p->>'request_id')
     returning id into sid;
   end if;
@@ -94,6 +108,7 @@ language sql stable security definer set search_path = public as $$
     'total',(select count(*) from blog_subscribers where status='active'),
     'by_sector',(select coalesce(jsonb_object_agg(s,n),'{}') from (select unnest(sectors) s,count(*) n from blog_subscribers where status='active' group by 1) t),
     'by_reader',(select coalesce(jsonb_object_agg(coalesce(reader,'-'),n),'{}') from (select reader,count(*) n from blog_subscribers where status='active' group by 1) t),
+    'applications',(select coalesce(jsonb_object_agg(tier,n),'{}') from (select tier,count(*) n from blog_subscribers where tier_status='applied' group by 1) t),
     'last_7d',(select count(*) from blog_subscribers where created_at > now() - interval '7 days')) end;
 $$;
 grant execute on function public.blog_stats() to authenticated;
