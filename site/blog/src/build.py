@@ -10,6 +10,8 @@ import html, json, os, re, sys, datetime
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from sectors import SECTORS, READERS, OFFERS  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "aeo"))
+import aeo  # noqa: E402  (shared entity graph: Organization + Person, sitemap, llms.txt)
 
 BLOG = os.path.dirname(HERE)
 SITE = os.path.dirname(BLOG)
@@ -176,6 +178,8 @@ def head(title, desc, root, url, kind="website", extra="", img=None):
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{e(url)}">
 <meta property="og:image" content="{e(img or "https://mindupagency249-rgb.github.io/mind-up/tools/kit/og-center.jpg")}">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:site_name" content="Mind Up Growth Systems">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#060818">
 <link rel="icon" href="{root}assets/img/logo.png">
@@ -282,6 +286,45 @@ def routes(root, where):
 </div>"""
 
 
+# ───────────────────────── structured data (AEO)
+BLOG_ID = BASE + "blog/#blog"
+
+
+def graph(*nodes):
+    return {"@context": "https://schema.org", "@graph": [aeo.ENTITY["org"], aeo.ENTITY["person"], aeo.ENTITY["website"], *nodes]}
+
+
+def crumbs(url, items):
+    return {"@type": "BreadcrumbList", "@id": url + "#crumbs", "itemListElement": [
+        {"@type": "ListItem", "position": i, "name": n, "item": u} for i, (n, u) in enumerate(items, 1)]}
+
+
+def blog_node():
+    return {"@type": "Blog", "@id": BLOG_ID, "url": BASE + "blog/", "name": "نبض السوق · مدونة Mind Up",
+            "alternateName": "Market Pulse by Mind Up", "inLanguage": "ar",
+            "description": "تحليلات بالفصحى يكتبها محمد مبارك عن الاقتصاد والقطاعات في السودان والعالم، وما تعنيه للشركات بالأرقام.",
+            "author": {"@id": aeo.PERSON_ID}, "publisher": {"@id": aeo.ORG_ID}, "isPartOf": {"@id": aeo.WEB_ID}}
+
+
+def ld_tag(obj):
+    return f'<script type="application/ld+json">{json.dumps(obj, ensure_ascii=False, separators=(",", ":"))}</script>\n'
+
+
+def article_ld(a, url, s0):
+    art = {"@type": "Article", "@id": url + "#article", "headline": a["title"], "description": a["dek"], "abstract": a["dek"],
+           "datePublished": a["date"], "dateModified": a.get("updated", a["date"]), "inLanguage": "ar",
+           "author": {"@id": aeo.PERSON_ID}, "publisher": {"@id": aeo.ORG_ID}, "isPartOf": {"@id": BLOG_ID},
+           "mainEntityOfPage": url, "url": url, "wordCount": a["words"],
+           "articleSection": [SEC[x]["name"] for x in a["sectors"]],
+           "about": [{"@type": "Thing", "name": SEC[x]["name"]} for x in a["sectors"]] + [{"@type": "Country", "name": "السودان"}],
+           "keywords": [SUBNAME[(a["sectors"][0], x)] for x in a.get("subs", []) if (a["sectors"][0], x) in SUBNAME],
+           "citation": [{"@type": "CreativeWork", "name": x["t"], "url": x["url"], "publisher": {"@type": "Organization", "name": x["pub"]}}
+                        for x in a["sources"]]}
+    if has_img(a["slug"], "cover"):
+        art["image"] = f'{BASE}blog/img/{a["slug"]}-cover.jpg'
+    return graph(art, crumbs(url, [("Mind Up", BASE), ("نبض السوق", BASE + "blog/"), (s0["name"], f'{BASE}blog/{s0["id"]}/'), (a["title"], url)]))
+
+
 # ───────────────────────── pages
 def build_article(a, arts):
     root = "../../"
@@ -296,11 +339,9 @@ def build_article(a, arts):
     rel = [x for x in arts if x["slug"] != a["slug"] and set(x["sectors"]) & set(a["sectors"])]
     rel += [x for x in arts if x["slug"] != a["slug"] and x not in rel]
     rel_html = "".join(card(x, root) for x in rel[:3])
-    ld = {"@context": "https://schema.org", "@type": "Article", "headline": a["title"], "description": a["dek"],
-          "datePublished": a["date"], "inLanguage": "ar", "author": {"@type": "Person", "name": "محمد مبارك"},
-          "publisher": {"@type": "Organization", "name": "Mind Up"}, "mainEntityOfPage": url}
+    ld = article_ld(a, url, s0)
     extra = (f'<meta property="article:published_time" content="{a["date"]}">\n'
-             f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n')
+             + ld_tag(ld))
     stat = ""
     if has_img(a["slug"], "cover"):
         stat = (f'<img class="b-hero" src="{root}blog/img/{a["slug"]}-cover.jpg?v={V}" alt="{e(a.get("stat", ""))}: {e(a.get("statlabel", ""))}" width="1600" height="840">')
@@ -371,7 +412,9 @@ def build_hub(arts):
     chips = '<button class="on" data-f="all">الكل</button>' + "".join(
         f'<button data-f="{s["id"]}">{e(s["name"])}</button>' for s in SECTORS)
     out = head("نبض السوق | مدونة Mind Up: السوق السوداني والعالم، قطاعاً قطاعاً",
-               "تحليلات بالفصحى يكتبها محمد مبارك عن الاقتصاد والسياسة والقطاعات في السودان والعالم، وما تعنيه لشركتك بالأرقام.", root, url)
+               "تحليلات بالفصحى يكتبها محمد مبارك عن الاقتصاد والسياسة والقطاعات في السودان والعالم، وما تعنيه لشركتك بالأرقام.", root, url,
+               extra=ld_tag(graph(blog_node() | {"blogPost": [{"@id": f'{BASE}blog/{a["slug"]}/#article'} for a in arts]},
+                                  crumbs(url, [("Mind Up", BASE), ("نبض السوق", url)]))))
     out += f"""<body data-root="{root}" data-page="blog">
 <section class="hero slim b-hero">
   <div class="wrap"><div class="hero-copy">
@@ -408,7 +451,11 @@ def build_sector(s, arts):
         f'<button data-f="{k}" id="{k}">{e(v)}</button>' for k, v in s["subs"])
     offer_key = "gc"
     listing = "".join(card(a, root) for a in mine)
-    out = head(f'{s["name"]} | نبض السوق من Mind Up', s["desc"], root, url)
+    sec_ld = {"@type": "CollectionPage", "@id": url + "#page", "url": url, "name": f'{s["name"]} | نبض السوق', "description": s["desc"],
+              "inLanguage": "ar", "isPartOf": {"@id": BLOG_ID}, "about": {"@type": "Thing", "name": s["name"], "alternateName": s["en"]},
+              "hasPart": [{"@id": f'{BASE}blog/{a["slug"]}/#article'} for a in mine]}
+    out = head(f'{s["name"]} | نبض السوق من Mind Up', s["desc"], root, url,
+               extra=ld_tag(graph(blog_node(), sec_ld, crumbs(url, [("Mind Up", BASE), ("نبض السوق", BASE + "blog/"), (s["name"], url)]))))
     out += f"""<body data-root="{root}" data-page="blog" data-sector="{s['id']}">
 <section class="hero slim b-hero">
   <div class="wrap"><div class="hero-copy">
@@ -482,6 +529,7 @@ def main():
     inject("index.html", "", arts, "home")
     inject("companies/index.html", "../", arts, "companies")
     print(f"built {len(arts)} articles, {len(SECTORS)} sectors")
+    aeo.main()  # refresh JSON-LD on main pages + sitemap.xml + llms.txt with the new articles
 
 
 if __name__ == "__main__":
