@@ -19,9 +19,10 @@ html,body{margin:0;width:%(w)dpx;height:%(h)dpx;overflow:hidden}
 .cv:after{content:"";pointer-events:none;position:absolute;inset:0;opacity:.16;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='160' height='160' filter='url(%%23n)' opacity='.55'/></svg>")}
 .orb{position:absolute;border:1.5px solid rgba(245,240,232,.16);border-radius:50%%}
 .logo{position:absolute;top:%(pad)dpx;left:%(pad)dpx;height:%(lh)dpx;direction:ltr}
-.pill{position:absolute;top:%(pad)dpx;right:%(pad)dpx;font-family:SB;font-size:%(ps)dpx;padding:.35em 1em;border-radius:999px;background:rgba(35,183,116,.16);color:#5EEBA8;border:1px solid rgba(94,235,168,.35)}
+.pill{position:absolute;top:%(pad)dpx;right:%(pad)dpx;font-family:SB;font-size:%(ps)dpx;padding:.35em 1em;border-radius:999px;background:rgba(8,30,28,.78);color:#5EEBA8;border:1px solid rgba(94,235,168,.35)}
 .foot{position:absolute;bottom:%(pad)dpx;right:%(pad)dpx;left:%(pad)dpx;display:flex;justify-content:space-between;align-items:center;font-size:%(fs)dpx;color:#A3A9CC}
 .foot b{font-family:SB;color:#EEF0FA}
+.cv div{text-shadow:0 2px 16px rgba(0,0,0,.55)}
 .star{position:absolute;width:26px;height:26px;background:#F5F0E8;clip-path:polygon(50%% 0,60%% 40%%,100%% 50%%,60%% 60%%,50%% 100%%,40%% 60%%,0 50%%,40%% 40%%);opacity:.8}
 """
 
@@ -34,12 +35,22 @@ def deco(w, h):
             f'<i class="orb" style="width:{h*.9:.0f}px;height:{h*.9:.0f}px;left:{-h*.3:.0f}px;bottom:{-h*.5:.0f}px"></i>'
             f'<i class="star" style="left:{h*.62:.0f}px;bottom:{h*.36:.0f}px"></i>')
 
+PH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "photos")
+def photo(slug, kind):
+    f = os.path.join(PH, slug + ".jpg")
+    if not os.path.exists(f): return ""
+    img = f'<img src="file://{f}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:{"center 40%" if kind!="post" else "35% center"}">'
+    ov = {"cover": "radial-gradient(28% 42% at 16% 55%,rgba(6,8,24,.82),transparent 75%),linear-gradient(270deg,rgba(6,8,24,.96) 0%,rgba(6,8,24,.86) 48%,rgba(11,16,48,.45) 78%,rgba(11,16,48,.25) 100%),linear-gradient(0deg,rgba(6,8,24,.9) 0%,transparent 30%),radial-gradient(50% 60% at 100% 0%,rgba(66,81,176,.55),transparent 70%)",
+          "post": "linear-gradient(0deg,rgba(6,8,24,.97) 0%,rgba(6,8,24,.9) 52%,rgba(11,16,48,.35) 80%,rgba(11,16,48,.2) 100%),radial-gradient(60% 40% at 100% 100%,rgba(35,183,116,.3),transparent 70%)",
+          "fig": "linear-gradient(0deg,rgba(6,8,24,.93),rgba(6,8,24,.88))"}[kind]
+    return img + f'<i style="position:absolute;inset:0;background:{ov}"></i>'
+
 def foot(left="mindupagency249-rgb.github.io/mind-up/site/blog"):
     return f'<div class="foot"><span><b>نبض السوق</b> · مدونة Mind Up · بقلم محمد مبارك</span><span style="direction:ltr;font-size:.85em">{E(left)}</span></div>'
 
 def cover(a):  # 1600x840
     w, h = 1600, 840
-    b = (deco(w, h) + f'<img class="logo" src="{LOGO}"><span class="pill">{E(a["sector"])}</span>'
+    b = (photo(a["_slug"], "cover") + deco(w, h) + f'<img class="logo" src="{LOGO}"><span class="pill">{E(a["sector"])}</span>'
          f'<div style="position:absolute;top:140px;bottom:120px;right:64px;left:64px;display:flex;gap:56px;align-items:center">'
          f'<div style="flex:1"><div style="font-family:DB;font-size:{a.get("ts",76)}px;line-height:1.28">{E(a["title"])}</div>'
          f'<div style="margin-top:26px;font-size:30px;line-height:1.6;color:#C9CDE6;max-width:900px">{E(a["dek"])}</div></div>'
@@ -60,7 +71,7 @@ def fig(a):  # 1600x900 in-article visual: vs (2 boxes + arrow) or trio (3 boxes
         if i and f.get("arrow"):
             inner += '<div style="font-family:D;font-size:90px;color:#5EEBA8;align-self:center">←</div>'
         inner += box(v, l, cols[i % 3] if not f.get("arrow") else (cols[0] if i == 0 else cols[1]))
-    b = (deco(w, h) + f'<img class="logo" src="{LOGO}"><span class="pill">{E(a["sector"])}</span>'
+    b = (photo(a["_slug"], "fig") + deco(w, h) + f'<img class="logo" src="{LOGO}"><span class="pill">{E(a["sector"])}</span>'
          f'<div style="position:absolute;top:140px;bottom:120px;right:64px;left:64px;display:flex;flex-direction:column;justify-content:center"><div style="font-family:DB;font-size:60px;line-height:1.3">{E(f["head"])}</div>'
          f'<div style="display:flex;gap:28px;margin-top:56px;align-items:stretch">{inner}</div>'
          f'<div style="margin-top:34px;font-size:22px;color:#6E7499">المصدر: {E(f["src"])}</div></div>' + foot())
@@ -68,8 +79,8 @@ def fig(a):  # 1600x900 in-article visual: vs (2 boxes + arrow) or trio (3 boxes
 
 def post(a):  # 1080x1350 for FB / LinkedIn feed
     w, h = 1080, 1350
-    b = (deco(w, h) + f'<img class="logo" src="{LOGO}"><span class="pill">{E(a["sector"])}</span>'
-         f'<div style="position:absolute;top:170px;bottom:150px;right:64px;left:64px;display:flex;flex-direction:column;justify-content:center">'
+    b = (photo(a["_slug"], "post") + deco(w, h) + f'<img class="logo" src="{LOGO}"><span class="pill">{E(a["sector"])}</span>'
+         f'<div style="position:absolute;top:170px;bottom:150px;right:64px;left:64px;display:flex;flex-direction:column;justify-content:{"flex-end" if photo(a["_slug"],"post") else "center"}">'
          f'<div style="font-family:D;font-size:{a.get("pss",230)}px;line-height:1;color:#5EEBA8;direction:ltr;text-align:right;text-shadow:0 10px 60px rgba(35,183,116,.45)">{E(a["stat"])}</div>'
          f'<div style="margin-top:26px;font-size:32px;line-height:1.55;color:#A3A9CC">{E(a["statlabel"])}</div>'
          f'<div style="margin-top:56px;font-family:DB;font-size:{a.get("pts",74)}px;line-height:1.3">{E(a["hook"])}</div>'
@@ -79,7 +90,10 @@ def post(a):  # 1080x1350 for FB / LinkedIn feed
 
 A = json.load(open(os.path.join(os.path.dirname(__file__), "cards.json")))
 jobs = []
+ONLY = os.environ.get("ONLY")
 for slug, a in A.items():
+    a["_slug"] = slug
+    if ONLY and slug != ONLY: continue
     for kind, fn, size in (("cover", cover, (1600, 840)), ("fig", fig, (1600, 900)), ("post", post, (1080, 1350))):
         p = f"{OUT}/{slug}-{kind}.html"; open(p, "w").write(fn(a)); jobs.append([p, f"{slug}-{kind}", size])
 json.dump(jobs, open(f"{OUT}/jobs.json", "w"))

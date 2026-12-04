@@ -17,7 +17,7 @@ BASE = "https://mindupagency249-rgb.github.io/mind-up/site/"
 SEC = {s["id"]: s for s in SECTORS}
 SUBNAME = {(s["id"], k): v for s in SECTORS for k, v in s["subs"]}
 MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
-V = "b3"  # cache-buster for blog.css / blog.js
+V = "b4"  # cache-buster for blog.css / blog.js
 
 e = lambda s: html.escape(str(s), quote=True)
 
