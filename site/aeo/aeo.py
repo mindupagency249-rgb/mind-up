@@ -64,6 +64,7 @@ ENTITY = {
                         "وقدّم الاستشارة لأكثر من 200 براند. يكتب مدونة «نبض السوق» عن الاقتصاد والقطاعات في السودان."),
         "knowsAbout": ["أنظمة النمو", "المبيعات", "التسويق", "السوق السوداني", "Growth systems", "Sales", "Marketing"],
         "nationality": {"@type": "Country", "name": "السودان"},
+        "sameAs": ["https://www.linkedin.com/in/mohammed-mobarak-564058395/"],
     },
     "website": {
         "@type": "WebSite", "@id": WEB_ID, "url": BASE, "name": "Mind Up Growth Systems",
