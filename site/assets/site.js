@@ -29,7 +29,7 @@
          call:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>'};
 
   /* header */
-  var links=[['academy/','الأكاديمي'],['small/','المشاريع الصغيرة'],['companies/','الشركات'],['#founder','منو نحن']];
+  var links=[['academy/','الأكاديمي'],['small/','المشاريع الصغيرة'],['companies/','الشركات'],['blog/','المدونة'],['#founder','منو نحن']];
   var nav=d.createElement('header');nav.className='nav';
   nav.innerHTML='<div class="wrap">'+'<a class="logo" href="'+root+'" aria-label="Mind Up"><img class="lock lg-d" src="'+root+'assets/img/lockup-light-text.png" alt="Mind Up" width="446" height="110"><img class="lock lg-l" src="'+root+'assets/img/lockup-dark-text.png" alt="Mind Up" width="446" height="110"></a>'+'<ul>'+
     links.map(function(l){var h=l[0].charAt(0)=='#'?root+l[0]:root+l[0];return '<li><a href="'+h+'"'+(page&&l[0].indexOf(page)==0?' class="on"':'')+'>'+l[1]+'</a></li>'}).join('')+
@@ -42,7 +42,7 @@
   f.innerHTML='<div class="wrap"><div style="display:grid;gap:12px">'+'<a class="logo" href="'+root+'" aria-label="Mind Up"><img class="lock lg-d" src="'+root+'assets/img/lockup-light-text.png" alt="Mind Up" width="446" height="110"><img class="lock lg-l" src="'+root+'assets/img/lockup-dark-text.png" alt="Mind Up" width="446" height="110"></a>'+
     '<p>نمو بنظام، ما بالحظ. بنبدأ بالتشخيص، ما بالإعلان.</p><p class="fine">📍 '+(M.address||'الخرطوم')+' · بنشتغل كمان عن بُعد مع السودان ومصر والخليج</p></div>'+
     '<ul><li><b>المسارات</b></li><li><a href="'+root+'academy/">الأكاديمي</a></li><li><a href="'+root+'small/">المشاريع الصغيرة</a></li><li><a href="'+root+'companies/">الشركات المتوسطة</a></li><li><a href="'+root+'companies/#large">الشركات الكبيرة</a></li></ul>'+
-    '<ul><li><b>المكتبة</b></li><li><a href="'+root+'books/start/">حزمة البداية</a></li><li><a href="'+root+'books/growth/">حزمة جذب العملاء</a></li><li><a data-diag="site-'+page+'-footer" href="#">التشخيص المجاني</a></li></ul>'+
+    '<ul><li><b>المكتبة</b></li><li><a href="'+root+'books/start/">حزمة البداية</a></li><li><a href="'+root+'books/growth/">حزمة جذب العملاء</a></li><li><a data-diag="site-'+page+'-footer" href="#">التشخيص المجاني</a></li><li><a href="'+root+'blog/">مدونة Mind Up</a></li></ul>'+
     '<ul><li><b>تواصل</b></li><li><a href="https://wa.me/'+M.whatsapp+'" target="_blank" rel="noopener">واتساب: <bdi dir="ltr">'+(M.phoneShow||M.whatsapp)+'</bdi></a></li><li><a href="tel:+'+M.whatsapp+'">اتصال: <bdi dir="ltr">'+(M.phoneShow||M.whatsapp)+'</bdi></a></li><li><a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('MTN Sudan Khartoum')+'" target="_blank" rel="noopener">📍 '+(M.address||'الخرطوم')+'</a></li><li><a href="mailto:'+M.email+'">'+M.email+'</a></li></ul>'+
     '<p class="fine">© '+now.getFullYear()+' Mind Up Growth Systems</p></div>';
   b.appendChild(f);
