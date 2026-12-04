@@ -1,0 +1,36 @@
+# Mind Up (Mind Up Growth Systems)
+
+> Mind Up is a Sudanese growth-systems company founded by Mohammed Mubarak (محمد مبارك). It builds client-acquisition and revenue-conversion systems for companies: diagnose the growth constraint, then strategy and messaging, then build and run the system, then measure with agreed numbers. It is not a social-media agency; social media is one tool inside the system. Serves medium and large companies, small businesses and freelancers in Sudan, Egypt and the Gulf. Site language: Arabic.
+
+## Key facts
+- Brand name: Mind Up. Full name: Mind Up Growth Systems. Arabic: مايند أب. Slogan: نمو بنظام… ما بالحظ
+- Founder: Mohammed Mubarak (محمد مبارك). Positioning: "I build growth systems that scale businesses." Has consulted 200+ brands.
+- Based in Khartoum, Sudan. Works remotely with companies in Sudan, Egypt and the Gulf (WhatsApp, Zoom).
+- Medium companies (US$10,000–50,000 monthly revenue): Client Acquisition System™ or Revenue Conversion System™, chosen after a diagnosis. 60-day guarantee: if the agreed metric does not improve within 60 days, work continues at no extra fee.
+- Large companies (over US$50,000 monthly revenue): company-level growth partnership, custom proposal after a discovery session with management. Requests go directly to the founder.
+- Small businesses: Business Direction Blueprint™ (direction + 90-day plan) and Client Growth Blueprint™ (monthly growth partner).
+- Free tools: Growth Constraint Diagnostic, Lead Value Calculator, CAC Calculator.
+- Academy: booklets, workshops and courses in Sudanese Arabic for freelancers and small business owners.
+- Sectors: FMCG, energy and solar, heavy equipment and mining, distribution and wholesale, manufacturing, B2B services, retail, cosmetics, education, healthcare, real estate, government suppliers, NGOs.
+- Contact: mindupagency249@gmail.com · WhatsApp +249 119 744 949 · LinkedIn https://www.linkedin.com/company/mind-up-agency
+
+## Main pages
+- [Home](https://mindupagency249-rgb.github.io/mind-up/site/): what Mind Up does, who it serves, founder, FAQ.
+- [For companies](https://mindupagency249-rgb.github.io/mind-up/site/companies/): Client Acquisition System™, Revenue Conversion System™, large-company partnership, free growth tools, FAQ.
+- [Small businesses](https://mindupagency249-rgb.github.io/mind-up/site/small/): Business Direction Blueprint™ and Client Growth Blueprint™.
+- [Academy](https://mindupagency249-rgb.github.io/mind-up/site/academy/): booklets, workshops and courses in Sudanese Arabic.
+- [Free guide](https://mindupagency249-rgb.github.io/mind-up/site/books/free/): 163-page guide to marketing and selling in Sudan.
+- [Free diagnosis](https://mindupagency249-rgb.github.io/mind-up/): 3-minute business diagnosis with an instant result.
+
+## «نبض السوق» blog (Market Pulse): sector analysis of Sudan and the world, by Mohammed Mubarak
+- [Blog home](https://mindupagency249-rgb.github.io/mind-up/site/blog/) · [RSS](https://mindupagency249-rgb.github.io/mind-up/site/blog/feed.xml). Every number in an article is cited to a dated source; opinion is marked as opinion.
+- [الذهب خسر ثلث قيمته في عشرة أشهر… فمن سيدفع الفاتورة في السودان؟](https://mindupagency249-rgb.github.io/mind-up/site/blog/gold-lost-a-third/) (2026-12-04): في يناير اقترب الذهب من 5,600 دولار للأونصة، وفي نوفمبر نزل تحت 3,500. والسودان يعيش على الذهب أكثر مما نعترف. هذه قصة الرقم، وما يعنيه لشركتك.
+- [عشرة أسابيع قبل رمضان: الذرة تضاعفت، والديزل تضاعف… فهل تضاعفت خطتك؟](https://mindupagency249-rgb.github.io/mind-up/site/blog/ramadan-2027-fmcg-math/) (2026-12-04): موسم رمضان هو أكبر موسم بيع للسلع الاستهلاكية في السودان. لكن أرقام منظمة الأغذية والزراعة لهذا العام تقول إن الموسم القادم سيُلعب بقواعد مختلفة. قراءة في الأرقام، وما يعنيه ذلك لمصانع الأغذية والموزعين.
+- [من 4,400 ميغاواط إلى 1,100: كيف صارت الشمس أكبر سوق ناشئ في السودان؟](https://mindupagency249-rgb.github.io/mind-up/site/blog/solar-market-sudan/) (2026-12-04): حين انطفأت الشبكة، لم ينتظر السودانيون. اشتروا الألواح. لكن السوق الذي ولد في الظلام فيه فخ يقع فيه معظم البائعين: يبيعون ألواحاً لزبون لا يملك ثمنها دفعة واحدة.
+- [حين انقطعت الشبكة، جاء الإنترنت من السماء: ما الذي تعلّمه تجار دارفور عن الاتصال والتجارة؟](https://mindupagency249-rgb.github.io/mind-up/site/blog/internet-from-the-sky/) (2026-12-04): في مدن بلا تغطية منذ 2023، صار الاتصال بالإنترنت يُباع بالساعة في محل صغير. ومع ذلك استمرت التجارة عبر الحدود تقريباً كما كانت. قصة عن قطاع الاتصالات، وعن حقيقة بسيطة: الشركة التي لا يستطيع عميلها الوصول إليها، غير موجودة.
+- [نملك معظم صمغ العالم… فلماذا لا نملك اسمه؟](https://mindupagency249-rgb.github.io/mind-up/site/blog/gum-arabic-origin/) (2026-12-04): قبل الحرب كان السودان يورّد ما بين 70 و80% من صادرات الصمغ العربي في العالم. اليوم يخرج معظمه مهرّباً ويُباع باسم دولة أخرى. قصة عن سلعة، وعن درس كل مصنع وكل مصدّر سوداني يحتاجه: الأصل الذي لا يُثبت، لا يُباع.
+- [اليوم الذي تعطّل فيه التطبيق: درس في "نقطة الفشل الواحدة" من سوق الدفع السوداني](https://mindupagency249-rgb.github.io/mind-up/site/blog/when-bankak-went-down/) (2026-12-04): بين أواخر أغسطس ومطلع سبتمبر 2026، تعثّرت تطبيقات بنكية يعتمد عليها السودانيون في كل شيء، فعاد التجار يطلبون الكاش. القصة ليست عن تطبيق، بل عن سؤال يجب أن تطرحه كل شركة على نفسها: ماذا لو توقّف الشيء الوحيد الذي نعتمد عليه؟
+
+## Optional
+- [Workshops](https://mindupagency249-rgb.github.io/mind-up/site/workshop/)
+- [Sitemap](https://mindupagency249-rgb.github.io/mind-up/sitemap.xml)
