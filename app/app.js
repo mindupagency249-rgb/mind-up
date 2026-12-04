@@ -51,7 +51,7 @@ function liveDB(sb){return{mode:'live',
   list:function(t,o){o=o||{};var ck=t+'|'+JSON.stringify(o),hit=RC[ck];if(hit&&!o.fresh&&Date.now()-hit.t<45000)return Promise.resolve(hit.v.slice());
     return this._list(t,o).then(function(v){RC[ck]={t:Date.now(),v:v};return v.slice()})},
   _list:function(t,o){var q=sb.from(t).select(o.select||'*');if(SOFT[t])q=q.is('deleted_at',null);
-    (o.eq||[]).forEach(function(e){q=q.eq(e[0],e[1])});if(o.in)q=q.in(o.in[0],o.in[1]);if(o.gte)q=q.gte(o.gte[0],o.gte[1]);
+    (o.eq||[]).forEach(function(e){q=q.eq(e[0],e[1])});if(o.in)q=q.in(o.in[0],o.in[1]);if(o.gte)q=q.gte(o.gte[0],o.gte[1]);if(o.like)q=q.like(o.like[0],o.like[1]);
     if(o.order)q=q.order(o.order[0],{ascending:!!o.order[1]});var lim=o.limit||1000,out=[];
     function page(from){return q.range(from,Math.min(from+999,lim-1)).then(function(r){if(r.error)throw r.error;out=out.concat(r.data);
       return r.data.length==1000&&out.length<lim?page(from+1000):out})}
@@ -71,7 +71,7 @@ function demoDB(){
   return{mode:'demo',
     list:function(t,o){o=o||{};var r=tbl(t).filter(function(x){return !(SOFT[t]&&x.deleted_at)});
       (o.eq||[]).forEach(function(e){r=r.filter(function(x){return x[e[0]]==e[1]})});
-      if(o.in)r=r.filter(function(x){return o.in[1].indexOf(x[o.in[0]])>-1});if(o.gte)r=r.filter(function(x){return x[o.gte[0]]>=o.gte[1]});
+      if(o.in)r=r.filter(function(x){return o.in[1].indexOf(x[o.in[0]])>-1});if(o.gte)r=r.filter(function(x){return x[o.gte[0]]>=o.gte[1]});if(o.like){var lre=new RegExp('^'+o.like[1].replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/%/g,'.*')+'$');r=r.filter(function(x){return lre.test(String(x[o.like[0]]||''))})}
       if(o.order){var f=o.order[0],a=o.order[1]?1:-1;r=r.slice().sort(function(x,y){return (x[f]>y[f]?1:x[f]<y[f]?-1:0)*a})}
       return Promise.resolve(JSON.parse(JSON.stringify(r.slice(0,o.limit||1000))))},
     get:function(t,id){return Promise.resolve(JSON.parse(JSON.stringify(tbl(t).filter(function(x){return x.id==id})[0]||null)))},
@@ -900,6 +900,35 @@ function oneClick(M,btn,c48,done){var W=M.W;if(W.dnc){toast('الزول ده ف�
   vSentToday().then(function(n){if(n>=VCAP){M.W=Object.assign({},W,{email:''});if(btn){btn.disabled=false;btn.textContent='💬 واتساب'}toast('وصلنا حد الـ'+VCAP+' إيميل النهارده. اضغط تاني يفتح واتساب.',true);return}
     return mSendDirect([y]).then(function(j){var r=(j.results||[])[0]||{};if(!r.sent){if(btn){btn.disabled=false;btn.textContent='⚡ جرّب تاني'}toast('ما اتبعت: '+(r.why||'—'),true);return}vLog(W,'email',y.su,'HOT1:'+M.k+':direct');mark('✉️ اتبعت')})})
   .catch(function(e){if(btn){btn.disabled=false;btn.textContent='⚡ جرّب تاني'}toast('ما اتبعت: '+e.message,true)})}
+/* founder 4 Dec 2026: «نبض السوق» blog subscribers per sector + premium requests, so the newsletter list is ready without sorting leads by hand.
+   Reads blog_subscribers when supabase/blog.sql is installed; until then it reads the CRM leads the blog form creates (source blog:…). */
+var BSEC={fmcg:'السلع الاستهلاكية',mining:'التعدين',energy:'الطاقة',telecom:'الاتصالات والتقنية',finance:'المال والمصارف',economy:'الاقتصاد العام'};
+function blogLeads(r){var inv={};Object.keys(BSEC).forEach(function(k){inv[BSEC[k]]=k});
+  return r.map(function(c){var n=c.notes||'',m=n.match(/القطاعات:\s*([^·]+)/),secs=m?m[1].split(/[،,]/).map(function(x){x=x.trim();return BSEC[x]?x:inv[x]}).filter(Boolean):[],t=n.match(/طلب عضوية:\s*(\w+)/);
+    return {id:c.id,name:c.name,email:c.email,company:c.company,phone:c.phone,role:((n.match(/المنصب:\s*([^·]+)/)||[])[1]||'').trim(),sectors:secs,tier:t?t[1]:'free',at:c.created_at,source:c.source,topic:((n.match(/يريد أن نكتب عن:\s*([^·]+)/)||[])[1]||'').trim()}})}
+/* union: blog_subscribers (when installed) + blog leads in the CRM that the table doesn't have yet (sign-ups before the install) */
+function blogRows(){var tb=DB.list('blog_subscribers',{order:['created_at',false],limit:5000}).then(function(r){return r.filter(function(x){return x.status!='unsubscribed'}).map(function(x){return {id:x.contact_id,name:x.name,email:x.email,company:x.company,role:x.role,city:x.city,sectors:x.sectors||[],tier:x.tier||'free',at:x.created_at,source:x.source,topic:x.topic}})},function(){return null});
+  var ld=DB.list('contacts',{like:['source','blog:%'],order:['created_at',false],limit:5000}).then(blogLeads,function(){return []});
+  return Promise.all([tb,ld]).then(function(r){var t=r[0]||[],seen={};t.forEach(function(x){seen[(x.email||'').toLowerCase()]=1});
+    return {src:r[0]?'table':'leads',rows:t.concat(r[1].filter(function(x){return !seen[(x.email||'').toLowerCase()]}))}})}
+function pBlog(m){var q=new URLSearchParams(location.hash.split('?')[1]||''),sec=q.get('s')||'',tier=q.get('t')||'';
+  return Promise.all([blogRows(),DB.list('orders',{like:['product_name','%نبض السوق%'],order:['created_at',false],limit:2000}).catch(function(){return []})]).then(function(r){var all=r[0].rows,ords=r[1],wk=Date.now()-7*864e5;
+    var paid={},pend=0;ords.forEach(function(o){if(o.status=='confirmed'||o.status=='delivered')paid[(o.customer_email||'').toLowerCase()]=1;else if(o.status=='pending_confirm'||o.status=='pending_receipt')pend++});
+    var cnt={};Object.keys(BSEC).forEach(function(k){cnt[k]=0});all.forEach(function(x){x.sectors.forEach(function(s){if(s in cnt)cnt[s]++})});
+    var prem=all.filter(function(x){return x.tier=='council'}),exe=all.filter(function(x){return x.tier=='executive'}),mx=Math.max.apply(null,Object.keys(cnt).map(function(k){return cnt[k]}).concat([1]));
+    var rows=all.filter(function(x){return (!sec||x.sectors.indexOf(sec)>-1)&&(!tier||x.tier==tier)});
+    var TL={free:'قارئ',council:'بريميوم',executive:'تنفيذي'},TC={free:'',council:'b',executive:'g'};
+    var lnk=function(s,t){return '#/blog?'+(s?'s='+s:'')+(s&&t?'&':'')+(t?'t='+t:'')};
+    m.innerHTML=head('نبض السوق','مشتركين المدونة بالقطاع، وطلبات البريميوم والتنفيذي.'+(r[0].src=='leads'?' (القراءة من ليدز المدونة لحدي ما ملف blog.sql يتشغّل.)':''),'<button class="btn" id="bcsv">⬇ CSV '+(sec?BSEC[sec]:'الكل')+'</button><a class="btn" target="_blank" rel="noopener" href="https://mindupagency249-rgb.github.io/mind-up/site/blog/">افتح المدونة</a>')+
+    '<div class="grid g4 sec">'+[[all.length,'كل المشتركين','آخر 7 أيام: +'+all.filter(function(x){return new Date(x.at)>wk}).length],[prem.length,'اختاروا البريميوم','12,000 جنيه/شهر'],[Object.keys(paid).length,'بريميوم مدفوع',pend+' منتظر تأكيد الدفع'],[exe.length,'طلبات التنفيذي','بالترشيح']]
+      .map(function(k,i){return '<div class="card kpi reveal" style="animation-delay:'+i*60+'ms"><span class="l">'+k[1]+'</span><span class="v num">'+k[0]+'</span><span class="s">'+k[2]+'</span></div>'}).join('')+'</div>'+
+    '<div class="card sec"><h2>المشتركين حسب القطاع</h2><div class="list">'+Object.keys(BSEC).map(function(k){return '<a class="row" href="'+lnk(sec==k?'':k,tier)+'" style="color:inherit'+(sec==k?';background:rgba(35,183,116,.12)':'')+'"><div class="grow"><div class="t">'+BSEC[k]+'</div><div style="height:6px;border-radius:4px;background:rgba(127,127,127,.18);margin-top:6px"><i style="display:block;height:100%;border-radius:4px;background:#23B774;width:'+(cnt[k]/mx*100)+'%"></i></div></div><span class="num" style="min-width:40px;text-align:left">'+cnt[k]+'</span></a>'}).join('')+'</div></div>'+
+    '<div class="card sec"><div class="hd" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><h2 style="margin:0">القائمة'+(sec?' · '+BSEC[sec]:'')+' ('+rows.length+')</h2>'+['','free','council','executive'].map(function(t){return '<a class="chip '+(tier==t?'g':'')+'" href="'+lnk(sec,t)+'">'+(t?TL[t]:'الكل')+'</a>'}).join('')+'</div>'+
+    (rows.length?'<div class="list">'+rows.slice(0,300).map(function(x){var pd=paid[(x.email||'').toLowerCase()];return '<div class="row"><span class="chip '+TC[x.tier]+'">'+TL[x.tier]+(x.tier=='council'?(pd?' ✓ مدفوع':' · ما دفع'):'')+'</span><div class="grow"><div class="t">'+(x.id?'<a href="#/contact/'+x.id+'">'+esc(x.name)+'</a>':esc(x.name))+(x.company?' · '+esc(x.company):'')+'</div><div class="sub">'+esc(x.email||'')+' · '+x.sectors.map(function(s){return BSEC[s]}).join('، ')+(x.role?' · '+esc(x.role):'')+(x.topic?' · عايز نكتب عن: '+esc(x.topic):'')+' · '+fdate(x.at)+'</div></div>'+(x.email?'<a class="btn sm" href="mailto:'+esc(x.email)+'">إيميل</a>':'')+(x.phone?'<a class="btn sm wa" target="_blank" rel="noopener" href="'+wa(x.phone)+'">واتساب</a>':'')+'</div>'}).join('')+'</div>'
+      :'<p class="muted">لسه ما في مشتركين هنا.</p>')+'</div>';
+    $('#bcsv').onclick=function(){var h=['name','email','company','role','sectors','tier','paid','date','source'],c=function(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+      var t='﻿'+h.join(',')+'\n'+rows.map(function(x){return [x.name,x.email,x.company,x.role,x.sectors.map(function(s){return BSEC[s]}).join(' / '),TL[x.tier],paid[(x.email||'').toLowerCase()]?'yes':'',(x.at||'').slice(0,10),x.source].map(c).join(',')}).join('\n');
+      var a=d.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='nabd-alsouq-'+(sec||'all')+'.csv';a.click()}})}
 function pHot(m){var since=new Date(Date.now()-3*864e5).toISOString(),own='all';try{own=localStorage.getItem('mu_hown')||'all'}catch(x){}try{if(USER&&USER.role=='sales'&&!localStorage.getItem('mu_hown'))own='ahmed'}catch(x){}
   return Promise.all([DB.mode=='demo'?Promise.resolve(demoEvents()):DB.list('site_events',{gte:['ts',since],order:['ts',true],limit:40000,fresh:true}).catch(function(){return []}),
     DB.list('contacts',{select:'id,code,source,name,company,phone,email,segment,stage,temperature,do_not_contact,details,created_at',limit:10000}).catch(function(){return []}),
@@ -1124,7 +1153,7 @@ function pEvent(m,id){return Promise.all([evRegs(),DB.list('ws_sessions',{eq:[['
   draw()})}
 
 /* ───────── shell & router */
-var NAV=[['','الرئيسية','home'],['contacts','العملاء','users'],['diagnosis','التشخيص','dx'],['closer','فرص الإغلاق','target'],['hot','فرص ساخنة','bolt'],['journey','رحلة العميل','route'],['pipeline','الصفقات','pipe'],['orders','الطلبات','cart'],['payments','المدفوعات','cash'],['workshops','الورش','cal'],['tasks','المهام','check'],['capture','إدخال سريع','bolt'],['visitors','الزوار','eye'],['activity','سجل النشاط','act'],['reports','التقارير','chart'],['settings','الإعدادات','cog']];
+var NAV=[['','الرئيسية','home'],['contacts','العملاء','users'],['diagnosis','التشخيص','dx'],['closer','فرص الإغلاق','target'],['hot','فرص ساخنة','bolt'],['journey','رحلة العميل','route'],['pipeline','الصفقات','pipe'],['orders','الطلبات','cart'],['payments','المدفوعات','cash'],['workshops','الورش','cal'],['tasks','المهام','check'],['capture','إدخال سريع','bolt'],['visitors','الزوار','eye'],['activity','سجل النشاط','act'],['blog','نبض السوق','chart'],['reports','التقارير','chart'],['settings','الإعدادات','cog']];
 function shell(){app.innerHTML='<div class="shell"><aside class="side"><div class="brand"><div><b>MIND UP</b><small>GROWTH OS</small></div><img src="../site/assets/img/logo-white.png" alt=""></div>'+
   NAV.map(function(n){return '<a class="nav'+(['reports','settings','tasks','capture','activity'].indexOf(n[0])>-1?' more':'')+'" href="#/'+n[0]+'" data-r="'+n[0]+'">'+ic(n[2])+'<span>'+n[1]+'</span>'+(n[0]=='orders'?'<span class="badge hide" id="bOrders"></span>':'')+'</a>'}).join('')+
   '<div class="foot"><span class="dim" id="who"></span><a href="#" id="theme">🌓 فاتح / غامق</a><a href="#" id="out">تسجيل خروج</a></div></aside><div class="mveil" id="mveil"></div><div><div class="mtop"><button class="mb" id="mbtn" aria-label="القائمة">☰</button><span class="mt" id="mtt"></span><span class="mbr">MIND UP</span></div><main id="main"></main></div></div>';
@@ -1143,7 +1172,7 @@ function route(){var h=location.hash.replace(/^#\/?/,'').split('?')[0].split('/'
     /* founder 3 Dec: add a team member in one tap (owner only; RLS refuses anyone else). Emails never live in the repo, only in this link */
     DB.insert('app_members',{email:em,name:nm||null,role:rl}).catch(function(e){if(!/duplicate|23505|already/i.test(String(e&&e.message||e)))throw e}).then(function(){location.replace('#/settings');setTimeout(function(){toast(em+' اتضاف للداشبورد ✓ ('+rl+')')},600)},function(e){location.replace('#/settings');setTimeout(function(){toast('ما اتضاف: '+(e.message||e)+'. لازم تكون داخل بحساب مالك.',true)},600)});return}
   if(p=='setlib'&&h[1]){var L1=LIB();L1.lib='https://drive.google.com/drive/folders/'+h[1].replace(/[^\w-]/g,'');try{localStorage.setItem('mu_lib',JSON.stringify(L1))}catch(x){}location.replace('#/orders');setTimeout(function(){toast('رابط المكتبة اتحفظ ✓ إيميل «طلبك جاهز» بقى بيمشي ومعاهو الرابط')},600);return}
-  var fn={'':pDash,contacts:pContacts,contact:pContact,pipeline:pPipeline,orders:pOrders,payments:pPayments,workshops:pWorkshops,workshop:pWorkshop,tasks:pTasks,reports:pReports,settings:pSettings,event:pEvent,diagnosis:pDiagnosis,activity:pActivity,capture:pCapture,visitors:pVisitors,closer:pCloser,hot:pHot,journey:pJourney}[p]||pDash;
+  var fn={'':pDash,contacts:pContacts,contact:pContact,pipeline:pPipeline,orders:pOrders,payments:pPayments,workshops:pWorkshops,workshop:pWorkshop,tasks:pTasks,reports:pReports,settings:pSettings,event:pEvent,diagnosis:pDiagnosis,activity:pActivity,capture:pCapture,visitors:pVisitors,closer:pCloser,hot:pHot,journey:pJourney,blog:pBlog}[p]||pDash;
   Promise.resolve().then(function(){return fn(m,h[1])}).catch(function(e){console.error(e);m.innerHTML='<div class="card empty">حصلت مشكلة في التحميل: '+esc(e.message||e)+'<br><br><button class="btn" onclick="location.reload()">إعادة المحاولة</button></div>'});
   badge()}
 function badge(){DB.list('orders',{in:['status',['pending_confirm','pending_receipt']],select:'id'}).then(function(r){var b=$('#bOrders');if(!b)return;b.textContent=r.length;b.classList.toggle('hide',!r.length)}).catch(function(){})}
