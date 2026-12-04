@@ -287,18 +287,6 @@ var CT={
  fu:{n:'رسالة الرحلة (قصة حسب وضعو)',fu:1,t:''},
  tool:{n:'حاسبة لمشكلتو (مجانية)',t:'{التحية}\nمعاك إيثار من Mind Up.\n\n{الفهم}\n\nقبل أي حل، في رقم واحد لو عرفتو بتشوف الصورة كلها.\nالحاسبة المجانية دي بتاخد دقيقتين، وبتوريك وين القروش بتضيع بالظبط:\n{الرابط}\n\nرسّل لي الرقم الطلع ليك، وبقول ليك الخطوة الجاية.\n\nإيثار 🌷'},
  nurture:{n:'دافي: سؤال خفيف (رحلة المتابعة)',t:'{التحية}\nمعاك إيثار من Mind Up.\n\n{الفهم}\n\nسؤال سريع: الموضوع ده لسه هو الواقف قدامك، ولا ظهرت حاجة أهم؟\nرد بسطر، وبرسل ليك الحاجة البتفيدك فيها بالظبط.\n\nإيثار 🌷'}};
-/* founder 3 Dec 11:47Z: NIZAM 3-day workshop campaign. The «nizam» template follows the real clock so nobody is promised a price that ended:
-   before Fri 4 Dec 09:00 Khartoum = 50% coupon; Fri 09:00 -> Sat 20:00 = full $26; Sat 20:00 -> Mon 22:00 = live now, missed nights come recorded. After Mon 22:00 the template and strip disappear. */
-var NZ={cpn:Date.parse('2026-12-04T09:00:00+02:00'),start:Date.parse('2026-12-05T20:00:00+02:00'),end:Date.parse('2026-12-07T22:00:00+02:00'),url:'https://mindupagency249-rgb.github.io/mind-up/site/workshop/nizam/?src=dash-nizam'};
-function nzPhase(t){t=t||Date.now();return t<NZ.cpn?'cpn':t<NZ.start?'full':t<NZ.end?'live':'off'}
-(function(){var ph=nzPhase(),H='{التحية}\nمعاك إيثار من Mind Up.\n\n',F='\n\nعندك سؤال قبل ما تحجز؟ رد عليّ هنا.\n\nإيثار 🌷',night=['السبت','الأحد','الاتنين'][Math.max(0,Math.min(2,Math.floor((Date.now()+2*36e5)/864e5)-Math.floor((NZ.start+2*36e5)/864e5)))];
-  if(ph=='off'){delete CT.nizam;return}
-  if(ph=='full')CT.nizam={n:'🔥 ورشة «نظام»: تبدأ السبت 8 م ($26)',t:H+'سؤال بسيط: الناس بتسألك عن شغلك وما بتشتري؟ غالباً في حلقة ناقصة: انتباه، ثقة، عرض واضح، أو متابعة.\n\nورشة «نظام جذب العملاء والإيراد» بتصلّح الحلقة دي معاك في 3 ليالي × ساعتين: السبت التسويق، الأحد المبيعات والإغلاق، الاتنين التشغيل والمتابعة. 8 بالليل، أونلاين ومسجّلة.\n\nبتطلع بعرضك مكتوب، وسكربت محادثة جاهز، ونظام متابعة في صفحة وحدة. سعرها $26، ولو اشتريت ورشة قبل كده سعرها بيتخصم:\n'+NZ.url+F};
-  if(ph=='live')CT.nizam={n:'🔥 ورشة «نظام»: شغالة هسه، لسه بتلحق',t:H+'ورشة «نظام جذب العملاء والإيراد» شغالة الأسبوع ده، والليلة ('+night+') الساعة 8 في ليلة جديدة.\n\nلو فاتتك ليلة، التسجيل بيوصلك كامل وتلحق معانا الباقي. بتطلع في الآخر بعرضك وسكربتك ونظام المتابعة مكتوبين.\n\nسعرها $26:\n'+NZ.url+F};
-})();
-/* thin strip on every dashboard page while the campaign runs: what the team should say right now + the link in one tap */
-function nzStrip(){var ph=nzPhase();if(ph=='off')return '';var L={cpn:'خصم 50% (NIZAM50) لحدي الجمعة 9 الصباح، بعدها $26',full:'السعر $26 · تبدأ السبت 8 م · الخصم انتهى، ما توعد بيهو',live:'شغالة هسه 8 م · الفاتو ليلة بيوصلهم التسجيل'}[ph];
-  return '<div class="card" style="margin-bottom:12px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-color:#23B774"><span>🔥 <b>ورشة «نظام»</b> · '+L+'</span><button class="btn" style="padding:6px 12px" onclick="try{navigator.clipboard.writeText(\''+NZ.url+'\');toast(\'اتنسخ الرابط ✓\')}catch(e){prompt(\'الرابط\',\''+NZ.url+'\')}">انسخ الرابط</button></div>'}
 /* greeting: companies formal, everyone else warm and short (no «أستاذ/ة» slash) */
 function cHi(c){var co=c.segment=='medium'||c.segment=='classA',nm=String(c.name||'').trim(),org=String(c.company||'').trim();
   if(co){var person=nm&&nm!=org&&!/مصنع|شركة|مجموعة|مؤسسة|بنك|كلية|جامعة|مدرسة|مستشفى|وكالة|متجر|مطعم|\(|company|group|ltd|co\./i.test(nm);return 'السلام عليكم'+(person?' أستاذ '+nm.split(/\s+/).slice(0,2).join(' '):org||nm?' فريق '+(org||nm):'')+' 🌷'}
@@ -1158,7 +1146,7 @@ function route(){var h=location.hash.replace(/^#\/?/,'').split('?')[0].split('/'
   Promise.resolve().then(function(){return fn(m,h[1])}).catch(function(e){console.error(e);m.innerHTML='<div class="card empty">حصلت مشكلة في التحميل: '+esc(e.message||e)+'<br><br><button class="btn" onclick="location.reload()">إعادة المحاولة</button></div>'});
   badge()}
 function badge(){DB.list('orders',{in:['status',['pending_confirm','pending_receipt']],select:'id'}).then(function(r){var b=$('#bOrders');if(!b)return;b.textContent=r.length;b.classList.toggle('hide',!r.length)}).catch(function(){})}
-function head(title,sub,actions){return nzStrip()+(DB.mode=='demo'?'<div class="demo">⚠️ وضع تجريبي: الأرقام دي بيانات تجريبية للعرض بس، ما حقيقية، وما بتتنسخ للشيت.</div>':'')+
+function head(title,sub,actions){return (DB.mode=='demo'?'<div class="demo">⚠️ وضع تجريبي: الأرقام دي بيانات تجريبية للعرض بس، ما حقيقية، وما بتتنسخ للشيت.</div>':'')+
   '<div class="top"><div><h1>'+title+'</h1>'+(sub?'<p class="muted">'+sub+'</p>':'')+'</div><div class="act">'+(actions||'')+'</div></div>'}
 function modal(title,body,onOpen){var m=d.createElement('div');m.className='modal';m.innerHTML='<div class="card reveal"><div class="hd"><h2>'+title+'</h2><button class="x" aria-label="إغلاق">×</button></div>'+body+'</div>';
   d.body.appendChild(m);var close=function(){m.remove()};$('.x',m).onclick=close;m.addEventListener('click',function(e){if(e.target==m)close()});if(onOpen)onOpen(m,close);return m}

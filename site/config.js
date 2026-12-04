@@ -59,8 +59,8 @@ window.MU = {
   /* Coupons (?coupon=CODE on pay/). Founder 30 Nov: workshop attendees get 50% off booklets/bundles, for 48h after the workshop. */
   coupons: {
     "WS0212": { pct: 50, items: ["bundle-start", "bundle-growth"], until: "2026-12-04T23:59:00+02:00", label: "خصم حضور الورشة" },
-    /* founder 3 Dec 07:20: 3-day workshop, 50% for 24h (also automatic for everyone via promo.js FLASH) */
-    "NIZAM50": { pct: 50, items: ["course"], until: "2026-12-04T09:00:00+02:00", label: "خصم حضور الورشة المجانية" }
+    /* founder 3 Dec 07:20: 3-day workshop, 50%. 4 Dec: workshop moved to Wed 9 Dec, 50% reopened until Mon 7 Dec 23:59 (also automatic for everyone via promo.js FLASH) */
+    "NIZAM50": { pct: 50, items: ["course"], until: "2026-12-07T23:59:00+02:00", label: "خصم الموعد الجديد" }
   },
   /* Attendee offers shown on site/workshop/offer/ (percent only, no prices on the page). */
   workshopOffers: { code: "WS0212", opens: "2026-12-02T20:00:00+02:00", until: "2026-12-04T23:59:00+02:00", bundles: 50, consulting: 30, packages: 20 },
@@ -69,11 +69,11 @@ window.MU = {
     /* stream: YouTube Live link (embedded in the live room site/workshop/live/) or a Meet link (button). Empty = room waits and checks every minute. */
     workshops: [
       { date: "2026-12-02T20:00:00+02:00", name: "نظام جذب العملاء", price: 0, stream: "https://meet.google.com/fkk-cpmd-bzx" },
-      { date: "2026-12-09T20:00:00+02:00", name: "المبيعات والإغلاق", price: 10, stream: "" },
+      /* 9 Dec free sales workshop cancelled by founder 4 Dec 2026; NIZAM moved to that night */
       { date: "2026-12-16T20:00:00+02:00", name: "التسويق بالذكاء الاصطناعي", price: 10, stream: "" },
       { date: "2026-12-23T20:00:00+02:00", name: "خريطة نمو البيزنس", price: 10, stream: "" }
     ],
-    course: { name: "نظام جذب العملاء والإيراد", date: "2026-12-05T20:00:00+02:00", days: ["2026-12-05", "2026-12-06", "2026-12-07"], hours: "8 لحدي 10 بالليل", price: 26, stream: "" }
+    course: { name: "نظام جذب العملاء والإيراد", date: "2026-12-09T20:00:00+02:00", days: ["2026-12-09"], hours: "8 لحدي 10 بالليل", price: 26, stream: "" }
   },
 
   /* Real proof only, with written client permission. Empty = the proof section stays hidden. */
