@@ -71,11 +71,11 @@ window.MU = {
     /* stream: YouTube Live link (embedded in the live room site/workshop/live/) or a Meet link (button). Empty = room waits and checks every minute. */
     workshops: [
       { date: "2026-12-02T20:00:00+02:00", name: "نظام جذب العملاء", price: 0, stream: "https://meet.google.com/fkk-cpmd-bzx" },
-      /* 9 Dec free sales workshop cancelled by founder 4 Dec 2026; NIZAM moved to that night */
+      /* 9 Dec free sales workshop cancelled 4 Dec; NIZAM moved to Wed 9 Dec, then 8 Dec moved to Sun 13 Dec (start of 3 nights) */
       { date: "2026-12-16T20:00:00+02:00", name: "التسويق بالذكاء الاصطناعي", price: 10, stream: "" },
       { date: "2026-12-23T20:00:00+02:00", name: "خريطة نمو البيزنس", price: 10, stream: "" }
     ],
-    course: { name: "نظام جذب العملاء والإيراد", date: "2026-12-09T20:00:00+02:00", days: ["2026-12-09"], hours: "8 لحدي 10 بالليل", price: 26, stream: "" }
+    course: { name: "نظام جذب العملاء والإيراد", date: "2026-12-13T20:00:00+02:00", days: ["2026-12-13"], hours: "8 لحدي 10 بالليل", price: 26, stream: "" }
   },
 
   /* Real proof only, with written client permission. Empty = the proof section stays hidden. */

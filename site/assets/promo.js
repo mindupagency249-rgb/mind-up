@@ -15,7 +15,7 @@
   var BUNDLES=["bundle-start","bundle-growth"], EDU=["course","ws-sales","ws-ai"];
   /* founder 3 Dec 2026 07:20: 3-day workshop «نظام جذب العملاء والإيراد», 50% for 24h, shown on every page, diagnosis and calculators */
   var FLASH={code:"NIZAM50",label:"خصم 50% لحدي الاتنين 7 ديسمبر",pct:50,start:Date.parse("2026-12-03T07:00:00+02:00"),end:Date.parse("2026-12-07T23:59:00+02:00"),
-    t:"ورشة «نظام جذب العملاء والإيراد» · 3 أيام",d:"التسويق والمبيعات والتشغيل في 3 أيام، ساعتين كل يوم (تبدأ الأربعاء 9 ديسمبر، 8 بالليل). بتطلع بنظام كامل بيجيب العملاء ويحوّلهم لإيراد."};
+    t:"ورشة «نظام جذب العملاء والإيراد» · 3 أيام",d:"التسويق والمبيعات والتشغيل في 3 أيام، ساعتين كل يوم (تبدأ الأحد 13 ديسمبر، 8 بالليل). بتطلع بنظام كامل بيجيب العملاء ويحوّلهم لإيراد."};
   function flash(){var t=now();return t>=FLASH.start&&t<FLASH.end?FLASH:null}
   function pcts(list,p,o){o=o||{};list.forEach(function(k){o[k]=p});return o}
 
