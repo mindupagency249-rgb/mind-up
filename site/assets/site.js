@@ -173,6 +173,9 @@
   if(!M.showAcademyPrices){d.querySelectorAll('[data-priced]').forEach(function(e){e.classList.add('hide')});d.querySelectorAll('[data-noprice]').forEach(function(e){e.classList.remove('hide')})}
   if(!M.bundleGuarantee){d.querySelectorAll('[data-if="guarantee"]').forEach(function(e){e.classList.add('hide')})}
   if(!(M.proof&&M.proof.length)){d.querySelectorAll('[data-if="proof"]').forEach(function(e){e.classList.add('hide')})}
+  /* first-screen result number (companies): shows only when config.proof has a real, client-approved item {metric,label,client} */
+  (function(){var P=(M.proof||[]).filter(function(x){return x&&x.metric&&x.client})[0];if(!P)return;
+    d.querySelectorAll('[data-proof-slot]').forEach(function(e){var b=d.createElement('b'),s=d.createElement('span');b.textContent=P.metric;s.textContent=(P.label||'')+' · '+P.client+(P.period?' ('+P.period+')':'');e.appendChild(b);e.appendChild(s);e.classList.remove('hide')})})();
 
   /* course: early price disappears by itself after its date */
   var C=M.academy&&M.academy.course;

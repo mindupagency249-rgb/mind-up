@@ -44,7 +44,19 @@
     return;
   }
   if(now>close){ // closed
-    $('wsForm').innerHTML='<p class="notice">التسجيل في الورشة دي قفل. الورش الجاية في <a href="../academy/">صفحة الأكاديمي</a>.</p>'; return;
+    /* 10 Dec: 17 dead taps on this box came from people who wanted to register after it closed. Point the whole page to the next real event instead of a dead end. */
+    var A=M.academy||{},nx=[],cs=A.course;
+    if(cs&&cs.date&&new Date(cs.date)>now)nx.push({name:cs.name,date:new Date(cs.date),url:'nizam/?src=ws-closed'+(src?'-'+src:''),meta:'تبدأ '+new Date(cs.date).toLocaleDateString('ar-EG-u-nu-latn',Object.assign({weekday:'long',day:'numeric',month:'long'},KH))+' · '+(cs.hours||'8 بالليل')+' · $'+cs.price});
+    (A.workshops||[]).forEach(function(w){var t=new Date(w.date);if(t>now)nx.push({name:w.name,date:t,url:'../academy/?src=ws-closed#workshops',meta:t.toLocaleDateString('ar-EG-u-nu-latn',Object.assign({weekday:'long',day:'numeric',month:'long'},KH))+' · 8 بالليل'+(w.price?' · $'+w.price:' · مجانية')})});
+    nx.sort(function(a,b){return a.date-b.date});var N=nx[0];
+    if(!N){$('wsForm').innerHTML='<p class="notice">التسجيل في الورشة دي قفل. الورش الجاية في <a href="../academy/">صفحة الأكاديمي</a>.</p>';return}
+    $('wsLabel').textContent='الورشة الجاية · Mind Up Academy';$('wsTitle').textContent='الورشة الجاية: '+N.name;$('wsLead').textContent='ورشة «'+W.name+'» خلصت. المقعد الجاي متاح هسه.';
+    $('wsMeta').innerHTML='<span>'+N.meta+'</span><span>أونلاين مباشر</span>';
+    d.querySelectorAll('[data-reg-jump]').forEach(function(a){a.href=N.url;a.setAttribute('data-next','1');if(a.classList.contains('btn'))a.innerHTML='احجز مقعدك في الورشة الجاية <span class="ar">←</span>'});
+    d.querySelector('#regBox .wsx-head h2').innerHTML='احجز مقعدك في الورشة الجاية <span class="ar">←</span>';d.querySelector('#regBox .wsx-head p').textContent='«'+N.name+'» · '+N.meta;
+    $('wsForm').innerHTML='<p class="notice" style="margin-bottom:12px">التسجيل في ورشة «'+W.name+'» قفل.</p><a class="btn primary" style="width:100%;justify-content:center" href="'+N.url+'">احجز مقعدك: '+N.name+' <span class="ar">←</span></a>'+
+      (nx.length>1?'<p class="muted" style="margin-top:10px">ورش تانية: '+nx.slice(1,3).map(function(x){return '<a href="'+x.url+'">'+x.name+'</a> ('+x.meta+')'}).join('، ')+'</p>':'');
+    return;
   }
   (function(){var T=$('wsTimer'),C=$('wsClk');if(!T)return;T.classList.remove('hide');
     var p2=function(n){return (n<10?'0':'')+n};
@@ -67,3 +79,10 @@
       .then(function(){clearTimeout(t);done()});
   });
 })();
+
+/* 10 Dec: the header strip, hero label and empty parts of the form box were tapped like buttons (17+4 dead taps). Now they all take the visitor to the first empty field. */
+(function(){var d=document;function go(ev){var f=d.getElementById('wsForm');if(!f||!f.querySelector('#name')||d.getElementById('regBox').classList.contains('hide')){if(!ev){var a=d.querySelector('#regBox .wsx-head');if(a&&a.getAttribute('data-next'))location.href=a.href}return}if(ev)ev.preventDefault();
+  var el=[].slice.call(f.querySelectorAll('#name,#phone,#email')).filter(function(x){return !x.value.trim()})[0]||d.getElementById('send');
+  d.getElementById('reg').scrollIntoView({behavior:'smooth',block:'start'});if(el)setTimeout(function(){try{el.focus({preventScroll:true})}catch(e){el.focus()}},350)}
+  d.querySelectorAll('[data-reg-jump]').forEach(function(a){a.addEventListener('click',go)});
+  var box=d.getElementById('regBox');if(box)box.addEventListener('click',function(ev){if(ev.target.closest('input,textarea,select,label,button,a'))return;go()})})();

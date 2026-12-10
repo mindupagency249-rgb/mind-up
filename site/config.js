@@ -78,7 +78,9 @@ window.MU = {
     course: { name: "نظام جذب العملاء والإيراد", date: "2026-12-13T20:00:00+02:00", days: ["2026-12-13"], hours: "8 لحدي 10 بالليل", price: 26, stream: "" }
   },
 
-  /* Real proof only, with written client permission. Empty = the proof section stays hidden. */
+  /* Real proof only, with written client permission. Empty = the proof section stays hidden.
+     Format: { client: "<اسم العميل>", metric: "<الرقم الحقيقي>", label: "<ماذا تغيّر>", period: "<المدة>" }.
+     The first item also shows at the top of the companies page (first screen). */
   proof: [],
 
   metaPixelId: ""
