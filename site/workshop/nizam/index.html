@@ -196,12 +196,12 @@ body{padding-bottom:70px}
 <script src="../../config.js"></script>
 <script src="../../assets/site.js"></script>
 <script>
-(function(){var M=window.MU||{},P=(M.products||{}).course||{price:26},CP=(M.coupons||{}).NIZAM50,now=Date.now(),on=CP&&now<new Date(CP.until).getTime(),
+(function(){var M=window.MU||{},P=(M.products||{}).course||{price:26},CP=(M.coupons||{}).NIZAM75,now=Date.now(),on=CP&&now<new Date(CP.until).getTime(),
   q=new URLSearchParams(location.search),src=(q.get('src')||'site').replace(/[^\w-]/g,'').slice(0,30),root='../../',
-  href=root+'pay/?item=course'+(on?'&coupon=NIZAM50':'')+'&src='+src+'-nizam',price=P.price||26,disc=on?Math.round(price*(100-CP.pct))/100:price;
+  href=root+'pay/?item=course'+(on?'&coupon=NIZAM75':'')+'&src='+src+'-nizam',price=P.price||26,disc=on?Math.round(price*(100-CP.pct))/100:price;
   document.querySelectorAll('[data-nz-buy]').forEach(function(a){a.href=href});
   var pe=document.getElementById('nzPrice'),bp=document.getElementById('nzBarP');
-  if(on){pe.innerHTML='<b>$'+disc+'</b><s>$'+price+'</s><small>خصم '+CP.pct+'% بمناسبة الموعد الجديد، لحدي الاتنين 7 ديسمبر 11:59 بالليل (السودان)</small>';bp.innerHTML='$'+disc+'<s>$'+price+'</s>';
+  if(on){pe.innerHTML='<b>$'+disc+'</b><s>$'+price+'</s><small>خصم '+CP.pct+'% لحدي الأحد 13 ديسمبر 6 المسا (السودان)</small>';bp.innerHTML='$'+disc+'<s>$'+price+'</s>';
     var T=document.getElementById('nzTimer'),K=document.getElementById('nzClk'),end=new Date(CP.until).getTime();T.classList.remove('hide');
     (function tick(){var s=Math.max(0,Math.floor((end-Date.now())/1000));if(!s){T.classList.add('hide');return}var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;K.textContent=(h<10?'0':'')+h+':'+(m<10?'0':'')+m+':'+(x<10?'0':'')+x;setTimeout(tick,1000)})()}
   else{pe.innerHTML='<b>$'+price+'</b>';bp.textContent='$'+price}

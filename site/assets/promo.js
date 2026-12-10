@@ -14,7 +14,8 @@
   function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
   var BUNDLES=["bundle-start","bundle-growth"], EDU=["course","ws-sales","ws-ai"];
   /* founder 3 Dec 2026 07:20: 3-day workshop «نظام جذب العملاء والإيراد», 50% for 24h, shown on every page, diagnosis and calculators */
-  var FLASH={code:"NIZAM50",label:"خصم 50% لحدي الاتنين 7 ديسمبر",pct:50,start:Date.parse("2026-12-03T07:00:00+02:00"),end:Date.parse("2026-12-07T23:59:00+02:00"),
+  /* founder 10 Dec 2026 08:24: 75% off until Sun 13 Dec 6 PM */
+  var FLASH={code:"NIZAM75",label:"خصم 75% لحدي الأحد 13 ديسمبر 6 المسا",pct:75,start:Date.parse("2026-12-10T08:00:00+02:00"),end:Date.parse("2026-12-13T18:00:00+02:00"),
     t:"ورشة «نظام جذب العملاء والإيراد» · 3 أيام",d:"التسويق والمبيعات والتشغيل في 3 أيام، ساعتين كل يوم (تبدأ الأحد 13 ديسمبر، 8 بالليل). بتطلع بنظام كامل بيجيب العملاء ويحوّلهم لإيراد."};
   function flash(){var t=now();return t>=FLASH.start&&t<FLASH.end?FLASH:null}
   function pcts(list,p,o){o=o||{};list.forEach(function(k){o[k]=p});return o}
@@ -79,7 +80,7 @@
       '<p>بتلقاهو أول كتيب في حزمة 15 كتيب + ورشتين مسجلتين، بنفس سعر كتيب واحد.</p>'+
       (of?'<div class="cd" id="mupCd">--:--:--</div><small>العرض بينتهي بعد العداد ده</small>':'')+
       '<a class="go" href="'+href+'">'+(of?'خدها بخصم '+of.pct+'% ←':'شوف الحزمة ←')+'</a>'+
-      (flash()?'<div style="margin-top:14px;padding:12px;border-radius:14px;border:1px dashed rgba(124,245,181,.6);text-align:right"><b style="color:#7CF5B5">وكمان: '+esc(FLASH.t)+'</b><p style="margin:4px 0 8px">'+esc(FLASH.d)+'</p><a style="color:#fff;font-weight:800" href="'+root+'workshop/nizam/?src='+encodeURIComponent((o.src||"dx")+'-flash')+'">احجز بخصم 50% (لحدي الاتنين 7 ديسمبر) ←</a></div>':'')+
+      (flash()?'<div style="margin-top:14px;padding:12px;border-radius:14px;border:1px dashed rgba(124,245,181,.6);text-align:right"><b style="color:#7CF5B5">وكمان: '+esc(FLASH.t)+'</b><p style="margin:4px 0 8px">'+esc(FLASH.d)+'</p><a style="color:#fff;font-weight:800" href="'+root+'workshop/nizam/?src='+encodeURIComponent((o.src||"dx")+'-flash')+'">احجز بخصم 75% (لحدي الأحد 13 ديسمبر 6 المسا) ←</a></div>':'')+
       '<a class="no" href="#">بعدين</a></div>';
     document.body.appendChild(ov);requestAnimationFrame(function(){ov.classList.add("on")});
     if(of)tick(ov.querySelector("#mupCd"),of.end);
@@ -90,7 +91,7 @@
   function banner(root){root=root||"";if(document.querySelector(".mup-bar"))return;var o=offers();if(!o.length)return;
     o.sort(function(a,b){return Math.max.apply(0,Object.keys(b.items).map(function(k){return b.items[k]}).concat(0))-Math.max.apply(0,Object.keys(a.items).map(function(k){return a.items[k]}).concat(0))});
     var f=o[0],items=f.items,mx=Math.max.apply(0,Object.keys(items).map(function(k){return items[k]}).concat(0));
-    var txt=f.code===FLASH.code?FLASH.t+": خصم 50% لحدي الاتنين 7 ديسمبر":f.code==="JUMAA"?"عرض الجمعة: 50% على الحزم، 30% على باقات المشاريع الصغيرة (BDB و CGB)":f.code==="KHAMIS"?"عرض الخميس: 30% على الحزم و20% على الكورس والورش":f.code==="UP30"?"خصم خطوتك الجاية: 30% على الكورس والورش والاستشارة":"هدية أول شراء: خصم "+mx+"%";
+    var txt=f.code===FLASH.code?FLASH.t+": "+FLASH.label:f.code==="JUMAA"?"عرض الجمعة: 50% على الحزم، 30% على باقات المشاريع الصغيرة (BDB و CGB)":f.code==="KHAMIS"?"عرض الخميس: 30% على الحزم و20% على الكورس والورش":f.code==="UP30"?"خصم خطوتك الجاية: 30% على الكورس والورش والاستشارة":"هدية أول شراء: خصم "+mx+"%";
     style();var b=document.createElement("div");b.className="mup-bar";
     b.innerHTML='<span>'+esc(txt)+' · كود <b>'+f.code+'</b></span><span>بينتهي بعد <b class="cd">--:--:--</b></span><a href="'+root+(f.code===FLASH.code?'workshop/nizam/?src=banner':'books/growth/')+'">'+(f.code===FLASH.code?'احجز ←':'شوف الحزم ←')+'</a>';
     document.body.insertBefore(b,document.body.firstChild);tick(b.querySelector(".cd"),f.end)}
