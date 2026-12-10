@@ -30,7 +30,8 @@
     d.addEventListener('click',function(ev){var de=d.documentElement,dh=Math.max(de.scrollHeight,1),py=ev.pageY!=null?ev.pageY:(ev.clientY||0)+(w.scrollY||0),
         xy={x:Math.round((ev.clientX||0)/Math.max(w.innerWidth,1)*1000),y:Math.round(py),yf:Math.round(py/dh*1000)};
       var a=ev.target.closest&&ev.target.closest('a,button,[role=button],input[type=submit]');
-      if(!a){if(taps++<25){var tx=((ev.target&&(ev.target.innerText||ev.target.alt||ev.target.tagName))||'').replace(/\s+/g,' ').trim().slice(0,40);add({type:'click',label:tx,meta:{k:'tap',x:xy.x,y:xy.y,yf:xy.yf}})}return}
+      if(!a){if(ev.target.closest&&ev.target.closest('input,textarea,select,label,option'))return; /* typing in a form field is not a dead tap */
+        if(taps++<25){var tx=((ev.target&&(ev.target.innerText||ev.target.alt||ev.target.tagName))||'').replace(/\s+/g,' ').trim().slice(0,40);add({type:'click',label:tx,meta:{k:'tap',x:xy.x,y:xy.y,yf:xy.yf}})}return}
       var h=a.getAttribute('href')||'',k=/wa\.me|whatsapp/.test(h)?'whatsapp':/^tel:/.test(h)?'call':/^mailto:/.test(h)?'email':/\/pay\//.test(h)?'pay':a.tagName=='BUTTON'||a.type=='submit'?'button':'link';
       add({type:'click',label:((a.innerText||a.value||a.getAttribute('aria-label')||'').replace(/\s+/g,' ').trim()||k).slice(0,80),meta:{k:k,to:h.slice(0,120),x:xy.x,y:xy.y,yf:xy.yf}})},true);
     /* a form that reaches the dashboard (intake_*) links this visitor to the lead */

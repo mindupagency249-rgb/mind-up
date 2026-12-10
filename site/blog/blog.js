@@ -24,6 +24,22 @@
     if(H[k]){a.href=H[k];a.target='_blank';a.rel='noopener'}
     a.addEventListener('click',function(ev){log('BLOG-SHARE-'+k);if(k=='copy'){ev.preventDefault();try{navigator.clipboard.writeText(decodeURIComponent(u));a.textContent='تم النسخ'}catch(e){}}})});
 
+
+  /* in-article diagnosis prompt (10 Dec, sales report: deep reads, 1 click to the diagnosis): one card mid-article + a slim bar after 60% read */
+  (function(){var slug=b.getAttribute('data-article'),body=d.querySelector('.b-article .b-body');if(!slug||!body)return;
+    var gc=(M.constraintUrl||'../../../tools/growth-constraint/')+'?src=',dx=(M.diagnosisUrl||'../../../')+'?src=';
+    var hs=[].slice.call(body.querySelectorAll(':scope > h2')).filter(function(h){return !h.closest('.b-sources,.b-end')});
+    if(hs.length>=3){var h=hs[Math.floor(hs.length/2)],s1='blog-'+slug+'-mid';
+      h.insertAdjacentHTML('beforebegin','<aside class="b-dx"><span class="tag green">تشخيص مجاني</span><h3>هل يمسّ هذا شركتك أنت؟</h3><p>القراءة تشرح السوق. التشخيص يحدد أين يتسرّب الإيراد في شركتك تحديداً: جلب العملاء، أم التحويل، أم الاحتفاظ، أم الربحية.</p><div class="b-dx-btns"><a class="btn primary" data-k="'+s1+'" href="'+gc+encodeURIComponent(s1)+'">اكشف قيد النمو في شركتك <span class="ar">←</span></a><a class="btn ghost" data-k="'+s1+'-small" href="'+dx+encodeURIComponent(s1+'-small')+'">مشروع صغير؟ التشخيص السريع</a></div></aside>')}
+    var s2='blog-'+slug+'-bar',shown=false,off=false;try{off=sessionStorage.getItem('mu_bdx_off')=='1'}catch(e){}
+    if(!off){d.body.insertAdjacentHTML('beforeend','<div class="b-dxbar" role="complementary" aria-label="تشخيص مجاني"><a data-k="'+s2+'" href="'+gc+encodeURIComponent(s2)+'"><b>وصلت لنصّ المقال.</b> <span>اكشف قيد النمو في شركتك مجاناً ←</span></a><button type="button" aria-label="إغلاق">×</button></div>');
+      var bar=d.body.lastElementChild,end=d.querySelector('.b-end');
+      bar.querySelector('button').addEventListener('click',function(){bar.classList.remove('on');off=true;try{sessionStorage.setItem('mu_bdx_off','1')}catch(e){}});
+      var upd=function(){if(off)return;var r=body.getBoundingClientRect(),p=-r.top/Math.max(1,r.height-innerHeight*0.6),e=end&&end.getBoundingClientRect().top<innerHeight;var on=p>0.6&&!e;if(on!=shown){shown=on;bar.classList.toggle('on',on)}};
+      addEventListener('scroll',upd,{passive:true});upd()}
+    d.querySelectorAll('.b-dx [data-k],.b-dxbar [data-k]').forEach(function(a){a.addEventListener('click',function(){log(a.getAttribute('data-k'))})});
+  })();
+
   /* remember what the reader reads (used to tailor the hub) */
   var slug=b.getAttribute('data-article'),secs=(b.getAttribute('data-secs')||'').split(' ').filter(Boolean);
   if(slug){try{var r=JSON.parse(localStorage.getItem('mu_blog_read')||'{}');secs.forEach(function(s){r[s]=(r[s]||0)+1});localStorage.setItem('mu_blog_read',JSON.stringify(r))}catch(e){}}

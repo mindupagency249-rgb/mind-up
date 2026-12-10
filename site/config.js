@@ -62,7 +62,9 @@ window.MU = {
   coupons: {
     "WS0212": { pct: 50, items: ["bundle-start", "bundle-growth"], until: "2026-12-04T23:59:00+02:00", label: "خصم حضور الورشة" },
     /* founder 3 Dec 07:20: 3-day workshop, 50%. 4 Dec: workshop moved to Wed 9 Dec, 50% reopened until Mon 7 Dec 23:59 (also automatic for everyone via promo.js FLASH) */
-    "NIZAM50": { pct: 50, items: ["course"], until: "2026-12-07T23:59:00+02:00", label: "خصم الموعد الجديد" }
+    "NIZAM50": { pct: 50, items: ["course"], until: "2026-12-07T23:59:00+02:00", label: "خصم الموعد الجديد" },
+    /* founder 10 Dec 08:24Z: NIZAM (Sun 13 Dec) at 75% off for everyone, until the workshop starts */
+    "NIZAM75": { pct: 75, items: ["course"], until: "2026-12-13T19:59:00+02:00", label: "خصم 75% لورشة نظام" }
   },
   /* Attendee offers shown on site/workshop/offer/ (percent only, no prices on the page). */
   workshopOffers: { code: "WS0212", opens: "2026-12-02T20:00:00+02:00", until: "2026-12-04T23:59:00+02:00", bundles: 50, consulting: 30, packages: 20 },
@@ -78,7 +80,9 @@ window.MU = {
     course: { name: "نظام جذب العملاء والإيراد", date: "2026-12-13T20:00:00+02:00", days: ["2026-12-13"], hours: "8 لحدي 10 بالليل", price: 26, stream: "" }
   },
 
-  /* Real proof only, with written client permission. Empty = the proof section stays hidden. */
+  /* Real proof only, with written client permission. Empty = the proof section stays hidden.
+     Format: { client: "<اسم العميل>", metric: "<الرقم الحقيقي>", label: "<ماذا تغيّر>", period: "<المدة>" }.
+     The first item also shows at the top of the companies page (first screen). */
   proof: [],
 
   metaPixelId: ""

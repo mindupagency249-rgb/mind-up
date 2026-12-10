@@ -108,15 +108,36 @@
     function tShow(){var x=LIBD[ti],pv=root+'assets/img/pv/b'+x.n+'-';
       T.querySelector('.hd').innerHTML='<img src="'+pv+'1.webp" alt="غلاف '+x.t+'"><div><div class="tg"><span class="tag'+(x.ver?' green':'')+'">'+x.n+(x.ver?' · النسخة الجديدة '+x.ver:'')+'</span><span class="tag">قيمتو $'+x.p+'</span></div><h3>'+x.t+'</h3><p class="muted" style="margin:0 0 8px">'+x.a+'</p><ul class="tb">'+x.b.map(function(y){return '<li>'+y+'</li>'}).join('')+'</ul></div>';
       T.querySelector('.pages').innerHTML=[2,3,4].map(function(k){return '<img src="'+pv+k+'.webp" alt="صفحة من '+x.t+'" loading="lazy">'}).join('');
-      T.querySelector('.cnt').textContent=(ti+1)+' من '+LIBD.length;log('TOUR-'+x.n)}
+      T.querySelector('.cnt').textContent=(ti+1)+' من '+LIBD.length;if(window.MUzoomMark)MUzoomMark(T);log('TOUR-'+x.n)}
     function tOpen(n){if(!T){T=d.createElement('div');T.className='tour';T.setAttribute('role','dialog');T.setAttribute('aria-modal','true');
       T.innerHTML='<div class="box"><button class="x" type="button" aria-label="إغلاق">×</button><div class="hd"></div><div><span class="label">أقوى 3 صفحات من جوّه</span><div class="pages" style="margin-top:10px"></div></div><div class="ft"><div class="nav2"><button type="button" class="pv" aria-label="الكتيب السابق">›</button><button type="button" class="nx" aria-label="الكتيب التالي">‹</button><span class="muted cnt" style="align-self:center;font-size:14px"></span></div><a class="btn primary" href="'+root+'pay/?item='+buyId+'">كل الـ'+LIBD.length+' كتيب + ورشتين بـ $9 <span class="ar">←</span></a></div></div>';
       b.appendChild(T);var c=function(){T.classList.remove('on')};T.querySelector('.x').addEventListener('click',c);T.addEventListener('click',function(e){if(e.target==T)c()});
       T.querySelector('.pv').addEventListener('click',function(){ti=(ti-1+LIBD.length)%LIBD.length;tShow()});T.querySelector('.nx').addEventListener('click',function(){ti=(ti+1)%LIBD.length;tShow()});
       d.addEventListener('keydown',function(e){if(!T.classList.contains('on'))return;if(e.key=='Escape')c();if(e.key=='ArrowLeft'){ti=(ti+1)%LIBD.length;tShow()}if(e.key=='ArrowRight'){ti=(ti-1+LIBD.length)%LIBD.length;tShow()}});
-      T.querySelector('.pages').addEventListener('click',function(e){if(e.target.tagName=='IMG')window.open(e.target.src,'_blank')})}
+}
       ti=Math.max(0,LIBD.map(function(x){return x.n}).indexOf(n));tShow();T.classList.add('on')}
     d.querySelectorAll('[data-tour]').forEach(function(el){el.addEventListener('click',function(){tOpen(el.getAttribute('data-tour'))})})}
+
+  /* book previews: tap any preview page or cover (not inside a link/button) → full-screen zoom, swipe/arrows between pages of the same group, tap/Esc closes (founder 9 Dec) */
+  (function(){if(!/\/books\//.test(location.pathname)&&!d.getElementById('lib-data'))return;
+    var Zs=d.createElement('style');Zs.textContent='.mu-zm{cursor:zoom-in}.mu-zbox{position:fixed;inset:0;z-index:9999;background:rgba(6,8,20,.94);display:none;align-items:center;justify-content:center;flex-direction:column;padding:12px;touch-action:pan-y}.mu-zbox.on{display:flex}.mu-zbox img{max-width:100%;max-height:calc(100vh - 80px);object-fit:contain;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.5);background:#fff}.mu-zbox .zx{position:absolute;z-index:2;top:10px;left:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:28px;line-height:44px;cursor:pointer}.mu-zbox .zn{position:absolute;z-index:2;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(20,24,48,.72);color:#fff;font-size:26px;cursor:pointer}.mu-zbox .zp{right:10px}.mu-zbox .zq{left:10px}.mu-zbox .zc{color:#cfd3e6;font-size:13px;margin-top:10px}';d.head.appendChild(Zs);
+    var Z=null,zl=[],zi=0;
+    function ok(im){return im&&im.tagName=='IMG'&&!im.closest('a,button,.mu-zbox')&&(/\/img\/(pv|bundle)/.test(im.getAttribute('src')||'')||im.closest('.tour'))}
+    function mark(scope){(scope||d).querySelectorAll('img').forEach(function(im){if(ok(im)&&!im.classList.contains('mu-zm')){im.classList.add('mu-zm');im.setAttribute('role','button');im.setAttribute('tabindex','0');if(!im.getAttribute('aria-label'))im.setAttribute('aria-label','كبّر الصورة'+(im.alt?': '+im.alt:''))}})}
+    window.MUzoomMark=mark;
+    function show(){var im=zl[zi];Z.querySelector('img').src=im.currentSrc||im.src;Z.querySelector('img').alt=im.alt||'';Z.querySelector('.zc').textContent=(zl.length>1?(zi+1)+' من '+zl.length+' · ':'')+'اضغط في أي مكان للإغلاق';Z.querySelectorAll('.zn').forEach(function(x){x.style.display=zl.length>1?'':'none'})}
+    function step(k){zi=(zi+k+zl.length)%zl.length;show()}
+    function open(im){if(!Z){Z=d.createElement('div');Z.className='mu-zbox';Z.setAttribute('role','dialog');Z.setAttribute('aria-modal','true');
+        Z.innerHTML='<button type="button" class="zx" aria-label="إغلاق">×</button><button type="button" class="zn zp" aria-label="الصفحة السابقة">›</button><button type="button" class="zn zq" aria-label="الصفحة التالية">‹</button><img alt=""><div class="zc"></div>';b.appendChild(Z);
+        Z.addEventListener('click',function(e){var t=e.target;if(t.classList.contains('zp')){step(-1);return}if(t.classList.contains('zq')){step(1);return}Z.classList.remove('on')});
+        var sx=null;Z.addEventListener('touchstart',function(e){sx=e.touches[0].clientX},{passive:true});Z.addEventListener('touchend',function(e){if(sx==null||zl.length<2)return;var dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>40){step(dx>0?1:-1)}},{passive:true});
+        d.addEventListener('keydown',function(e){if(!Z.classList.contains('on'))return;if(e.key=='Escape'){Z.classList.remove('on');e.stopPropagation()}if(e.key=='ArrowLeft')step(1);if(e.key=='ArrowRight')step(-1)},true)}
+      var g=im.parentElement;zl=[].slice.call(g.querySelectorAll('img.mu-zm'));if(zl.length<2){g=g.parentElement||g;zl=[].slice.call(g.querySelectorAll('img.mu-zm'))}zi=Math.max(0,zl.indexOf(im));if(!zl.length){zl=[im];zi=0}
+      show();Z.classList.add('on');log('ZOOM')}
+    mark();
+    d.addEventListener('click',function(e){var im=e.target;if(im&&im.classList&&im.classList.contains('mu-zm')){e.preventDefault();open(im)}});
+    d.addEventListener('keydown',function(e){var im=e.target;if((e.key=='Enter'||e.key==' ')&&im&&im.classList&&im.classList.contains('mu-zm')){e.preventDefault();open(im)}});
+  })();
 
   /* testimonials: real client messages (assets/testimonials.js), rendered into [data-testi] by group */
   var TS=d.querySelectorAll('[data-testi]');
@@ -173,6 +194,9 @@
   if(!M.showAcademyPrices){d.querySelectorAll('[data-priced]').forEach(function(e){e.classList.add('hide')});d.querySelectorAll('[data-noprice]').forEach(function(e){e.classList.remove('hide')})}
   if(!M.bundleGuarantee){d.querySelectorAll('[data-if="guarantee"]').forEach(function(e){e.classList.add('hide')})}
   if(!(M.proof&&M.proof.length)){d.querySelectorAll('[data-if="proof"]').forEach(function(e){e.classList.add('hide')})}
+  /* first-screen result number (companies): shows only when config.proof has a real, client-approved item {metric,label,client} */
+  (function(){var P=(M.proof||[]).filter(function(x){return x&&x.metric&&x.client})[0];if(!P)return;
+    d.querySelectorAll('[data-proof-slot]').forEach(function(e){var b=d.createElement('b'),s=d.createElement('span');b.textContent=P.metric;s.textContent=(P.label||'')+' · '+P.client+(P.period?' ('+P.period+')':'');e.appendChild(b);e.appendChild(s);e.classList.remove('hide')})})();
 
   /* course: early price disappears by itself after its date */
   var C=M.academy&&M.academy.course;

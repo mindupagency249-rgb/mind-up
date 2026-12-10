@@ -153,3 +153,13 @@ body.light .b-soon,[data-theme=light] .b-soon{border-color:rgba(0,0,0,.18)}
 .b-fig{margin:34px 0}
 .b-fig img{display:block;width:100%;height:auto;border-radius:20px}
 .b-card-img{display:block;width:calc(100% + 2px);height:auto;aspect-ratio:1600/840;object-fit:cover;border-radius:16px;margin-bottom:14px}
+
+/* in-article diagnosis prompt (10 Dec) */
+.b-dx{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:1.8em 0;padding:24px 26px;border-radius:22px;border:1px solid rgba(123,137,240,.4);background:linear-gradient(180deg,rgba(123,137,240,.12),rgba(var(--fg),.02));font-family:T8,sans-serif}
+.b-dx h3{font-size:22px;margin:0}.b-dx p{font-size:16px;line-height:1.8;color:var(--muted);margin:0}
+.b-dx-btns{display:flex;flex-wrap:wrap;gap:10px}
+.b-dxbar{position:fixed;inset-inline-start:84px;inset-inline-end:12px;bottom:16px;z-index:60;display:flex;align-items:center;gap:8px;max-width:640px;margin-inline:auto;padding:10px 10px 10px 14px;border-radius:16px;background:#14182b;border:1px solid rgba(123,137,240,.45);box-shadow:0 10px 30px rgba(0,0,0,.35);font-family:T8,sans-serif;transform:translateY(140%);opacity:0;transition:transform .35s ease,opacity .35s ease;pointer-events:none}
+.b-dxbar.on{transform:none;opacity:1;pointer-events:auto}
+.b-dxbar a{flex:1;color:#fff;text-decoration:none;font-size:15px;line-height:1.5}.b-dxbar a span{color:#B8C0FF;font-weight:700}
+.b-dxbar button{flex:none;width:34px;height:34px;border-radius:10px;border:0;background:rgba(255,255,255,.08);color:#fff;font-size:20px;cursor:pointer}
+[data-theme=light] .b-dx{background:#fff}

@@ -47,10 +47,11 @@
 <section class="hero slim">
   <div class="wrap">
     <div class="hero-copy">
-      <span class="label" id="wsLabel">ورشة مجانية مباشرة · Mind Up Academy</span>
+      <a class="label wsx-jump" id="wsLabel" href="#reg" data-reg-jump>ورشة مجانية مباشرة · Mind Up Academy</a>
       <h1 id="wsTitle">ورشة مجانية مع أ. محمد مبارك</h1>
       <p class="lead" id="wsLead">ساعة ونص عملية بالدارجة: تطلع منها بخطوات تطبقها في شغلك من بكرة.</p>
       <div class="wsx-meta" id="wsMeta"></div>
+      <div class="btns"><a class="btn primary" href="#reg" data-reg-jump>سجّل مقعدك مجاناً <span class="ar">←</span></a></div>
       <div class="wsx-timer hide" id="wsTimer" role="timer" aria-live="off"><span class="dot"></span><span class="lbl">التسجيل بيقفل بعد</span><span class="clk" id="wsClk"></span></div>
     </div>
   </div>
@@ -61,9 +62,11 @@
     <div class="fr-form">
       <!-- register -->
       <div id="regBox">
-        <span class="label">سجّل مقعدك</span>
-        <h2 style="margin:6px 0 4px">دقيقة واحدة وبتكون مسجّل</h2>
-        <p class="muted" style="margin:0 0 14px">رابط الورشة بيوصلك في الواتساب والإيميل يوم الورشة.</p>
+        <a class="wsx-head" href="#name" data-reg-jump>
+          <span class="label">سجّل مقعدك</span>
+          <h2 style="margin:6px 0 4px">دقيقة واحدة وبتكون مسجّل <span class="ar">←</span></h2>
+          <p class="muted" style="margin:0 0 14px">رابط الورشة بيوصلك في الواتساب والإيميل يوم الورشة. اضغط هنا وابدأ باسمك.</p>
+        </a>
         <form id="wsForm" novalidate>
           <div class="field"><label for="name">الاسم</label><input id="name" autocomplete="name" required placeholder="اسمك"></div>
           <div class="field"><label for="phone">رقم الواتساب</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="مثلاً 0912345678" dir="ltr" style="text-align:right"></div>
