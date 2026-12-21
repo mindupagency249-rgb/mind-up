@@ -35,7 +35,7 @@ kbd{background:#232a5c;border-radius:6px;padding:1px 7px;font-family:inherit}
 </div>
 <script>
 (function(){var t=document.getElementById('sql'),b=document.getElementById('cp'),ok=document.getElementById('ok');
-fetch('import-setup.sql?v='+Date.now()).then(function(r){return r.text()}).then(function(s){t.value=s;b.disabled=false;b.textContent='انسخ الكود 📋'},function(){b.textContent='ما اتحمّل، حدّث الصفحة'});
+fetch((/[?&]only=sync/.test(location.search)?'../supabase/team_sync.sql':'import-setup.sql')+'?v='+Date.now()).then(function(r){return r.text()}).then(function(s){t.value=s;b.disabled=false;b.textContent='انسخ الكود 📋'},function(){b.textContent='ما اتحمّل، حدّث الصفحة'});
 b.onclick=function(){t.focus();t.select();t.setSelectionRange(0,t.value.length);var done=false;try{done=document.execCommand('copy')}catch(e){}
   function yes(){ok.textContent='✓ اتنسخ. هسي الخطوة 2'}
   if(done)yes();else if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(yes,function(){ok.textContent='الكود متحدد في المربع: اعمل Ctrl+C'});else ok.textContent='الكود متحدد في المربع: اعمل Ctrl+C'};})();

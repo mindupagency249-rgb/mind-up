@@ -48,14 +48,21 @@ var DB=null, USER=null;
 /* short read cache: page switches feel instant; any write clears it */
 var RC={};function rcClear(){RC={}}
 function liveDB(sb){return{mode:'live',
-  list:function(t,o){o=o||{};var ck=t+'|'+JSON.stringify(o),hit=RC[ck];if(hit&&!o.fresh&&Date.now()-hit.t<45000)return Promise.resolve(hit.v.slice());
-    return this._list(t,o).then(function(v){RC[ck]={t:Date.now(),v:v};return v.slice()})},
-  _list:function(t,o){var q=sb.from(t).select(o.select||'*');if(SOFT[t])q=q.is('deleted_at',null);
-    (o.eq||[]).forEach(function(e){q=q.eq(e[0],e[1])});if(o.in)q=q.in(o.in[0],o.in[1]);if(o.gte)q=q.gte(o.gte[0],o.gte[1]);if(o.like)q=q.like(o.like[0],o.like[1]);
-    if(o.order)q=q.order(o.order[0],{ascending:!!o.order[1]});var lim=o.limit||1000,out=[];
-    function page(from){return q.range(from,Math.min(from+999,lim-1)).then(function(r){if(r.error)throw r.error;out=out.concat(r.data);
-      return r.data.length==1000&&out.length<lim?page(from+1000):out})}
-    return page(0)},
+  list:function(t,o){o=o||{};var ck=t+'|'+JSON.stringify(o),hit=RC[ck];if(hit&&!o.fresh&&Date.now()-hit.t<180000)return Promise.resolve(hit.v.slice());
+    if(hit&&hit.p&&!o.fresh)return hit.p.then(function(v){return v.slice()});
+    var pr=this._list(t,o);RC[ck]={t:0,p:pr};return pr.then(function(v){RC[ck]={t:Date.now(),v:v};return v.slice()},function(e){delete RC[ck];throw e})},
+  /* founder 21 Dec «خفيف شديد»: big lists were fetched 1000 rows at a time one after another; now page 1 first, the rest in parallel (fresh query per page) */
+  _list:function(t,o){function mk(){var q=sb.from(t).select(o.select||'*');if(SOFT[t])q=q.is('deleted_at',null);
+    (o.eq||[]).forEach(function(e){q=q.eq(e[0],e[1])});if(o.in)q=q.in(o.in[0],o.in[1]);if(o.gte)q=q.gte(o.gte[0],o.gte[1]);if(o.lte)q=q.lte(o.lte[0],o.lte[1]);if(o.like)q=q.like(o.like[0],o.like[1]);
+    if(o.order)q=q.order(o.order[0],{ascending:!!o.order[1]});return q}
+    var lim=o.limit||1000;
+    function page(from){return mk().range(from,Math.min(from+999,lim-1)).then(function(r){if(r.error)throw r.error;return r.data})}
+    return page(0).then(function(first){if(first.length<1000||lim<=1000)return first;
+      var ps=[],n=0;for(var f=1000;f<lim&&n<5;f+=1000,n++)ps.push(page(f));
+      return Promise.all(ps).then(function(rs){var out=first,end=false;rs.forEach(function(d){if(end)return;out=out.concat(d);if(d.length<1000)end=true});
+        if(end||out.length>=lim)return out;
+        function more(from){if(from>=lim)return Promise.resolve(out);return page(from).then(function(d){out=out.concat(d);return d.length<1000?out:more(from+1000)})}
+        return more(1000+ps.length*1000)})})},
   get:function(t,id){return sb.from(t).select('*').eq('id',id).maybeSingle().then(function(r){if(r.error)throw r.error;return r.data})},
   insert:function(t,row){rcClear();return sb.from(t).insert(row).select().single().then(function(r){if(r.error)throw r.error;kick();return r.data})},
   update:function(t,id,patch){rcClear();return sb.from(t).update(patch).eq('id',id).select().single().then(function(r){if(r.error)throw r.error;kick();return r.data})},
@@ -71,7 +78,7 @@ function demoDB(){
   return{mode:'demo',
     list:function(t,o){o=o||{};var r=tbl(t).filter(function(x){return !(SOFT[t]&&x.deleted_at)});
       (o.eq||[]).forEach(function(e){r=r.filter(function(x){return x[e[0]]==e[1]})});
-      if(o.in)r=r.filter(function(x){return o.in[1].indexOf(x[o.in[0]])>-1});if(o.gte)r=r.filter(function(x){return x[o.gte[0]]>=o.gte[1]});if(o.like){var lre=new RegExp('^'+o.like[1].replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/%/g,'.*')+'$');r=r.filter(function(x){return lre.test(String(x[o.like[0]]||''))})}
+      if(o.in)r=r.filter(function(x){return o.in[1].indexOf(x[o.in[0]])>-1});if(o.gte)r=r.filter(function(x){return x[o.gte[0]]>=o.gte[1]});if(o.lte)r=r.filter(function(x){return x[o.lte[0]]!=null&&x[o.lte[0]]<=o.lte[1]});if(o.like){var lre=new RegExp('^'+o.like[1].replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/%/g,'.*')+'$');r=r.filter(function(x){return lre.test(String(x[o.like[0]]||''))})}
       if(o.order){var f=o.order[0],a=o.order[1]?1:-1;r=r.slice().sort(function(x,y){return (x[f]>y[f]?1:x[f]<y[f]?-1:0)*a})}
       return Promise.resolve(JSON.parse(JSON.stringify(r.slice(0,o.limit||1000))))},
     get:function(t,id){return Promise.resolve(JSON.parse(JSON.stringify(tbl(t).filter(function(x){return x.id==id})[0]||null)))},
@@ -1238,7 +1245,7 @@ function fail(e){console.error(e);toast('ما اتحفظ: '+(e.message||e),true)
 
 /* ───────── pages */
 function pDash(m){return Promise.all([DB.rpc('dashboard_stats'),DB.list('orders',{in:['status',['pending_confirm','pending_receipt']],order:['created_at',false],limit:8}),
-  DB.list('contacts',{order:['next_follow_up',true],limit:200}),DB.list('tasks',{eq:[['done',false]],order:['due',true],limit:50}),DB.list('workshops',{order:['starts_at',true]}),Promise.resolve().then(function(){return DB.rpc('blog_stats')}).catch(function(){return null})]).then(function(r){var bs=r[5]||null;
+  DB.list('contacts',{select:'id,name,phone,owner,next_follow_up,do_not_contact',lte:['next_follow_up',today()],order:['next_follow_up',false],limit:40}),DB.list('tasks',{eq:[['done',false]],order:['due',true],limit:50}),DB.list('workshops',{order:['starts_at',true]}),Promise.resolve().then(function(){return DB.rpc('blog_stats')}).catch(function(){return null})]).then(function(r){var bs=r[5]||null;
   var s=r[0]||{},po=r[1],t=today(),fu=r[2].filter(function(c){return c.next_follow_up&&c.next_follow_up<=t&&!c.do_not_contact}).slice(0,8),tk=r[3].filter(function(x){return !x.due||x.due<=t}).slice(0,6);
   var ws=r[4].filter(function(w){return w.status=='scheduled'&&new Date(w.starts_at)>Date.now()-36e5}).slice(0,3);
   var max=Math.max.apply(null,(s.by_day||[]).map(function(x){return +x.usd}).concat([1]));
