@@ -90,6 +90,10 @@ window.TOOL={
     var recName=R.rec==="revenue"?"Revenue Conversion System":"Client Acquisition System";
     var why=R.rec==="revenue"?"تكلفة جلب العميل عندك معقولة، لكن في عملاء بيضيعوا بين أول سؤال والدفع. التحسين في المتابعة والتحويل بينزّل التكلفة أكتر.":"تكلفة العميل بتتحدد من 3 حاجات: منو بتستهدف، العرض بتاعك، وكيف بتتابع. لما واحدة منهم ضعيفة، الإعلان بيصرف أكتر عشان يجيب نفس العدد.";
     h+='<div class="box"><h3>توصيتنا: '+recName+'</h3><p style="margin:0">'+why+'</p><p class="hint" style="margin:0">الحل ما «نزيد الميزانية». الحل نجيب عملاء أكتر من نفس الصرف.</p></div>';
+    // founder 23 Dec: ONE clear next step right under the result (people read 100% and left without a click)
+    var big=/^(m|a)/.test(A.size||""), q="?src=tool-cac-book&dx="+(R.rec==="revenue"?"conversion":"leads");
+    var bookHref=big?"../../site/companies/"+q+"&open=call"+(R.rec==="revenue"?"#rcs":"#cas"):"../../site/small/"+q+"#bdb";
+    h+='<a class="cta" id="cacBook" href="'+bookHref+'" style="font-size:18px;padding:16px 20px"><b>احجز استشارة ←</b></a>';
     h+='</div>';
     return h;
   }

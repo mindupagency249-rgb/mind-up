@@ -166,10 +166,10 @@ textarea{min-height:110px;resize:vertical}
     <h1>تشخيص مجاني لبزنسك، والنتيجة تظهر ليك فوراً</h1>
     <p>أربعة دقايق تقريباً، أغلبها اختيارات. أول ما تخلّص، بيظهر ليك وين الاختناق الحقيقي في بزنسك وشنو تعمل فيهو.</p>
     <div class="stages" id="stages">
-      <div class="stage"><i><span></span></i>بياناتك</div>
       <div class="stage"><i><span></span></i>التأهيل</div>
       <div class="stage"><i><span></span></i>التشخيص</div>
       <div class="stage"><i><span></span></i>الخطوة الجاية</div>
+      <div class="stage"><i><span></span></i>بياناتك</div>
     </div>
   </header>
   <main class="card" id="card" aria-live="polite"></main>
@@ -287,10 +287,11 @@ window.MU_Q = {
   function flow(){
     var seg = A.segment, d = seg ? Q.diagnose[seg] : [];
     var f = [];
-    Q.contact.forEach(function(q){f.push([0,q])});
-    Q.qualify.forEach(function(q){f.push([1,rq(q)])});
-    d.forEach(function(q){f.push([2,rq(q)])});
-    Q.close.forEach(function(q){f.push([3,rq(q)])});
+    // founder 23 Dec: contact questions moved to the END, after a preview of the result (friction at the data step)
+    Q.qualify.forEach(function(q){f.push([0,rq(q)])});
+    d.forEach(function(q){f.push([1,rq(q)])});
+    Q.close.forEach(function(q){f.push([2,rq(q)])});
+    Q.contact.forEach(function(q){f.push([3,q])});
     return f;
   }
   // resolve a question for the chosen segment (title, options, scores change by audience)
@@ -308,10 +309,26 @@ window.MU_Q = {
     });
   }
 
+  // founder 23 Dec: part of the result before the data step, and a WhatsApp way out of it
+  function teaser(first){
+    var D; try{D=diagnose();}catch(e){return '';}
+    if(!D||!D.head) return '';
+    var h='<div class="dx-teaser" style="margin:0 0 16px;padding:14px;border-radius:14px;border:1px solid rgba(94,235,168,.35);background:rgba(35,183,116,.10);line-height:1.8">';
+    h+='<b>✅ تشخيصك جاهز.</b> '+esc(D.head);
+    if(first) h+='<br><span style="color:var(--muted);font-size:14px">باقي أسئلة قصيرة عن بياناتك، وبعدها بتظهر ليك النتيجة كاملة بالأرقام و3 خطوات عملية، ونرسل ليك نسخة.</span>';
+    return h+'</div>';
+  }
+  function waLink(){
+    var D=null; try{D=diagnose();}catch(e){}
+    var txt="السلام عليكم، عملت التشخيص في موقع Mind Up"+(SEG_AR[A.segment]?" ("+SEG_AR[A.segment]+")":"")+(D&&D.ar?"، وطلع إنو الاختناق عندي في "+D.ar:"")+". عايز النتيجة كاملة.";
+    return "https://wa.me/"+WA+"?text="+encodeURIComponent(txt);
+  }
   function render(){
     var f = flow(); if(i>=f.length) return submit();
     var stage=f[i][0], q=f[i][1]; progress(stage,i,f);
-    var h = '<div class="qnum">سؤال '+(i+1)+' من '+f.length+'</div>';
+    var h = '';
+    if(stage===3) h += teaser(q.id===f.filter(function(x){return x[0]===3})[0][1].id);
+    h += '<div class="qnum">سؤال '+(i+1)+' من '+f.length+'</div>';
     h += '<h2 class="q" id="qt">'+esc(q.t)+(q.req?' <span class="req">*</span>':'')+'</h2>';
     if(q.type==="single"||q.type==="multi"){
       h+='<div class="opts" role="group" aria-labelledby="qt">';
@@ -333,6 +350,7 @@ window.MU_Q = {
     h+= i>0 ? '<button type="button" class="btn ghost" id="back">→ رجوع</button>' : '<span></span>';
     var last = i===f.length-1;
     h+='<button type="button" class="btn primary" id="next">'+(last?'أظهر لي التشخيص':'التالي ←')+'</button></div>';
+    if(stage===3) h+='<div class="dx-wa" style="margin-top:14px;text-align:center"><a class="btn ghost" id="waGo" href="'+waLink()+'" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none;color:var(--green)">💬 أو كمّل في واتساب، ونرسل ليك النتيجة كاملة هناك</a></div>';
     if(!isLive && i===0) h+='<div class="preview">نسخة معاينة: الإرسال هنا ما بيوصل للـCRM. النسخة الحية بتشتغل من رابط Google.</div>';
     card.innerHTML=h;
 
