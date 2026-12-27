@@ -48,7 +48,7 @@ begin
             left('AI: '||coalesce(nullif(t->>'by',''),'فريق Mind Up'), 80), at_);
     update contacts set
       next_follow_up = case when next_follow_up is null or next_follow_up <= greatest(kh, (at_ at time zone 'Africa/Khartoum')::date)
-                            then greatest(kh, (at_ at time zone 'Africa/Khartoum')::date + nd) else next_follow_up end,
+                            then (at_ at time zone 'Africa/Khartoum')::date + nd else next_follow_up end,
       stage = case when stage = 'lead' then 'contacted' else stage end,
       updated_at = greatest(updated_at, at_)
     where id = cid;

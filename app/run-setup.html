@@ -21,7 +21,7 @@ kbd{background:#232a5c;border-radius:6px;padding:1px 7px;font-family:inherit}
 </head>
 <body><div class="w">
 <h1>كود الإعداد (مرة وحدة بس)</h1>
-<p class="m">3 ضغطات وخلاص. من الكمبيوتر.</p>
+<p class="m">4 خطوات وخلاص. من الكمبيوتر أو التلفون.</p>
 
 <div class="s"><b class="n">1</b>اضغط الزرار الأخضر عشان تنسخ الكود.
 <br><button class="btn g" id="cp" disabled>بيتحمّل…</button><span id="ok"></span>
@@ -31,11 +31,20 @@ kbd{background:#232a5c;border-radius:6px;padding:1px 7px;font-family:inherit}
 <br><a class="btn o" href="https://supabase.com/dashboard/project/owvqqozvqutlolcguxyd/sql/new" target="_blank" rel="noopener">افتح محرر SQL ↗</a></div>
 
 <div class="s"><b class="n">3</b>اضغط جوه المربع الكبير الفاضي، اعمل <kbd>Ctrl</kbd>+<kbd>V</kbd>، وبعدها <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (أو زرار <b>Run</b> الأخضر).
-<br>لو طلع ليك سؤال عن «destructive operation» اضغط <b>Run this query</b>. لمن يكمّل بيكتب تحت: <b>CRM import ready ✓</b></div>
+<br>لو طلع ليك سؤال عن «destructive operation» اضغط <b>Run this query</b>. لمن يكمّل بيكتب تحت <b>✓</b></div>
+
+<div class="s"><b class="n">4</b>ارجع هنا واتأكد إنو اشتغل.
+<br><button class="btn g" id="ck">اتأكد</button> <span id="cr" style="font-weight:700"></span></div>
 </div>
+<script src="config.js?v=2"></script>
 <script>
+(function(){var ck=document.getElementById('ck'),cr=document.getElementById('cr'),C=window.MUAPP;
+/* asks for each function with a wrong key: «not allowed» = installed, PGRST202 = missing. Nothing is read or changed. */
+function has(f){return fetch(C.supabaseUrl+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:C.supabaseKey,'Content-Type':'application/json'},body:'{"p":{"key":"check"}}'}).then(function(r){return r.text()}).then(function(t){if(/not allowed/.test(t))return true;if(/PGRST202/.test(t))return false;throw new Error(t.slice(0,120))})}
+ck.onclick=function(){cr.textContent='…';Promise.all([has('team_sync'),has('dashboard_tidy')]).then(function(r){var ok=r[0]&&r[1];cr.style.color=ok?'#5EEBA8':'#F5B544';
+  cr.textContent=ok?'✓ اشتغل. كلّم Claude يكمّل الباقي':'لسه ما اتركّب. لو Supabase كتب سطر أحمر، صوّرو لـ Claude'},function(e){cr.style.color='#FF6B5E';cr.textContent='ما قدرنا نتأكد: '+e.message})};})();
 (function(){var t=document.getElementById('sql'),b=document.getElementById('cp'),ok=document.getElementById('ok');
-fetch((/[?&]only=sync/.test(location.search)?'../supabase/team_sync.sql':'import-setup.sql')+'?v='+Date.now()).then(function(r){return r.text()}).then(function(s){t.value=s;b.disabled=false;b.textContent='انسخ الكود 📋'},function(){b.textContent='ما اتحمّل، حدّث الصفحة'});
+fetch((/[?&]only=(sync|refresh)/.test(location.search)?'refresh-setup.sql':'import-setup.sql')+'?v='+Date.now()).then(function(r){return r.text()}).then(function(s){t.value=s;b.disabled=false;b.textContent='انسخ الكود 📋'},function(){b.textContent='ما اتحمّل، حدّث الصفحة'});
 b.onclick=function(){t.focus();t.select();t.setSelectionRange(0,t.value.length);var done=false;try{done=document.execCommand('copy')}catch(e){}
   function yes(){ok.textContent='✓ اتنسخ. هسي الخطوة 2'}
   if(done)yes();else if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(yes,function(){ok.textContent='الكود متحدد في المربع: اعمل Ctrl+C'});else ok.textContent='الكود متحدد في المربع: اعمل Ctrl+C'};})();

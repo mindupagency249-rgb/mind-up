@@ -45,12 +45,47 @@ function opts(map,sel,blank){return (blank?'<option value="">'+blank+'</option>'
 
 /* ───────── data layer: live (Supabase) or demo (in-memory sample) */
 var DB=null, USER=null;
+/* ───────── device store (founder 27 Dec «قديم وثقيل»): every page used to download all contacts with all sheet columns (1.6 MB)
+   plus thousands of visits and history rows. Now this device keeps them and each visit downloads only what changed.
+   contacts → by updated_at (hidden rows come too, so they leave the list); site_events and activities → by id (append-only tables).
+   Full reload once a day. Wiped on sign-out. If the browser has no IndexedDB the old direct loading is used. */
+var ST={contacts:{by:'updated_at'},site_events:{by:'id',keep:['ts',62]},activities:{by:'id',keep:['created_at',90]}},SM={},SP={},SW={};
+function idb(mode,fn){return new Promise(function(ok,no){var q=indexedDB.open('mu_store',1);q.onupgradeneeded=function(){q.result.createObjectStore('t')};q.onerror=function(){no(q.error)};
+  q.onsuccess=function(){var b=q.result,x=b.transaction('t',mode),r=fn(x.objectStore('t'));x.oncomplete=function(){b.close();ok(r&&r.result)};x.onerror=x.onabort=function(){b.close();no(x.error)}}})}
+function stWipe(){SM={};SP={};SW={};try{indexedDB.deleteDatabase('mu_store')}catch(e){}}
+function stUse(t,o){if(!ST[t]||!window.indexedDB||o.eq||o.in||o.like||o.lte)return false;var k=ST[t].keep;
+  if(!k)return !o.gte;return !!(o.gte&&o.gte[0]==k[0]&&new Date(o.gte[1]).getTime()>=Date.now()-(k[1]-1)*864e5)}
+function stDirty(t){if(SM[t])SM[t].chk=0;SW[t]=(SW[t]||0)+1}
+function stSync(sb,t){if(SP[t])return SP[t].w==(SW[t]||0)?SP[t].p:SP[t].p.then(function(){return stSync(sb,t)},function(){return stSync(sb,t)});var w0=SW[t]||0,D=ST[t],who=(USER&&USER.id)||'';
+  function rows(from){/* all rows after «from», 1000 at a time, by a stable order */
+    function pg(i){var q=sb.from(t).select('*');if(D.keep)q=q.gte(D.keep[0],new Date(Date.now()-D.keep[1]*864e5).toISOString());
+      if(from!=null)q=D.by=='id'?q.gt('id',from):q.gte(D.by,from);else if(SOFT[t])q=q.is('deleted_at',null);
+      q=q.order(D.by,{ascending:true});if(D.by!='id')q=q.order('id',{ascending:true});
+      return q.range(i,i+999).then(function(r){if(r.error)throw r.error;return r.data})}
+    return pg(0).then(function(a){if(a.length<1000)return a;var out=a;
+      function more(i){return Promise.all([pg(i),pg(i+1000),pg(i+2000)]).then(function(R){var end=false;R.forEach(function(x){out=out.concat(x);if(x.length<1000)end=true});return end?out:more(i+3000)})}return more(1000)})}
+  var p=(SM[t]?Promise.resolve(SM[t]):idb('readonly',function(s){return s.get(t)}).catch(function(){return null})).then(function(c){
+    if(!c||c.who!=who||Date.now()-c.full>864e5)c=null;
+    if(c&&Date.now()-(c.chk||0)<(D.by=='id'?15000:20000)){SM[t]=c;return c}
+    var from=null;if(c&&c.last!=null)from=D.by=='id'?Math.max(0,c.last-50):new Date(new Date(c.last).getTime()-5000).toISOString();
+    return rows(from).then(function(n){var m={},all;(c?c.rows:[]).forEach(function(x){m[x.id]=x});var last=c?c.last:null,ch=!c;
+      n.forEach(function(x){if(x.deleted_at){if(m[x.id]){delete m[x.id];ch=true}}else{var y=m[x.id];if(!y||(D.by!='id'&&y[D.by]!=x[D.by]))ch=true;m[x.id]=x}
+        if(last==null||(D.by=='id'?x.id>last:new Date(x[D.by])>new Date(last)))last=x[D.by]});
+      var cut=D.keep?Date.now()-D.keep[1]*864e5:0;all=Object.keys(m).map(function(k){return m[k]});if(cut)all=all.filter(function(x){return new Date(x[D.keep[0]]).getTime()>=cut});
+      var z={who:who,rows:all,last:last,full:c?c.full:Date.now(),chk:w0==(SW[t]||0)?Date.now():0};SM[t]=z;
+      if(ch)idb('readwrite',function(s){return s.put(z,t)}).catch(function(){});return z})});
+  SP[t]={p:p,w:w0};function off(){if(SP[t]&&SP[t].p==p)delete SP[t]}p.then(off,off);return p}
+function stList(sb,t,o){return stSync(sb,t).then(function(z){var a=z.rows,g=o.gte,k=o.order&&o.order[0],up=o.order&&o.order[1]?1:-1;
+  if(g){var gt=new Date(g[1]).getTime();a=a.filter(function(x){return new Date(x[g[0]]).getTime()>=gt})}
+  a=a.map(function(x){return Object.assign({},x)});
+  if(k)a.sort(function(x,y){var p=x[k],q=y[k];if(p==null||q==null)return p==null&&q==null?0:p==null?-up:up;return p<q?-up:p>q?up:0});
+  return o.limit&&a.length>o.limit?a.slice(0,o.limit):a})}
 /* short read cache: page switches feel instant; any write clears it */
 var RC={};function rcClear(){RC={}}
 function liveDB(sb){return{mode:'live',
   list:function(t,o){o=o||{};var ck=t+'|'+JSON.stringify(o),hit=RC[ck];if(hit&&!o.fresh&&Date.now()-hit.t<180000)return Promise.resolve(hit.v.slice());
     if(hit&&hit.p&&!o.fresh)return hit.p.then(function(v){return v.slice()});
-    var pr=this._list(t,o);RC[ck]={t:0,p:pr};return pr.then(function(v){RC[ck]={t:Date.now(),v:v};return v.slice()},function(e){delete RC[ck];throw e})},
+    var me=this,pr=stUse(t,o)?stList(sb,t,o).catch(function(){return me._list(t,o)}):this._list(t,o);RC[ck]={t:0,p:pr};return pr.then(function(v){RC[ck]={t:Date.now(),v:v};return v.slice()},function(e){delete RC[ck];throw e})},
   /* founder 21 Dec «خفيف شديد»: big lists were fetched 1000 rows at a time one after another; now page 1 first, the rest in parallel (fresh query per page) */
   _list:function(t,o){function mk(){var q=sb.from(t).select(o.select||'*');if(SOFT[t])q=q.is('deleted_at',null);
     (o.eq||[]).forEach(function(e){q=q.eq(e[0],e[1])});if(o.in)q=q.in(o.in[0],o.in[1]);if(o.gte)q=q.gte(o.gte[0],o.gte[1]);if(o.lte)q=q.lte(o.lte[0],o.lte[1]);if(o.like)q=q.like(o.like[0],o.like[1]);
@@ -64,9 +99,9 @@ function liveDB(sb){return{mode:'live',
         function more(from){if(from>=lim)return Promise.resolve(out);return page(from).then(function(d){out=out.concat(d);return d.length<1000?out:more(from+1000)})}
         return more(1000+ps.length*1000)})})},
   get:function(t,id){return sb.from(t).select('*').eq('id',id).maybeSingle().then(function(r){if(r.error)throw r.error;return r.data})},
-  insert:function(t,row){rcClear();return sb.from(t).insert(row).select().single().then(function(r){if(r.error)throw r.error;kick();return r.data})},
-  update:function(t,id,patch){rcClear();return sb.from(t).update(patch).eq('id',id).select().single().then(function(r){if(r.error)throw r.error;kick();return r.data})},
-  rpc:function(n,a){if(!/^(dashboard|app_ping)/.test(n))rcClear();return sb.rpc(n,a).then(function(r){if(r.error)throw r.error;kick();return r.data})}}}
+  insert:function(t,row){rcClear();return sb.from(t).insert(row).select().single().then(function(r){if(r.error)throw r.error;rcClear();stDirty('contacts');stDirty('activities');kick();return r.data})},
+  update:function(t,id,patch){rcClear();return sb.from(t).update(patch).eq('id',id).select().single().then(function(r){if(r.error)throw r.error;rcClear();stDirty('contacts');stDirty('activities');kick();return r.data})},
+  rpc:function(n,a){if(!/^(dashboard|app_ping|blog_stats)/.test(n)){rcClear();stDirty('contacts');stDirty('activities')}return sb.rpc(n,a).then(function(r){if(r.error)throw r.error;kick();return r.data})}}}
 
 function demoDB(){
   var K='mu_app_demo_v1',S;
@@ -165,7 +200,7 @@ function importFile(file,out,btn){busy(btn,true);out.textContent='بنقرأ ا�
     function call(p){return SB.rpc('import_crm',{p:p}).then(function(r){if(r.error)throw r.error;tot=r.data&&r.data.contacts_total;return r.data})}
     function nextC(){if(i>=C2.length)return Promise.resolve();var b=C2.slice(i,i+150);i+=150;return call({contacts:b}).then(function(){out.textContent='العملاء: '+Math.min(i,C2.length)+' من '+C2.length+'…';return nextC()})}
     var j=0;function nextA(){if(j>=A.length)return Promise.resolve();var b=A.slice(j,j+300);j+=300;return call({activities:b,deals:j<=300?D:[]}).then(function(){out.textContent='السجل: '+Math.min(j,A.length)+' من '+A.length+'…';return nextA()})}
-    return nextC().then(nextA).then(function(){rcClear();busy(btn,false);out.innerHTML='<b>✓ خلص.</b> في الداشبورد هسي '+(tot==null?'':'<b class="num">'+tot+'</b> ')+'عميل. الملف فيه '+C2.length+' عميل و'+A.length+' سجل و'+D.length+' صفقة. لو شغلتو تاني ما بيتكرر أي حاجة.';toast('الاستيراد خلص ✓')})
+    return nextC().then(nextA).then(function(){rcClear();stDirty('contacts');stDirty('activities');busy(btn,false);out.innerHTML='<b>✓ خلص.</b> في الداشبورد هسي '+(tot==null?'':'<b class="num">'+tot+'</b> ')+'عميل. الملف فيه '+C2.length+' عميل و'+A.length+' سجل و'+D.length+' صفقة. لو شغلتو تاني ما بيتكرر أي حاجة.';toast('الاستيراد خلص ✓')})
   }).catch(function(e){busy(btn,false);var m=(e&&e.message)||String(e);
     out.innerHTML=/import_crm|function|schema cache/i.test(m)?'⚠️ لازم الخطوة 1 الأول (كود الإعداد في Supabase)، وبعدها اختار الملف تاني.':/owner or manager/i.test(m)?'⚠️ الاستيراد للمالك أو المدير بس.':/JSON|Unexpected/i.test(m)?'⚠️ ده ما ملف الـ CRM. اختار mindup-crm-data.json.':'⚠️ '+esc(m)})}
 
@@ -189,7 +224,7 @@ function importCRM(btn,out){busy(btn,true);out.textContent='بنقرأ الشي�
         stage:/مهتم|اجتماع|meeting/i.test(st)?'diagnosis':/تواصل/.test(st)?'contacted':/رفض|no/i.test(st)?'lost':'lead',do_not_contact:!!((ph&&sup[ph])||(em&&sup[em])),notes:(r[ib('الخطوة الجاية')]||'').slice(0,1000)||null})})}
     var seen={};rows=rows.filter(function(r){if(seen[r.code])return false;seen[r.code]=1;return true});
     out.textContent='لقينا '+rows.length+' صف. بنحفظ…';var done=0;
-    function batch(i){rcClear();if(i>=rows.length)return Promise.resolve();return SB.from('contacts').upsert(rows.slice(i,i+200),{onConflict:'code',ignoreDuplicates:true}).then(function(r){if(r.error)throw r.error;done=Math.min(rows.length,i+200);out.textContent='اتحفظ '+done+' من '+rows.length+'…';return batch(i+200)})}
+    function batch(i){rcClear();stDirty('contacts');if(i>=rows.length)return Promise.resolve();return SB.from('contacts').upsert(rows.slice(i,i+200),{onConflict:'code',ignoreDuplicates:true}).then(function(r){if(r.error)throw r.error;done=Math.min(rows.length,i+200);out.textContent='اتحفظ '+done+' من '+rows.length+'…';return batch(i+200)})}
     return batch(0).then(function(){out.textContent='✓ الاستيراد خلص: '+rows.length+' (الموجودين من قبل ما اتكرروا). الممنوعين من التواصل اتعلّموا.';busy(btn,false)})})
   .catch(function(e){busy(btn,false);out.textContent='ما نجح: '+(e.message||e)})}
 
@@ -1216,7 +1251,7 @@ function shell(){app.innerHTML='<div class="shell"><aside class="side"><div clas
   try{localStorage.setItem('mu_staff','1')}catch(x){}
   $('#who').textContent=DB.mode=='demo'?'وضع تجريبي':(USER&&USER.email||'');
   $('#theme').onclick=function(e){e.preventDefault();var t=d.documentElement.getAttribute('data-theme')=='light'?'dark':'light';d.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('mu_theme',t)}catch(x){}};
-  $('#out').onclick=function(e){e.preventDefault();if(DB.mode=='live')SB.auth.signOut().then(function(){location.reload()});else{try{sessionStorage.removeItem('mu_demo')}catch(x){}location.hash='';location.reload()}};
+  $('#out').onclick=function(e){e.preventDefault();if(DB.mode=='live'){stWipe();SB.auth.signOut().then(function(){location.reload()})}else{try{sessionStorage.removeItem('mu_demo')}catch(x){}location.hash='';location.reload()}};
   addEventListener('hashchange',route);route()}
 function route(){var h=location.hash.replace(/^#\/?/,'').split('?')[0].split('/'),p=h[0]||'';
   $$('.side a.nav').forEach(function(a){var r=a.getAttribute('data-r'),on=r==p||(p=='contact'&&r=='contacts')||((p=='workshop'||p=='event')&&r=='workshops');a.classList.toggle('on',on);if(on&&$('#mtt'))$('#mtt').textContent=a.textContent.replace(/\d+$/,'').trim()});if(p==''&&$('#mtt'))$('#mtt').textContent='الرئيسية';
@@ -1243,12 +1278,12 @@ function fail(e){console.error(e);toast('ما اتحفظ: '+(e.message||e),true)
 
 /* ───────── pages */
 function pDash(m){return Promise.all([DB.rpc('dashboard_stats'),DB.list('orders',{in:['status',['pending_confirm','pending_receipt']],order:['created_at',false],limit:8}),
-  DB.list('contacts',{select:'id,name,phone,owner,next_follow_up,do_not_contact',lte:['next_follow_up',today()],order:['next_follow_up',false],limit:40}),DB.list('tasks',{eq:[['done',false]],order:['due',true],limit:50}),DB.list('workshops',{order:['starts_at',true]}),Promise.resolve().then(function(){return DB.rpc('blog_stats')}).catch(function(){return null})]).then(function(r){var bs=r[5]||null;
+  DB.list('contacts',{select:'id,name,phone,owner,next_follow_up,do_not_contact',lte:['next_follow_up',today()],order:['next_follow_up',false],limit:40}),DB.list('tasks',{eq:[['done',false]],order:['due',true],limit:50}),DB.list('workshops',{order:['starts_at',true]}),Promise.resolve().then(function(){return DB.rpc('blog_stats')}).catch(function(){return null}),DB.list('activities',{select:'created_at',in:['action',['email','whatsapp','call','meeting']],order:['created_at',false],limit:1}).catch(function(){return []})]).then(function(r){var bs=r[5]||null,la=r[6][0]&&r[6][0].created_at,old=!la||Date.now()-new Date(la)>2*864e5;
   var s=r[0]||{},po=r[1],t=today(),fu=r[2].filter(function(c){return c.next_follow_up&&c.next_follow_up<=t&&!c.do_not_contact}).slice(0,8),tk=r[3].filter(function(x){return !x.due||x.due<=t}).slice(0,6);
   var ws=r[4].filter(function(w){return w.status=='scheduled'&&new Date(w.starts_at)>Date.now()-36e5}).slice(0,3);
   var max=Math.max.apply(null,(s.by_day||[]).map(function(x){return +x.usd}).concat([1]));
   var need=po.length+fu.length+tk.length;
-  m.innerHTML=head('صباح الخير 👋','الأرقام بتوقيت الخرطوم، وكل رقم من الدفعات المؤكدة بس.','<a class="btn pri" href="#/contacts?new=1">+ عميل جديد</a><a class="btn" href="#/payments?new=1">+ دفعة</a>')+
+  m.innerHTML=head('صباح الخير 👋','الأرقام بتوقيت الخرطوم، وكل رقم من الدفعات المؤكدة بس.<br><span style="font-size:12px'+(old?';color:var(--amber)':'')+'">آخر تواصل اتسجّل: '+(la?ftime(la):'ما في')+(old&&DB.mode=='live'?' · <a href="run-setup.html?only=refresh">شغّل التحديث التلقائي</a>':'')+'</span>','<a class="btn pri" href="#/contacts?new=1">+ عميل جديد</a><a class="btn" href="#/payments?new=1">+ دفعة</a>')+
   '<div class="card urgent reveal"><h2>محتاجك هســـي '+(need?'<span class="badge">'+need+'</span>':'')+'</h2>'+
    (need?'<div class="list">'+po.map(function(o){return '<div class="row"><span class="chip '+OCHIP[o.status]+'">'+L.ostatus[o.status]+'</span><div class="grow"><div class="t">'+esc(o.customer_name)+' · '+esc(o.product_name)+'</div><div class="sub">'+money(o.amount_usd)+' · '+esc(o.method||'')+' · '+ftime(o.created_at)+'</div></div><a class="btn sm" href="#/orders">راجع</a></div>'}).join('')+
      fu.map(function(c){return '<div class="row"><span class="chip b">متابعة</span><div class="grow"><div class="t">'+esc(c.name)+'</div><div class="sub">'+(c.next_follow_up<t?'متأخرة من '+fdate(c.next_follow_up):'النهارده')+' · '+esc(c.owner||'')+'</div></div>'+(c.phone?'<a class="btn sm wa" target="_blank" rel="noopener" href="'+wa(c.phone)+'">واتساب</a>':'')+'<a class="btn sm" href="#/contact/'+c.id+'">افتح</a></div>'}).join('')+
